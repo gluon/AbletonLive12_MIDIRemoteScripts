@@ -1,20 +1,11 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/SL_MkIII/transport.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 1908 bytes
-from __future__ import absolute_import, print_function, unicode_literals
 from ableton.v2.control_surface.components import TransportComponent as TransportComponentBase
 
 class TransportComponent(TransportComponentBase):
 
     def __init__(self, *a, **k):
         (super().__init__)(*a, **k)
-        self._loop_toggle.view_transform = lambda v:         if v:
-"Transport.LoopOn" # Avoid dead code: "Transport.LoopOff"
-        self._record_toggle.view_transform = lambda v:         if v:
-"Recording.On" # Avoid dead code: "Recording.Off"
+        self._loop_toggle.view_transform = lambda v: "Transport.LoopOn" if v else "Transport.LoopOff"
+        self._record_toggle.view_transform = lambda v: "Recording.On" if v else "Recording.Off"
 
     def set_seek_forward_button(self, ffwd_button):
         super().set_seek_forward_button(ffwd_button)

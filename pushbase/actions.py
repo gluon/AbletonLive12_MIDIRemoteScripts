@@ -1,11 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/pushbase/actions.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 18611 bytes
-from __future__ import absolute_import, division, print_function, unicode_literals
-from builtins import range, str
 from past.utils import old_div
 from itertools import count
 import Live
@@ -195,9 +187,7 @@ def select_clip_and_get_name_from_slot(clip_slot, song):
 
 
 def get_clip_name(clip):
-    if clip.name != "":
-        return clip.name
-    return "[unnamed]"
+    return clip.name if clip.name != '' else '[unnamed]'
 
 
 def scene_description(scene, song, with_tempo_and_time_sig=True):
@@ -261,23 +251,21 @@ class SelectComponent(Component):
 
     def _do_show_time_remaining(self):
         clip = self._selected_clip
-        if not liveobj_valid(clip) or clip.is_triggered or clip.is_playing:
+        if liveobj_valid(clip) and (clip.is_triggered or clip.is_playing):
             if clip.is_recording:
-                label = "Record Count:"
+                label = 'Record Count:'
                 length = old_div((clip.playing_position - clip.loop_start) * clip.signature_denominator, clip.signature_numerator)
-                time = convert_beat_length_to_bars_beats_sixteenths((
-                 clip.signature_numerator, clip.signature_denominator), length)
+                time = convert_beat_length_to_bars_beats_sixteenths((clip.signature_numerator, clip.signature_denominator), length)
             else:
-                label = "Time Remaining:"
+                label = 'Time Remaining:'
                 length = clip.loop_end - clip.playing_position
-                if clip.is_audio_clip:
-                    if not clip.warping:
-                        time = convert_length_to_mins_secs(length)
-                    else:
-                        time = convert_beats_to_mins_secs(length, self.song.tempo)
+                if clip.is_audio_clip and (not clip.warping):
+                    time = convert_length_to_mins_secs(length)
                 else:
-                    label = " "
-                time = " "
+                    time = convert_beats_to_mins_secs(length, self.song.tempo)
+        else:
+            label = ' '
+            time = ' '
         self._selection_display.set_display_string(label, 2)
         self._selection_display.set_display_string(time, 3)
 

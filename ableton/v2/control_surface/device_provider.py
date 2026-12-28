@@ -1,10 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/ableton/v2/control_surface/device_provider.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 5974 bytes
-from __future__ import absolute_import, print_function, unicode_literals
 import Live
 from ..base import EventObject, listenable_property, listens, liveobj_changed, liveobj_valid
 
@@ -24,7 +17,8 @@ def select_and_appoint_device(song, device_to_select, ignore_unmapped_macros=Tru
     appointed_device = device_to_select
     if ignore_unmapped_macros:
         appointed_device = device_to_appoint(device_to_select)
-    song.view.select_device(device_to_select, False)
+    if device_to_select != song.view.selected_track.view.selected_device:
+        song.view.select_device(device_to_select, False)
     song.appointed_device = appointed_device
 
 
@@ -71,7 +65,7 @@ class DeviceProvider(EventObject):
         device_to_select = None
         if isinstance(track_or_chain, Live.Track.Track):
             device_to_select = track_or_chain.view.selected_device
-        elif not liveobj_valid(device_to_select):
+        if not liveobj_valid(device_to_select):
             if len(track_or_chain.devices) > 0:
                 device_to_select = track_or_chain.devices[0]
         if liveobj_valid(device_to_select):
@@ -81,7 +75,7 @@ class DeviceProvider(EventObject):
             self.device = appointed_device
         else:
             self.song.appointed_device = None
-        self.device = None
+            self.device = None
 
     def _appoint_device_from_song(self):
         self.device = device_to_appoint(self.song.appointed_device)

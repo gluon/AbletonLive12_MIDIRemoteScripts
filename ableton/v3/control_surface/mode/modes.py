@@ -1,28 +1,24 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/ableton/v3/control_surface/mode/modes.py
-# Compiled at: 2024-03-11 15:53:16
-# Size of source mod 2**32: 12552 bytes
-from __future__ import absolute_import, print_function, unicode_literals
+
 from functools import partial
 from typing import cast
 from ableton.v2.control_surface import StackingResource
 from ableton.v2.control_surface.mode import _ModeEntry, tomode
-from ...base import listenable_property, task
-from .. import Component
+from ...base import clamp, listenable_property, task
+from ..components import Scrollable, ScrollComponent
 from ..controls import ButtonControl, SendValueInputControl
 from ..display import Renderable
 from . import ImmediateBehaviour, make_mode_button_control
 
-class ModesComponent(Component, Renderable):
+
+class ModesComponent(ScrollComponent, Renderable, Scrollable):
+    pass
     mode_selection_control = SendValueInputControl()
     cycle_mode_button = ButtonControl()
     default_behaviour = ImmediateBehaviour()
     previous_mode = listenable_property.managed(None)
 
     def __init__(self, name=None, support_momentary_mode_cycling=True, default_behaviour=None, is_private=False, *a, **k):
-        (super().__init__)(a, name=name, is_private=is_private, **k)
+        super().__init__(*a, name=name, scroll_skin_name='Modes.Scroll', is_private=is_private, **k)
         self._support_momentary_mode_cycling = support_momentary_mode_cycling
         self._mode_list = []
         self._mode_map = {}
@@ -63,18 +59,29 @@ class ModesComponent(Component, Renderable):
         else:
             self._last_selected_mode = mode
 
+    @property
+    def selected_mode_index(self):
+        return self._mode_list.index(self.selected_mode) if self.selected_mode else None
+
+    def set_mode_scroll_encoder(self, encoder):
+        self.set_scroll_encoder(encoder)
+
+    def set_prev_mode_button(self, button):
+        self.set_scroll_up_button(button)
+
+    def set_next_mode_button(self, button):
+        self.set_scroll_down_button(button)
+
     def get_mode(self, name):
         entry = self._mode_map.get(name, None)
         return entry and entry.mode
 
     def get_mode_button(self, name):
-        return getattr(self, "%s_button" % name)
+        return getattr(self, '%s_button' % name)
 
     def get_mode_groups(self, name):
         entry = self._mode_map.get(name, None)
-        if entry:
-            return entry.groups
-        return set()
+        return entry.groups if entry else set()
 
     def push_mode(self, mode, delay=0):
         self._cancel_push_mode_task(mode)
@@ -110,7 +117,8 @@ class ModesComponent(Component, Renderable):
         self._cancel_pop_mode_task(mode)
         if len(self.active_modes) <= 1:
             return
-        self._mode_stack.release(mode)
+        else:
+            self._mode_stack.release(mode)
 
     def _cancel_pop_mode_task(self, mode):
         if mode in self._pop_mode_tasks:
@@ -129,38 +137,47 @@ class ModesComponent(Component, Renderable):
                 self._mode_stack.release(client)
 
     def cycle_mode(self, delta=1):
-        current_index = self._mode_list.index(self.selected_mode) if self.selected_mode else -delta
+        current_index = self.selected_mode_index if self.selected_mode else -delta
         current_index = (current_index + delta) % len(self._mode_list)
         self.selected_mode = self._mode_list[current_index]
 
-    def add_mode(self, name, mode_or_component, groups=None, behaviour=None, selector=None):
+    def add_mode(self, name, mode_or_component, groups=None, behaviour=None, selector=None, index=None):
         if not isinstance(groups, set):
             groups = set(groups) if groups is not None else set()
-        mode = tomode(mode_or_component)
         behaviour = behaviour or self.default_behaviour
-        self._mode_list.append(name)
-        self._mode_map[name] = _ModeEntry(mode=mode,
-          cycle_mode_button_color=("{}.On".format(self._get_mode_color_base_name(name))),
-          behaviour=behaviour,
-          groups=groups)
+        if index is not None:
+            for _ in range(index - len(self.modes)):
+                self._add_mode_to_list_and_map('null_{}'.format(len(self.modes)), None, behaviour, groups)
+        self._add_mode_to_list_and_map(name, mode_or_component, behaviour, groups)
         self.add_mode_button_control(name, behaviour)
         if callable(selector):
             selector(self, name)
 
+    def _add_mode_to_list_and_map(self, name, mode_or_component, behaviour, groups):
+        mode = tomode(mode_or_component)
+        self._mode_list.append(name)
+        self._mode_map[name] = _ModeEntry(mode=mode, cycle_mode_button_color='{}.On'.format(self._get_mode_color_base_name(name)), behaviour=behaviour, groups=groups)
+
     def add_mode_button_control(self, mode_name, behaviour):
         mode_color_basename = self._get_mode_color_base_name(mode_name)
-        colors = {'mode_selected_color':("{}.On".format)(mode_color_basename), 
-         'mode_unselected_color':("{}.Off".format)(mode_color_basename), 
-         'mode_group_active_color':("{}.On".format)(mode_color_basename)}
+        colors = {'mode_selected_color': '{}.On'.format(mode_color_basename), 'mode_unselected_color': '{}.Off'.format(mode_color_basename), 'mode_group_active_color': '{}.On'.format(mode_color_basename)}
         button_control = make_mode_button_control(self, mode_name, behaviour, **colors)
-        self.add_control("{}_button".format(mode_name), button_control)
-        self._update_mode_buttons(self.selected_mode)
+        self.add_control('{}_button'.format(mode_name), button_control)
+        self._update_mode_controls(self.selected_mode)
 
     @mode_selection_control.value
     def mode_selection_control(self, value, _):
-        modes = self.modes
-        if value < len(modes):
-            self.selected_mode = modes[value]
+        self._handle_mode_selection_control_value(value)
+
+    def _handle_mode_selection_control_value(self, value):
+        if self.is_enabled():
+            modes = self.modes
+            if value < len(modes):
+                self.previous_mode = self.selected_mode
+                mode = modes[value]
+                self._get_mode_behaviour(mode).press_immediate(self, mode)
+            else:
+                self.selected_mode = None
 
     @cycle_mode_button.pressed
     def cycle_mode_button(self, _):
@@ -169,32 +186,50 @@ class ModesComponent(Component, Renderable):
 
     @cycle_mode_button.released_delayed
     def cycle_mode_button(self, _):
-        if self._mode_list:
-            if self._support_momentary_mode_cycling:
-                self.cycle_mode(-1)
+        if self._mode_list and self._support_momentary_mode_cycling:
+                self.cycle_mode((-1))
+
+    def can_scroll_up(self):
+        return self._can_scroll_mode((-1))
+
+    def can_scroll_down(self):
+        return self._can_scroll_mode(1)
+
+    def _can_scroll_mode(self, delta):
+        current_index = self.selected_mode_index
+        return current_index is None or current_index + delta in range(len(self._mode_list))
+
+    def scroll_up(self):
+        if self.can_scroll_up():
+            self._scroll_mode((-1))
+
+    def scroll_down(self):
+        if self.can_scroll_down():
+            self._scroll_mode(1)
+
+    def _scroll_mode(self, delta):
+        current_index = self.selected_mode_index if self.selected_mode else -delta
+        self.selected_mode = self._mode_list[clamp(current_index + delta, 0, len(self._mode_list) - 1)]
 
     def _do_enter_mode(self, name):
         entry = self._mode_map[name]
         entry.mode.enter_mode()
-        self._update_mode_buttons(name)
-        self._update_cycle_mode_button(name)
+        self._update_mode_controls(name)
         self.notify_selected_mode(name)
+        self.notify(self.notifications.Modes.select, cast(str, self.name), cast(str, name))
 
     def _do_leave_mode(self, name):
         self._mode_map[name].mode.leave_mode()
         if self._mode_stack.stack_size == 0:
-            self._update_mode_buttons(None)
-            self._update_cycle_mode_button(None)
+            self._update_mode_controls(None)
             self.notify_selected_mode(None)
 
     def _get_mode_behaviour(self, name):
         entry = self._mode_map.get(name, None)
-        if entry is not None:
-            return entry.behaviour
-        return self.default_behaviour
+        return entry.behaviour if entry is not None else self.default_behaviour
 
     def _get_mode_color_base_name(self, mode_name):
-        return "{}.{}".format(self.name.title().replace("_", ""), mode_name.title().replace("_", ""))
+        return '{}.{}'.format(self.name.title().replace('_', ''), mode_name.title().replace('_', ''))
 
     def on_enabled_changed(self):
         super().on_enabled_changed()
@@ -205,16 +240,11 @@ class ModesComponent(Component, Renderable):
             if self._last_selected_mode:
                 self.push_mode(self._last_selected_mode)
 
-    def _update_mode_buttons(self, selected):
-        if self.is_enabled():
-            for name in self._mode_map:
-                self._get_mode_behaviour(name).update_button(self, name, selected)
-
-        if selected in self._mode_list:
-            self.mode_selection_control.value = self._mode_list.index(selected)
-
-    def _update_cycle_mode_button(self, selected):
-        entry = self._mode_map.get(selected)
+    def _update_mode_controls(self, selected_mode):
+        self._update_scroll_controls()
+        entry = self._mode_map.get(selected_mode)
         color = entry.cycle_mode_button_color if entry else None
         if color is not None:
             self.cycle_mode_button.color = color
+        if selected_mode in self._mode_list:
+            self.mode_selection_control.value = self.selected_mode_index

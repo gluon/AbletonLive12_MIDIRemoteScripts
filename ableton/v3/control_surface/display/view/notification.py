@@ -1,10 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/ableton/v3/control_surface/display/view/notification.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 4662 bytes
-from __future__ import absolute_import, print_function, unicode_literals
 from math import inf
 from typing import Any, Callable, Generic, Optional, Tuple
 from uuid import uuid1
@@ -18,9 +11,10 @@ DEFAULT_NOTIFICATION_DURATION: float = 2.0
 
 class NotificationView(View[ContentType], Generic[(ContentType, NotificationDataType)]):
 
-    def __init__(self, render_fn: RenderNotification[(Any, ContentType)], render_condition: Callable[([State], bool)]=lambda *_: True, notification_signal: EventSignalFn[NotificationDataType]=on_notification(), name: str="notification", duration: Optional[float]=None, exclusive: bool=True, suppressing_signals: Tuple[(EventSignalFn[NotificationDataType], ...)]=tuple(), supports_new_line: bool=False):
+    def __init__(self, render_fn: RenderNotification[(Any, ContentType)], render_condition: Callable[([State], bool)]=lambda *_: True, content_condition: Callable[([ContentType], bool)]=lambda content: content is not None, notification_signal: EventSignalFn[NotificationDataType]=on_notification(), name: str="notification", duration: Optional[float]=None, exclusive: bool=True, suppressing_signals: Tuple[(EventSignalFn[NotificationDataType], ...)]=tuple(), supports_new_line: bool=False):
         self._render = render_fn
         self._render_condition = render_condition
+        self._content_condition = content_condition
         self._notification_signal = notification_signal
         self._name = name
         self._duration = duration
@@ -42,27 +36,27 @@ class NotificationView(View[ContentType], Generic[(ContentType, NotificationData
     def react(self, state: State, event: Event):
         if event is INIT_EVENT:
             self.init(state)
-        else:
-            notification_data = self._notification_signal(state, event)
-            if notification_data:
-                setattr(state, self._name, notification_data)
-                if self._exclusive:
-                    suppress_notifications(state, exclude=[self._name])
-                if self._duration != inf:
-                    self.reset_state(state,
-                      delay=(self._duration if self._duration else DEFAULT_NOTIFICATION_DURATION))
-            elif any((suppressing_signal(state, event) for suppressing_signal in self._suppressing_signals)):
-                self.reset_state(state)
+        notification_data = self._notification_signal(state, event)
+        if notification_data:
+            setattr(state, self._name, notification_data)
+            if self._exclusive:
+                suppress_notifications(state, exclude=[self._name])
+            if self._duration != inf:
+                self.reset_state(state,
+                  delay=(self._duration if self._duration else DEFAULT_NOTIFICATION_DURATION))
+        elif any((suppressing_signal(state, event) for suppressing_signal in self._suppressing_signals)):
+            self.reset_state(state)
         return state
 
     def render(self, state: State):
         notification_data = getattr(state, self._name)
-        return self._supports_new_line or isinstance(notification_data, str) or self._render(state, notification_data)
-        return self._render(state, notification_data.replace("\n", " "))
+        if (self._supports_new_line or (not isinstance(notification_data, str))):
+            return self._render(state, notification_data)
+        return self._render(state, notification_data.replace('\n', ' '))
 
     def render_condition(self, state: State) -> bool:
         notification_data = getattr(state, self._name)
         return notification_data is not None and self._render_condition(state, notification_data)
 
     def content_condition(self, content) -> bool:
-        return True
+        return self._content_condition(content)

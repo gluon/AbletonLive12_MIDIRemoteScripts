@@ -1,11 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/MackieControl_Classic/MainDisplayController.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 9866 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range, str
 from .MackieControlComponent import *
 
 class MainDisplayController(MackieControlComponent):
@@ -90,47 +82,45 @@ class MainDisplayController(MackieControlComponent):
         strip_index = 0
         for display in self._MainDisplayController__displays:
             if self._MainDisplayController__channel_strip_mode:
-                upper_string = ""
-                lower_string = ""
+                upper_string = ''
+                lower_string = ''
                 track_index_range = list(range(self._MainDisplayController__bank_channel_offset + display.stack_offset(), self._MainDisplayController__bank_channel_offset + display.stack_offset() + NUM_CHANNEL_STRIPS))
                 if self._MainDisplayController__show_return_tracks:
                     tracks = self.song().return_tracks
                 else:
                     tracks = self.song().visible_tracks
                 for t in track_index_range:
-                    if self._MainDisplayController__parameters:
-                        if self._MainDisplayController__show_parameter_names:
-                            if self._MainDisplayController__parameters[strip_index]:
-                                upper_string += self._MainDisplayController__generate_6_char_string(self._MainDisplayController__parameters[strip_index][1])
-                        else:
-                            upper_string += self._MainDisplayController__generate_6_char_string("")
-                    elif t < len(tracks):
-                        upper_string += self._MainDisplayController__generate_6_char_string(tracks[t].name)
-                    else:
-                        upper_string += self._MainDisplayController__generate_6_char_string("")
-                    upper_string += " "
-                    if self._MainDisplayController__parameters:
+                    if self._MainDisplayController__parameters and self._MainDisplayController__show_parameter_names:
                         if self._MainDisplayController__parameters[strip_index]:
-                            if self._MainDisplayController__parameters[strip_index][0]:
-                                lower_string += self._MainDisplayController__generate_6_char_string(str(self._MainDisplayController__parameters[strip_index][0]))
+                            upper_string += self._MainDisplayController__generate_6_char_string(self._MainDisplayController__parameters[strip_index][1])
                         else:
-                            lower_string += self._MainDisplayController__generate_6_char_string("")
+                            upper_string += self._MainDisplayController__generate_6_char_string('')
+                    else:
+                        if t < len(tracks):
+                            upper_string += self._MainDisplayController__generate_6_char_string(tracks[t].name)
+                        else:
+                            upper_string += self._MainDisplayController__generate_6_char_string('')
+                    upper_string += ' '
+                    if self._MainDisplayController__parameters and self._MainDisplayController__parameters[strip_index]:
+                        if self._MainDisplayController__parameters[strip_index][0]:
+                            lower_string += self._MainDisplayController__generate_6_char_string(str(self._MainDisplayController__parameters[strip_index][0]))
+                        else:
+                            lower_string += self._MainDisplayController__generate_6_char_string('')
                     else:
                         if self._MainDisplayController__channel_strip_strings and self._MainDisplayController__channel_strip_strings[strip_index]:
                             lower_string += self._MainDisplayController__generate_6_char_string(self._MainDisplayController__channel_strip_strings[strip_index])
                         else:
-                            lower_string += self._MainDisplayController__generate_6_char_string("")
-                    lower_string += " "
+                            lower_string += self._MainDisplayController__generate_6_char_string('')
+                    lower_string += ' '
                     strip_index += 1
 
                 display.send_display_string(upper_string, 0, 0)
                 if not self._MainDisplayController__meters_enabled:
                     display.send_display_string(lower_string, 1, 0)
-                else:
-                    ascii_message = "< _1234 guck ma #!?:;_ >"
-                    if not self._MainDisplayController__test:
-                        self._MainDisplayController__test = 0
             else:
+                ascii_message = '< _1234 guck ma #!?:;_ >'
+                if not self._MainDisplayController__test:
+                    self._MainDisplayController__test = 0
                 self._MainDisplayController__test = self._MainDisplayController__test + 1
                 if self._MainDisplayController__test > NUM_CHARS_PER_DISPLAY_LINE - len(ascii_message):
                     self._MainDisplayController__test = 0
@@ -139,15 +129,15 @@ class MainDisplayController(MackieControlComponent):
     def __generate_6_char_string(self, display_string):
         if not display_string:
             return "      "
-            if len(display_string.strip()) > 6:
-                if display_string.endswith("dB"):
-                    if display_string.find(".") != -1:
-                        display_string = display_string[None[:-2]]
-            if len(display_string) > 6:
-                for um in (' ', 'i', 'o', 'u', 'e', 'a'):
-                    while len(display_string) > 6 and display_string.rfind(um, 1) != -1:
-                        um_pos = display_string.rfind(um, 1)
-                        display_string = display_string[None[:um_pos]] + display_string[(um_pos + 1)[:None]]
+        if len(display_string.strip()) > 6:
+            if display_string.endswith("dB"):
+                if display_string.find(".") != -1:
+                    display_string = display_string[:-2]
+        if len(display_string) > 6:
+            for um in (' ', 'i', 'o', 'u', 'e', 'a'):
+                while len(display_string) > 6 and display_string.rfind(um, 1) != -1:
+                    um_pos = display_string.rfind(um, 1)
+                    display_string = display_string[:um_pos] + display_string[um_pos + 1:]
 
         else:
             display_string = display_string.center(6)

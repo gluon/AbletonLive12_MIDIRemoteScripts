@@ -1,11 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/Push2/auto_filter.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 3324 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range
 from ableton.v2.base import EventObject, listens, liveobj_valid
 from ableton.v2.control_surface import LiveObjectDecorator, get_parameter_by_name
 from .device_component import DeviceComponentWithTrackColorViewData
@@ -23,7 +15,8 @@ class AutoFilterDeviceDecorator(EventObject, LiveObjectDecorator):
 
     @property
     def options(self):
-        return (self.slope_option,)
+        return (
+         self.slope_option,)
 
     @listens("parameters")
     def __on_parameters_changed(self):
@@ -55,11 +48,11 @@ class AutoFilterDeviceComponent(DeviceComponentWithTrackColorViewData):
     def _filter_visualisation_data(self):
         touched_parameters = [self.parameters[button.index] for button in self.parameter_touch_buttons if button.is_pressed]
         parameter_names = [
-         'Filter Type', 
-         'Filter Type (Legacy)', 
-         'Frequency', 
-         'Resonance', 
-         'Resonance (Legacy)']
+         "Filter Type",
+         "Filter Type (Legacy)",
+         "Frequency",
+         "Resonance",
+         "Resonance (Legacy)"]
         filter_focus = any([parameter.parameter.name in parameter_names for parameter in touched_parameters if liveobj_valid(parameter.parameter)])
         return {'FilterLeft':(VisualisationGuides.light_left_x)(0), 
          'FilterRight':(VisualisationGuides.light_right_x)(2), 

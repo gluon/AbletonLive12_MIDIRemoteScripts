@@ -1,10 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/ableton/v3/control_surface/components/session.py
-# Compiled at: 2024-03-11 15:53:16
-# Size of source mod 2**32: 11924 bytes
-from __future__ import absolute_import, print_function, unicode_literals
 from itertools import count, zip_longest
 from ...base import const, depends, inject, listenable_property, listens, listens_group
 from ...live import liveobj_valid
@@ -21,7 +14,7 @@ class SessionComponent(Component, Renderable):
 
     @depends(session_ring=None)
     def __init__(self, name='Session', session_ring=None, scene_component_type=None, clip_slot_component_type=None, clipboard_component_type=None, *a, **k):
-        (super().__init__)(a, name=name, **k)
+        (super().__init__)(*a, name=name, **k)
         self._session_ring = session_ring
         scene_component_type = scene_component_type or SceneComponent
         create_scene = lambda: scene_component_type(parent=self,
@@ -51,14 +44,14 @@ class SessionComponent(Component, Renderable):
         return self._selected_scene
 
     def set_clip_launch_buttons(self, buttons):
-        for y, scene in enumerate(self._scenes):
+        for (y, scene) in enumerate(self._scenes):
             for x in range(self._session_ring.num_tracks):
                 button = buttons.get_button(y, x) if buttons else None
                 scene.clip_slot(x).set_launch_button(button)
 
     def set_scene_launch_buttons(self, buttons):
         num_scenes = self._session_ring.num_scenes
-        for scene, button in zip_longest(self._scenes, buttons or []):
+        for (scene, button) in zip_longest(self._scenes, buttons or []):
             scene.set_launch_button(button)
 
     def set_stop_track_clip_buttons(self, buttons):
@@ -79,11 +72,9 @@ class SessionComponent(Component, Renderable):
 
     def set_copy_button(self, button):
         self._clipboard.set_copy_button(button)
-        self.set_modifier_button(button, "copy_button", clip_slots_only=True)
 
     def set_modifier_button(self, button, name, clip_slots_only=False):
-        for y in range(self._session_ring.num_scenes):
-            scene = self.scene(y)
+        for scene in self._scenes:
             if not clip_slots_only:
                 getattr(scene, name).set_control_element(button)
             for x in range(self._session_ring.num_tracks):
@@ -121,7 +112,7 @@ class SessionComponent(Component, Renderable):
 
     def _reassign_scenes(self):
         scenes = self.song.scenes
-        for index, scene in enumerate(self._scenes):
+        for (index, scene) in enumerate(self._scenes):
             scene_index = self._session_ring.scene_offset + index
             scene.set_scene(scenes[scene_index] if len(scenes) > scene_index else None)
 
@@ -176,29 +167,31 @@ class ClipSlotClipboardComponent(ClipboardComponent):
     def _do_copy(self, obj):
         if not liveobj_valid(obj):
             return
-        if obj.is_group_slot:
-            self.notify(self.notifications.Clip.CopyPaste.error_copy_from_group_slot)
         else:
-            if not liveobj_valid(obj.clip):
-                self.notify(self.notifications.Clip.CopyPaste.error_copy_from_empty_slot)
+            if obj.is_group_slot:
+                self.notify(self.notifications.Clip.CopyPaste.error_copy_from_group_slot)
             else:
-                if obj.clip.is_recording:
-                    self.notify(self.notifications.Clip.CopyPaste.error_copy_recording_clip)
+                if not liveobj_valid(obj.clip):
+                    self.notify(self.notifications.Clip.CopyPaste.error_copy_from_empty_slot)
                 else:
-                    self.notify(self.notifications.Clip.CopyPaste.copy, obj)
-                    return obj
+                    if obj.clip.is_recording:
+                        self.notify(self.notifications.Clip.CopyPaste.error_copy_recording_clip)
+                    else:
+                        self.notify(self.notifications.Clip.CopyPaste.copy, obj)
+                        return obj
+            return None
 
     def _do_paste(self, obj):
-        if not liveobj_valid(obj):
+        if (not liveobj_valid(obj)):
             return False
-            if obj.is_group_slot:
-                self.notify(self.notifications.Clip.CopyPaste.error_paste_to_group_slot)
-                return False
-            source_is_audio = self._source_obj.clip.is_audio_clip
-            destination_track = obj.canonical_parent
-            if source_is_audio:
-                destination_track.has_audio_input or self.notify(self.notifications.Clip.CopyPaste.error_paste_audio_to_midi)
-        elif (source_is_audio or destination_track).has_audio_input:
+        if obj.is_group_slot:
+            self.notify(self.notifications.Clip.CopyPaste.error_paste_to_group_slot)
+            return False
+        source_is_audio = self._source_obj.clip.is_audio_clip
+        destination_track = obj.canonical_parent
+        if (source_is_audio and (not destination_track.has_audio_input)):
+            self.notify(self.notifications.Clip.CopyPaste.error_paste_audio_to_midi)
+        elif ((not source_is_audio) and destination_track.has_audio_input):
             self.notify(self.notifications.Clip.CopyPaste.error_paste_midi_to_audio)
         else:
             self._source_obj.duplicate_clip_to(obj)

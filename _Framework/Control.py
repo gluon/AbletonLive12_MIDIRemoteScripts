@@ -1,14 +1,6 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/_Framework/Control.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 34364 bytes
-from __future__ import absolute_import, division, print_function, unicode_literals
-from builtins import object, range
-from future.moves.itertools import zip_longest
 from past.utils import old_div
 from functools import partial
+from itertools import zip_longest
 from ableton.v2.base import old_hasattr
 from . import Task
 from .Defaults import MOMENTARY_DELAY
@@ -263,22 +255,20 @@ class ButtonControl(Control):
             if self._control_element:
                 if not self._enabled:
                     self._control_element.set_light(self._disabled_color)
+                elif self._pressed_color and self.is_pressed:
+                    self._control_element.set_light(self._pressed_color)
                 else:
-                    if self._pressed_color and self.is_pressed:
-                        self._control_element.set_light(self._pressed_color)
-                    else:
-                        self._control_element.set_light(self._color)
+                    self._control_element.set_light(self._color)
 
         def _on_value(self, value, *a, **k):
             if self._notifications_enabled():
                 if not self.is_momentary:
                     self._press_button()
                     self._release_button()
+                elif value:
+                    self._press_button()
                 else:
-                    if value:
-                        self._press_button()
-                    else:
-                        self._release_button()
+                    self._release_button()
                 (super(ButtonControl.State, self)._on_value)(value, *a, **k)
             self._send_current_color()
 
@@ -301,7 +291,7 @@ class ButtonControl(Control):
                 if is_pressed:
                     if self._released_listener is not None:
                         self._released_listener(self._manager, self)
-                    elif self._repeat:
+                    if self._repeat:
                         self._repeat_task.kill()
                     if self._has_delayed_event():
                         if self._delay_task.is_running:
@@ -390,13 +380,12 @@ class ToggleButtonControl(Control):
 
         def _on_value(self, value, *a, **k):
             if self._notifications_enabled():
-                if not value:
-                    self._is_toggled = self._is_momentary() or not self._is_toggled
+                if value or not self._is_momentary():
+                    self._is_toggled = not self._is_toggled
                     if self._toggled_listener:
                         self._toggled_listener(self._manager, self._is_toggled, self)
-                else:
                     self._send_current_color()
-                (super(ToggleButtonControl.State, self)._on_value)(value, *a, **k)
+                super(ToggleButtonControl.State, self)._on_value(value, *a, **k)
 
         def update(self):
             self._send_current_color()
@@ -508,12 +497,12 @@ class EncoderControl(Control):
         def set_control_element(self, control_element):
             if self._control_element != control_element:
                 self._release_encoder()
-            else:
-                super(EncoderControl.State, self).set_control_element(control_element)
-                if self._touch_value_slot:
-                    self._touch_value_slot.subject = control_element
-                if control_element:
-                    if old_hasattr(control_element, "is_pressed") and control_element.is_pressed():
+            super(EncoderControl.State, self).set_control_element(control_element)
+            if self._touch_value_slot:
+                self._touch_value_slot.subject = control_element
+            if control_element:
+                if old_hasattr(control_element, "is_pressed"):
+                    if control_element.is_pressed():
                         self._touch_encoder()
 
         def _touch_encoder(self):
@@ -539,10 +528,10 @@ class EncoderControl(Control):
                     self._timer_based = True
                     self._touch_encoder()
                     self._release_task.restart()
-                else:
-                    if self._timer_based:
-                        self._release_task.restart()
-                    elif self._value_listener and self._control_element:
+                elif self._timer_based:
+                    self._release_task.restart()
+                if self._value_listener:
+                    if self._control_element:
                         normalized_value = self._control_element.normalize_value(value)
                         (self._value_listener)(self._manager, normalized_value, self, *a, **k)
 
@@ -578,7 +567,7 @@ class PlayableControl(ButtonControl):
 
         def _set_enabled(self, enabled):
             super(PlayableControl.State, self)._set_enabled(enabled)
-            if (enabled or self)._control_element:
+            if not enabled and self._control_element:
                 self._control_element.reset_state()
                 self._send_current_color()
             else:
@@ -604,12 +593,12 @@ class ControlList(Control):
         _extra_args = []
 
         def __init__(self, control=None, manager=None, extra_args=None, extra_kws=None, unavailable_color=None, *a, **k):
-            (super(ControlList.State, self).__init__)(a, manager=manager, control=control, **k)
+            (super(ControlList.State, self).__init__)(*a, manager=manager, control=control, **k)
             self._control_elements = None
             self._control_type = control.control_type
             self._controls = []
             self._dynamic_create = False
-            self._unavailable_color = unavailable_color if unavailable_color is not None else "DefaultButton.Disabled"
+            self._unavailable_color = unavailable_color if unavailable_color is not None else 'DefaultButton.Disabled'
             if extra_args is not None:
                 self._extra_args = extra_args
             if extra_kws is not None:
@@ -634,9 +623,10 @@ class ControlList(Control):
         def _set_unavailable_color(self, value):
             self._unavailable_color = value
             control_elements = self._control_elements or []
-            for control, element in zip_longest(self._controls, control_elements):
-                if control or element:
-                    self._send_unavailable_color(element)
+            for (control, element) in zip_longest(self._controls, control_elements):
+                if not control:
+                    if element:
+                        self._send_unavailable_color(element)
 
         unavailable_color = property(_get_unavailable_color, _set_unavailable_color)
 
@@ -671,6 +661,9 @@ class ControlList(Control):
             for control, element in zip_longest(self._controls, control_elements):
                 if control:
                     control._get_state(self._manager).set_control_element(element)
+                elif element:
+                    element.reset_state()
+                    self._send_unavailable_color(element)
 
         def _send_unavailable_color(self, element):
             if old_hasattr(element, "set_light"):
@@ -686,7 +679,7 @@ class ControlList(Control):
             pass
 
     def __init__(self, control_type=None, control_count=_DYNAMIC_CONTROL_COUNT, *a, **k):
-        (super(ControlList, self).__init__)(a, extra_args=a, extra_kws=k, **k)
+        (super(ControlList, self).__init__)(*a, extra_args=a, extra_kws=k, **k)
         self.control_type = control_type
         self.control_count = control_count
 
@@ -760,22 +753,22 @@ class MatrixControl(ControlList):
             dimensions = (None, None)
             if old_hasattr(control_elements, "width") and old_hasattr(control_elements, "height"):
                 dimensions = (control_elements.height(), control_elements.width())
-                control_elements = self._dynamic_create or [control_elements.get_button(col, row) for row, col in product(range(self.height), range(self.width))]
-            else:
-                if is_matrix(control_elements):
-                    dimensions = (
-                     len(control_elements), len(first(control_elements)))
-                    if not self._dynamic_create:
-                        control_elements = [row[0[:self.width]] for row in control_elements]
-                    control_elements = [_ for _ in flatten(control_elements)]
-                else:
-                    if control_elements is not None:
-                        raise RuntimeError("Control Elements must be a matrix")
-                    elif self._dynamic_create and None not in dimensions:
-                        self._dimensions = dimensions
-                        self._create_controls(first(dimensions) * second(dimensions))
-                        self._update_controls()
-                    super(MatrixControl.State, self).set_control_element(control_elements)
+                if not self._dynamic_create:
+                    control_elements = [control_elements.get_button(col, row) for row, col in product(range(self.height), range(self.width))]
+            elif is_matrix(control_elements):
+                dimensions = (
+                 len(control_elements), len(first(control_elements)))
+                if not self._dynamic_create:
+                    control_elements = [row[0:self.width] for row in control_elements]
+                control_elements = [_ for _ in flatten(control_elements)]
+            elif control_elements is not None:
+                raise RuntimeError("Control Elements must be a matrix")
+            if self._dynamic_create:
+                if None not in dimensions:
+                    self._dimensions = dimensions
+                    self._create_controls(first(dimensions) * second(dimensions))
+                    self._update_controls()
+            super(MatrixControl.State, self).set_control_element(control_elements)
 
         def get_control(self, row, column):
             index = row * self.width + column

@@ -1,11 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/LV2_LX2_LC2_LD2/FaderfoxScript.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 4502 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import object, str
 import sys, Live
 from _Generic.util import DeviceAppointer
 from ableton.v2.base import old_hasattr
@@ -136,11 +128,12 @@ class FaderfoxScript(object):
                 c.receive_midi_cc(channel, cc_no, cc_value)
 
             self.param_map.receive_midi_cc(channel, cc_no, cc_value)
-        else:
-            if status == NOTEON_STATUS or status == NOTEOFF_STATUS:
-                note_no = midi_bytes[1]
-                note_vel = midi_bytes[2]
-                for c in self.components:
-                    c.receive_midi_note(channel, status, note_no, note_vel)
+        elif status == NOTEON_STATUS or status == NOTEOFF_STATUS:
+            note_no = midi_bytes[1]
+            note_vel = midi_bytes[2]
+            for c in self.components:
+                c.receive_midi_note(channel, status, note_no, note_vel)
 
-                self.param_map.receive_midi_note(channel, status, note_no, note_vel)
+            self.param_map.receive_midi_note(channel, status, note_no, note_vel)
+        else:
+            pass

@@ -1,14 +1,6 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/Launchpad/DefChannelStripComponent.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 15923 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range
 from itertools import chain
 import Live
-import _Framework.ChannelStripComponent as ChannelStripComponent
+from _Framework.ChannelStripComponent import ChannelStripComponent as ChannelStripComponent
 from .ConfigurableButtonElement import ConfigurableButtonElement
 
 class DefChannelStripComponent(ChannelStripComponent):
@@ -74,28 +66,27 @@ class DefChannelStripComponent(ChannelStripComponent):
         if volume != self._default_volume_button:
             if self._default_volume_button != None:
                 self._default_volume_button.remove_value_listener(self._default_volume_value)
-        else:
             self._default_volume_button = volume
             if self._default_volume_button != None:
                 self._default_volume_button.add_value_listener(self._default_volume_value)
-            elif panning != self._default_panning_button:
-                if self._default_panning_button != None:
-                    self._default_panning_button.remove_value_listener(self._default_panning_value)
-                self._default_panning_button = panning
-                if self._default_panning_button != None:
-                    self._default_panning_button.add_value_listener(self._default_panning_value)
-            if send1 != self._default_send1_button:
-                if self._default_send1_button != None:
-                    self._default_send1_button.remove_value_listener(self._default_send1_value)
-                self._default_send1_button = send1
-                if self._default_send1_button != None:
-                    self._default_send1_button.add_value_listener(self._default_send1_value)
-            if send2 != self._default_send2_button:
-                if self._default_send2_button != None:
-                    self._default_send2_button.remove_value_listener(self._default_send2_value)
-                self._default_send2_button = send2
-                if self._default_send2_button != None:
-                    self._default_send2_button.add_value_listener(self._default_send2_value)
+        if panning != self._default_panning_button:
+            if self._default_panning_button != None:
+                self._default_panning_button.remove_value_listener(self._default_panning_value)
+            self._default_panning_button = panning
+            if self._default_panning_button != None:
+                self._default_panning_button.add_value_listener(self._default_panning_value)
+        if send1 != self._default_send1_button:
+            if self._default_send1_button != None:
+                self._default_send1_button.remove_value_listener(self._default_send1_value)
+            self._default_send1_button = send1
+            if self._default_send1_button != None:
+                self._default_send1_button.add_value_listener(self._default_send1_value)
+        if send2 != self._default_send2_button:
+            if self._default_send2_button != None:
+                self._default_send2_button.remove_value_listener(self._default_send2_value)
+            self._default_send2_button = send2
+            if self._default_send2_button != None:
+                self._default_send2_button.add_value_listener(self._default_send2_value)
         self.update()
 
     def set_send_controls(self, controls):
@@ -118,24 +109,22 @@ class DefChannelStripComponent(ChannelStripComponent):
                     sends = self._track.mixer_device.sends
                     if not volume.value_has_listener(self._on_volume_changed):
                         volume.add_value_listener(self._on_volume_changed)
-                    elif not panning.value_has_listener(self._on_panning_changed):
+                    if not panning.value_has_listener(self._on_panning_changed):
                         panning.add_value_listener(self._on_panning_changed)
                     if len(sends) > 0:
                         if not sends[0].value_has_listener(self._on_send1_changed):
                             sends[0].add_value_listener(self._on_send1_changed)
                         self._on_send1_changed()
-                    else:
-                        if self._default_send1_button != None:
-                            self._default_send1_button.turn_off()
+                    elif self._default_send1_button != None:
+                        self._default_send1_button.turn_off()
                     if len(sends) > 1:
                         if not sends[1].value_has_listener(self._on_send2_changed):
                             sends[1].add_value_listener(self._on_send2_changed)
                         self._on_send2_changed()
-                    else:
-                        if self._default_send2_button != None:
-                            self._default_send2_button.turn_off()
-                        self._on_volume_changed()
-                        self._on_panning_changed()
+                    elif self._default_send2_button != None:
+                        self._default_send2_button.turn_off()
+                    self._on_volume_changed()
+                    self._on_panning_changed()
                 else:
                     if self._default_volume_button != None:
                         self._default_volume_button.reset()
@@ -155,44 +144,36 @@ class DefChannelStripComponent(ChannelStripComponent):
                         self._volume_control.reset()
                     if self._pan_control != None:
                         self._pan_control.reset()
-                if self._send_controls != None:
-                    for send_control in self._send_controls:
-                        if send_control != None:
-                            send_control.reset()
+                    if self._send_controls != None:
+                        for send_control in self._send_controls:
+                            if send_control != None:
+                                send_control.reset()
 
     def _default_volume_value(self, value):
-        if self.is_enabled():
-            if self._track != None:
-                if not (value != 0 or self._default_volume_button.is_momentary()):
-                    volume = self._track.mixer_device.volume
-                    if volume.is_enabled:
-                        volume.value = volume.default_value
+        if self.is_enabled() and self._track != None and (value != 0 or not self._default_volume_button.is_momentary()):
+            volume = self._track.mixer_device.volume
+            if volume.is_enabled:
+                volume.value = volume.default_value
 
     def _default_panning_value(self, value):
-        if self.is_enabled():
-            if self._track != None:
-                if not (value != 0 or self._default_panning_button.is_momentary()):
-                    panning = self._track.mixer_device.panning
-                    if panning.is_enabled:
-                        panning.value = panning.default_value
+        if self.is_enabled() and self._track != None and (value != 0 or not self._default_panning_button.is_momentary()):
+            panning = self._track.mixer_device.panning
+            if panning.is_enabled:
+                panning.value = panning.default_value
 
     def _default_send1_value(self, value):
-        if self.is_enabled():
-            if self._track != None:
-                if len(self._track.mixer_device.sends) > 0:
-                    if not (value != 0 or self._default_send1_button.is_momentary()):
-                        send1 = self._track.mixer_device.sends[0]
-                        if send1.is_enabled:
-                            send1.value = send1.default_value
+        if (self.is_enabled() and (self._track != None) and (len(self._track.mixer_device.sends) > 0)):
+            if ((value != 0) or (not self._default_send1_button.is_momentary())):
+                send1 = self._track.mixer_device.sends[0]
+                if send1.is_enabled:
+                    send1.value = send1.default_value
 
     def _default_send2_value(self, value):
-        if self.is_enabled():
-            if self._track != None:
-                if len(self._track.mixer_device.sends) > 1:
-                    if not (value != 0 or self._default_send2_button.is_momentary()):
-                        send2 = self._track.mixer_device.sends[1]
-                        if send2.is_enabled:
-                            send2.value = send2.default_value
+        if (self.is_enabled() and (self._track != None) and (len(self._track.mixer_device.sends) > 1)):
+            if ((value != 0) or (not self._default_send2_button.is_momentary())):
+                send2 = self._track.mixer_device.sends[1]
+                if send2.is_enabled:
+                    send2.value = send2.default_value
 
     def _on_mute_changed(self):
         if self.is_enabled():

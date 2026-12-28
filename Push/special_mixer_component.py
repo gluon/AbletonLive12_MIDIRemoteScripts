@@ -1,12 +1,4 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/Push/special_mixer_component.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 7053 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import map
-from future.moves.itertools import zip_longest
+from itertools import zip_longest
 from ableton.v2.base import listens
 from ableton.v2.control_surface import components
 from ableton.v2.control_surface.elements import DisplayDataSource
@@ -16,7 +8,7 @@ class SpecialMixerComponent(components.MixerComponent):
     num_label_segments = 4
 
     def __init__(self, *a, **k):
-        (super(SpecialMixerComponent, self).__init__)(a, channel_strip_component_type=SpecialChanStripComponent, **k)
+        (super(SpecialMixerComponent, self).__init__)(*a, channel_strip_component_type=SpecialChanStripComponent, **k)
         self._pan_send_index = 0
         self._pan_send_controls = None
         self._pan_send_names_display = None
@@ -24,7 +16,7 @@ class SpecialMixerComponent(components.MixerComponent):
         self._pan_send_graphics_display = None
         self._pan_send_toggle_skip = False
         self._selected_track_data_sources = list(map(DisplayDataSource, ('', ) * self.num_label_segments))
-        self._selected_track_data_sources[0].set_display_string("Track Selection:")
+        self._selected_track_data_sources[0].set_display_string('Track Selection:')
         self._selected_track_name_data_source = self._selected_track_data_sources[1]
         self._on_selected_track_name_changed.subject = self.song.view
         self._on_track_list_changed.subject = self.song
@@ -124,10 +116,9 @@ class SpecialMixerComponent(components.MixerComponent):
 
     @listens("value")
     def _on_pan_send_value(self, value):
-        if not self._pan_send_toggle_skip:
-            if self.is_enabled():
-                value or self._pan_send_toggle.is_momentary() or self._pan_send_index += 1
-                self._update_pan_sends()
+        if not self._pan_send_toggle_skip and self.is_enabled() and (value or not self._pan_send_toggle.is_momentary()):
+            self._pan_send_index += 1
+            self._update_pan_sends()
         self._pan_send_toggle_skip = False
 
     def _update_pan_sends(self):

@@ -1,11 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/ableton/v2/control_surface/simpler_slice_nudging.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 4529 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import round
 from past.utils import old_div
 from contextlib import contextmanager
 import Live
@@ -78,6 +70,4 @@ class SimplerSliceNudging(EventObject):
 
     def _display_value_conversion(self, _value):
         selected_slice = self._simpler.view.selected_slice if self._can_access_slicing_properties() else -1
-        if selected_slice >= 0:
-            return str(selected_slice)
-        return "-"
+        return str(selected_slice) if selected_slice >= 0 else '-'

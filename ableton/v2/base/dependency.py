@@ -1,11 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/ableton/v2/base/dependency.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 5363 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-from future.utils import iteritems
 from functools import wraps
 from .util import union
 __all__ = ('inject', 'depends', 'dependency')
@@ -50,7 +42,7 @@ def get_dependency_for(name, default=None):
 class dependency(object):
 
     def __init__(self, **k):
-        self._dependency_name, self._dependency_default = next(iter(k.items()))
+        (self._dependency_name, self._dependency_default) = next(iter(k.items()))
 
     def __get__(self, _, cls=None):
         return get_dependency_for(self._dependency_name, self._dependency_default)
@@ -62,7 +54,7 @@ def depends(**dependencies):
 
         @wraps(func)
         def wrapper(*a, **explicit):
-            deps = dict([(k, get_dependency_for(k, v)) for k, v in iteritems(dependencies) if k not in explicit])
+            deps = dict([(k, get_dependency_for(k, v)) for k, v in dependencies.items() if k not in explicit])
             return func(*a, **union(deps, explicit))
 
         return wrapper

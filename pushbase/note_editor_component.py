@@ -1,11 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/pushbase/note_editor_component.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 35084 bytes
-from __future__ import absolute_import, division, print_function, unicode_literals
-from builtins import filter, map, object, range
 from past.utils import old_div
 from bisect import bisect
 from contextlib import contextmanager
@@ -28,11 +20,12 @@ VELOCITY_RANGE_INDEX_TO_COLOR = ["Full", "High", "Low"]
 BEAT_TIME_EPSILON = 1e-05
 
 def color_for_note(note, velocity_range_thresholds=None):
-    thresholds = velocity_range_thresholds or DEFAULT_VELOCITY_RANGE_THRESHOLDS
-    if not note.mute:
-        velocity_range_index = index_if((lambda threshold: note.velocity >= threshold), thresholds)
+    thresholds = (velocity_range_thresholds or DEFAULT_VELOCITY_RANGE_THRESHOLDS)
+    if (not note.mute):
+        velocity_range_index = index_if((lambda threshold: (note.velocity >= threshold)), thresholds)
         return VELOCITY_RANGE_INDEX_TO_COLOR[velocity_range_index]
-    return "Muted"
+    else:
+        return 'Muted'
 
 
 def most_significant_note(notes):
@@ -70,12 +63,13 @@ class TimeStep(object):
         time = note.start_time
         length = note.duration
         step_start = self.left_boundary()
-        step_end = self.start + self.length - BEAT_TIME_EPSILON
-        note_start = int(old_div(time + self.offset, self.length)) * self.length
-        note_end = note_start + length
-        if step_start < note_start:
-            return step_end > note_start
-        return step_end < note_end
+        step_end = ((self.start + self.length) - BEAT_TIME_EPSILON)
+        note_start = (int(old_div((time + self.offset), self.length)) * self.length)
+        note_end = (note_start + length)
+        if (step_start < note_start):
+            return (step_end > note_start)
+        else:
+            return (step_end < note_end)
 
     def filter_notes(self, notes):
         return list(filter(self.includes_note, notes))
@@ -270,14 +264,10 @@ class NoteEditorComponent(Component):
     editing_notes = property(_get_editing_notes, _set_editing_notes)
 
     def _get_width(self):
-        if self.matrix.width:
-            return self.matrix.width
-        return 4
+        return self.matrix.width if self.matrix.width else 4
 
     def _get_height(self):
-        if self.matrix.height:
-            return self.matrix.height
-        return 4
+        return self.matrix.height if self.matrix.height else 4
 
     def set_matrix(self, matrix):
         last_page_length = self.page_length
@@ -470,15 +460,12 @@ class NoteEditorComponent(Component):
     @property
     def active_time_spans(self):
         if self._modify_all_notes_enabled:
-            return [
-             (
-              0.0, ONE_YEAR_AT_120BPM_IN_BEATS)]
-
-        def time_span(step):
-            time_step = self._time_step(self.get_step_start_time(step))
-            return (time_step.left_boundary(), time_step.right_boundary())
-
-        return list(map(time_span, chain(self._pressed_steps, self._modified_steps)))
+            return [(0.0, ONE_YEAR_AT_120BPM_IN_BEATS)]
+        else:
+            def time_span(step):
+                time_step = self._time_step(self.get_step_start_time(step))
+                return (time_step.left_boundary(), time_step.right_boundary())
+            return list(map(time_span, chain(self._pressed_steps, self._modified_steps)))
 
     @property
     def active_steps(self):
@@ -489,22 +476,20 @@ class NoteEditorComponent(Component):
         return list(map(self._get_time_range, chain(self._pressed_steps, self._modified_steps)))
 
     def _get_time_range(self, step):
-
         def note_compare(left, right):
-            return left.start_time - right.start_time
-
+            return (left.start_time - right.start_time)
         time = self.get_step_start_time(step)
         notes = self._time_step(time).filter_notes(self._clip_notes)
         if notes:
-            beginning_note = first(sorted(notes, key=(cmp_to_key(note_compare))))
+            beginning_note = first(sorted(notes, key=cmp_to_key(note_compare)))
             start = beginning_note.start_time
-            end = start + beginning_note.duration
-            if len(notes) > 1:
-                end_note = notes[-1]
-                end = end_note.start_time + end_note.duration
-            return (
-             start, end)
-        return (time, time + self._get_step_length())
+            end = (start + beginning_note.duration)
+            if (len(notes) > 1):
+                end_note = notes[(- 1)]
+                end = (end_note.start_time + end_note.duration)
+            return (start, end)
+        else:
+            return (time, (time + self._get_step_length()))
 
     def _release_active_steps(self):
         for step in self._pressed_steps + self._modified_steps:
@@ -527,10 +512,8 @@ class NoteEditorComponent(Component):
         self.notify_active_note_regions()
 
     def _find_continued_step(self, step):
-
         def steps_to_note_start(steps):
             return [self.get_step_start_time(step) for step in steps]
-
         time = self.get_step_start_time(step)
         all_steps_with_notes = [time_step for time_step, index in self._visible_steps() if time_step.filter_notes(self._clip_notes)]
         all_time_step_starts = [ts.start for ts in all_steps_with_notes]
@@ -541,6 +524,7 @@ class NoteEditorComponent(Component):
                 notes_in_modified_steps = steps_to_note_start(self._modified_steps)
                 if prev_filled_step.start in notes_in_modified_steps:
                     return prev_filled_step
+        return None
 
     def _add_step_to_duplicator(self, step):
         nudge_offset = 0
@@ -548,8 +532,9 @@ class NoteEditorComponent(Component):
         notes = self._time_step(time).filter_notes(self._clip_notes)
         step_start, step_end = self._get_time_range(step)
         if notes:
-            nudge_offset = min(map((lambda n: n.start_time), notes)) - time
-        elif self._duplicate_all_notes:
+            nudge_offset = min(map(lambda n: n.start_time
+, notes)) - time
+        if self._duplicate_all_notes:
             self._step_duplicator.add_step(step_start, step_end, nudge_offset)
         else:
             self._step_duplicator.add_step_with_pitch(self.editing_notes[0], step_start, step_end, nudge_offset)
@@ -618,9 +603,8 @@ class NoteEditorComponent(Component):
             if notes:
                 if pitch in pitches and modify_existing:
                     most_significant_velocity = most_significant_note(notes).velocity
-                    if (self.mute_button.is_pressed or most_significant_velocity) != 127:
-                        if self.full_velocity:
-                            self._trigger_modification(step, immediate=True)
+                    if self.mute_button.is_pressed or (most_significant_velocity != 127 and self.full_velocity):
+                        self._trigger_modification(step, immediate=True)
                     if most_significant_velocity == 127 and self.full_velocity:
                         self._delete_notes_in_step(step)
             else:
@@ -707,7 +691,7 @@ class NoteEditorComponent(Component):
             self._replace_notes()
         else:
             if self._modified_steps:
-                notes_added = list(map((lambda step_and_pitch: (self._add_or_modify_note_in_step)(*step_and_pitch, **{"modify_existing": False})), product(self._modified_steps, self._pitches)))
+                notes_added = list(map(lambda step_and_pitch: self._add_or_modify_note_in_step(*step_and_pitch, modify_existing=False), product(self._modified_steps, self._pitches)))
                 if any(notes_added):
                     self._modify_task.restart()
                 else:
@@ -750,13 +734,12 @@ class NoteEditorComponent(Component):
     def _modify_single_note(self, step_mute, time_step, length_offset, note):
         if time_step.includes_time(note.start_time):
             note.start_time = time_step.clamp(note.start_time, self._nudge_offset)
-            if length_offset <= -time_step.length:
-                if note.duration + length_offset < time_step.length:
-                    if note.duration > time_step.length:
-                        note.duration = time_step.length
-                else:
-                    note.duration = max(0, note.duration + length_offset)
-            elif self._provided_velocity:
+            if length_offset <= -time_step.length and note.duration + length_offset < time_step.length:
+                if note.duration > time_step.length:
+                    note.duration = time_step.length
+            else:
+                note.duration = max(0, note.duration + length_offset)
+            if self._provided_velocity:
                 note.velocity = self._provided_velocity
             else:
                 if self.full_velocity:

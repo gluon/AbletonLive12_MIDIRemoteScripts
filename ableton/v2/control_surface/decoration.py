@@ -1,12 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/ableton/v2/control_surface/decoration.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 13913 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import filter, map, round
-from future.utils import iteritems
 import Live
 from Push2.device_options import DeviceOnOffOption, DeviceSwitchOption
 from ..base import CompoundDisconnectable, EventObject, Proxy, clamp, find_if, listenable_property, listens, liveobj_valid, old_hasattr
@@ -63,7 +54,7 @@ class LiveObjectDecorator(CompoundDisconnectable, Proxy):
     def __init__(self, live_object=None, additional_properties={}):
         super().__init__(proxied_object=live_object)
         self._live_object = live_object
-        for name, value in iteritems(additional_properties):
+        for (name, value) in additional_properties.items():
             setattr(self, name, value)
 
         self._LiveObjectDecorator__decorated_options = {}
@@ -249,9 +240,7 @@ class PitchParameter(InternalParameter):
     value = property(_get_value, _set_value)
 
     def _get_linear_value(self):
-        if self.adjust_finegrain:
-            return self._decimal_value
-        return self._integer_value
+        return self._decimal_value if self.adjust_finegrain else self._integer_value
 
     def _set_linear_value(self, new_value):
         if self.adjust_finegrain:
@@ -306,6 +295,4 @@ class PitchParameter(InternalParameter):
     def automation_state(self):
         integer_host_automation_state = get_parameter_automation_state(self._integer_value_host)
         decimal_host_automation_state = get_parameter_automation_state(self._decimal_value_host)
-        if integer_host_automation_state == AutomationState.playing or decimal_host_automation_state == AutomationState.playing:
-            return AutomationState.playing
-        return integer_host_automation_state or decimal_host_automation_state
+        return AutomationState.playing if integer_host_automation_state == AutomationState.playing or decimal_host_automation_state == AutomationState.playing else integer_host_automation_state or decimal_host_automation_state

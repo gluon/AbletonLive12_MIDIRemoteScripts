@@ -1,13 +1,6 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/ableton/v3/control_surface/elements/button.py
-# Compiled at: 2024-03-11 15:53:16
-# Size of source mod 2**32: 4944 bytes
-from __future__ import absolute_import, print_function, unicode_literals
 from ableton.v2.control_surface.elements import ButtonElement as ButtonElementBase
 from ...base import depends, listenable_property
-from base.util import CallableBool
+from ...base.util import CallableBool
 from .. import MIDI_CC_TYPE
 from ..display import Renderable
 from ..midi import SYSEX_END
@@ -21,6 +14,7 @@ class ButtonElement(ButtonElementBase, Renderable):
     @depends(skin=None)
     def __init__(self, identifier, channel=0, msg_type=MIDI_CC_TYPE, is_momentary=True, led_channel=None, *a, **k):
         self._led_channel = led_channel
+        self._last_drawn_color_name = None
         (super().__init__)(is_momentary, msg_type, channel, identifier, *a, **k)
         self._do_request_rebuild = self._request_rebuild
         self._request_rebuild = self._request_rebuild_and_release
@@ -32,6 +26,10 @@ class ButtonElement(ButtonElementBase, Renderable):
     @property
     def is_momentary(self):
         return CallableBool(self._is_momentary)
+
+    def clear_send_cache(self):
+        super().clear_send_cache()
+        self._last_drawn_color_name = None
 
     def receive_value(self, value):
         was_pressed = self.is_pressed
@@ -48,9 +46,11 @@ class ButtonElement(ButtonElementBase, Renderable):
         if self.is_pressed:
             self.receive_value(0)
 
-    def _do_draw(self, color):
+    def _set_skin_light(self, value):
+        color = self._skin[value]
         if color is not None:
-            super()._do_draw(color)
+            self._do_draw(color)
+        self._last_drawn_color_name = value
 
 
 class SysexSendingButtonElement(ButtonElement):

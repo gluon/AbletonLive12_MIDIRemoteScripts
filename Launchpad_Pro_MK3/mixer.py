@@ -1,11 +1,4 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/Launchpad_Pro_MK3/mixer.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 3129 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-from future.moves.itertools import zip_longest
+from itertools import zip_longest
 from ableton.v2.base import clamp, listens_group, liveobj_valid
 from ableton.v2.control_surface.control import SendValueControl, control_list
 from novation.fixed_radio_button_group import FixedRadioButtonGroup
@@ -43,14 +36,13 @@ class MixerComponent(MixerComponentBase):
     def on_num_sends_changed(self):
         self.send_select_buttons.active_control_count = clamp(self.num_sends, 0, NUM_SENDS)
         self._update_send_control_colors()
-        self._MixerComponent__on_return_track_color_changed.replace_subjects(self.song.return_tracks[None[:NUM_SENDS]])
+        self._MixerComponent__on_return_track_color_changed.replace_subjects(self.song.return_tracks[:NUM_SENDS])
 
     def on_send_index_changed(self):
         if self.send_index is None:
             self.send_select_buttons.active_control_count = 0
-        else:
-            if self.send_index < self.send_select_buttons.active_control_count:
-                self.send_select_buttons[self.send_index].is_checked = True
+        elif self.send_index < self.send_select_buttons.active_control_count:
+            self.send_select_buttons[self.send_index].is_checked = True
         self._update_send_control_colors()
 
     def _update_send_control_colors(self):
@@ -58,7 +50,7 @@ class MixerComponent(MixerComponentBase):
         self._update_return_track_color_controls()
 
     def _update_send_select_button_colors(self):
-        for select_button, track in zip_longest(self.send_select_buttons, self.song.return_tracks[None[:NUM_SENDS]]):
+        for select_button, track in zip_longest(self.send_select_buttons, self.song.return_tracks[:NUM_SENDS]):
             if select_button:
                 select_button.checked_color = get_midi_color_value_for_track(track)
 

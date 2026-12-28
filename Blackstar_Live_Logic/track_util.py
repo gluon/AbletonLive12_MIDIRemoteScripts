@@ -1,10 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/Blackstar_Live_Logic/track_util.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 6710 bytes
-from __future__ import absolute_import, print_function, unicode_literals
 from itertools import chain
 import Live
 from ableton.v2.base import compose, const, depends, find_if, liveobj_valid
@@ -38,17 +31,14 @@ def is_fired(track):
 
 
 def playing_clip_slot(track):
+    pass
     slot = playing_or_recording_clip_slot(track)
-    if liveobj_valid(slot):
-        if not slot.is_recording:
-            return slot
+    return slot if liveobj_valid(slot) and (not slot.is_recording) else None
 
 
 def recording_clip_slot(track):
     slot = playing_or_recording_clip_slot(track)
-    if liveobj_valid(slot):
-        if slot.is_recording:
-            return slot
+    return slot if liveobj_valid(slot) and slot.is_recording else None
 
 
 playing_or_recording_clip = compose(clip_of_slot, playing_or_recording_clip_slot)
@@ -127,7 +117,8 @@ def is_folded(track):
 def has_clips(track):
     if is_group_track(track):
         return any(map(has_clips, grouped_tracks(track)))
-    return any(map(has_clip, clip_slots(track)))
+    else:
+        return any(map(has_clip, clip_slots(track)))
 
 
 def can_be_armed(track):

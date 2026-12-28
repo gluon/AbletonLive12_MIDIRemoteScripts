@@ -1,11 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/_Framework/ModesComponent.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 28051 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import map, object
 from functools import partial
 from ableton.v2.base import old_hasattr
 from . import Defaults, Task
@@ -20,11 +12,11 @@ from .Util import NamedTuple, infinite_context_manager, is_contextmanager, is_it
 def tomode(thing):
     if thing == None:
         return Mode()
-        if isinstance(thing, Mode):
-            return thing
-        if isinstance(thing, ControlSurfaceComponent):
-            return ComponentMode(thing)
-    elif isinstance(thing, tuple):
+    if isinstance(thing, Mode):
+        return thing
+    if isinstance(thing, ControlSurfaceComponent):
+        return ComponentMode(thing)
+    if isinstance(thing, tuple):
         if len(thing) == 2:
             if isinstance(thing[0], ControlSurfaceComponent):
                 if isinstance(thing[1], LayerBase):
@@ -132,9 +124,7 @@ class LayerModeBase(Mode):
         self._layer = layer
 
     def _get_component(self):
-        if callable(self._component):
-            return self._component()
-        return self._component
+        return self._component() if callable(self._component) else self._component
 
 
 class LayerMode(LayerModeBase):
@@ -202,9 +192,7 @@ class SetAttributeMode(Mode):
         self._value = value
 
     def _get_object(self):
-        if callable(self._obj):
-            return self._obj()
-        return self._obj
+        return self._obj() if callable(self._obj) else self._obj
 
     def enter_mode(self):
         self._old_value = getattr(self._get_object(), self._attribute, None)
@@ -464,9 +452,7 @@ class ModesComponent(CompoundComponent):
     @property
     def selected_groups(self):
         entry = self._mode_map.get(self.selected_mode, None)
-        if entry:
-            return entry.groups
-        return set()
+        return entry.groups if entry else set()
 
     @property
     def active_modes(self):
@@ -493,9 +479,8 @@ class ModesComponent(CompoundComponent):
         if not self.is_enabled():
             self._last_selected_mode = self.selected_mode
             self._mode_stack.release_all()
-        else:
-            if self._last_selected_mode:
-                self.push_mode(self._last_selected_mode)
+        elif self._last_selected_mode:
+            self.push_mode(self._last_selected_mode)
 
     def update(self):
         super(ModesComponent, self).update()
@@ -531,9 +516,7 @@ class ModesComponent(CompoundComponent):
 
     def get_mode_groups(self, name):
         entry = self._mode_map.get(name, None)
-        if entry:
-            return entry.groups
-        return set()
+        return entry.groups if entry else set()
 
     def set_toggle_button(self, button):
         if button:
@@ -555,7 +538,7 @@ class ModesComponent(CompoundComponent):
 
     def _update_buttons(self, selected):
         if self.is_enabled():
-            for name, entry in self._mode_map.items():
+            for (name, entry) in self._mode_map.items():
                 if entry.subject_slot.subject != None:
                     self._get_mode_behaviour(name).update_button(self, name, selected)
 
@@ -596,10 +579,9 @@ class ModesComponent(CompoundComponent):
                     if not self._mode_toggle.is_momentary() or is_press:
                         self.cycle_mode(1)
                         self._mode_toggle_task.restart()
-                    else:
-                        if is_release:
-                            if self.momentary_toggle or can_latch:
-                                self.cycle_mode(-1)
+                    elif is_release:
+                        if self.momentary_toggle or can_latch:
+                            self.cycle_mode(-1)
                     self._last_toggle_value = value
 
     def cycle_mode(self, delta=1):
@@ -628,7 +610,7 @@ class DisplayingModesComponent(ModesComponent):
 
     def _update_data_sources(self, selected):
         if self.is_enabled():
-            for name, (source, string) in self._mode_data_sources.items():
+            for (name, (source, string)) in self._mode_data_sources.items():
                 source.set_display_string("*" + string if name == selected else string)
 
 

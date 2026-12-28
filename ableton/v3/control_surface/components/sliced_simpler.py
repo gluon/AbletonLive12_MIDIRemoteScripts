@@ -1,14 +1,6 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/ableton/v3/control_surface/components/sliced_simpler.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 9600 bytes
-from __future__ import absolute_import, print_function, unicode_literals
 from Live.Sample import SlicingStyle
 from ...base import depends, listens, task
 from ...live import action, liveobj_changed, liveobj_valid
-from ..controls import ButtonControl
 from ..display import Renderable
 from ..skin import LiveObjSkinEntry
 from . import Pageable, PageComponent, PitchProvider, PlayableComponent
@@ -16,7 +8,6 @@ DEFAULT_SIMPLER_TRANSLATION_CHANNEL = 14
 BASE_SLICING_NOTE = 36
 
 class SlicedSimplerComponent(PlayableComponent, PageComponent, Pageable, PitchProvider, Renderable):
-    delete_button = ButtonControl(color=None)
     position_count = 16
     page_length = 4
     page_offset = 0
@@ -25,9 +16,10 @@ class SlicedSimplerComponent(PlayableComponent, PageComponent, Pageable, PitchPr
     def __init__(self, name="Sliced_Simpler", translation_channel=DEFAULT_SIMPLER_TRANSLATION_CHANNEL, target_track=None, *a, **k):
         self._position = 0
         self._simpler_device = None
-        (super().__init__)(a, name=name, scroll_skin_name="SlicedSimpler.Scroll", **k)
+        (super().__init__)(*a, name=name, scroll_skin_name="SlicedSimpler.Scroll", **k)
         self._target_track = target_track
         self._translation_channel = translation_channel
+        self.create_modifier_buttons("delete_button")
 
     @property
     def position(self):
@@ -91,16 +83,6 @@ class SlicedSimplerComponent(PlayableComponent, PageComponent, Pageable, PitchPr
                 self._select_slice_at_index(slice_index)
                 super()._on_matrix_pressed(button)
 
-    @delete_button.value
-    def delete_button(self, _, button):
-        self._set_control_pads_from_script(button.is_pressed)
-
-    def _any_modifier_pressed(self):
-        return self.select_button.is_pressed or self.delete_button.is_pressed
-
-    def _set_control_pads_from_script(self, takeover_pads):
-        super()._set_control_pads_from_script(takeover_pads or self._any_modifier_pressed())
-
     def _select_slice_at_index(self, index):
         slices = self._slices()
         if len(slices) > index:
@@ -118,14 +100,10 @@ class SlicedSimplerComponent(PlayableComponent, PageComponent, Pageable, PitchPr
             self.notify(self.notifications.Simpler.Slice.delete, index + 1)
 
     def _slices(self):
-        if self._simpler_setup_is_valid():
-            return self._simpler_device.sample.slices
-        return []
+        return self._simpler_device.sample.slices if self._simpler_setup_is_valid() else []
 
     def _selected_slice(self):
-        if self._simpler_setup_is_valid():
-            return self._simpler_device.view.selected_slice
-        return -1
+        return self._simpler_device.view.selected_slice if self._simpler_setup_is_valid() else -1
 
     def _should_show_next_slice(self, index, length_of_slices):
         return self._simpler_setup_is_valid() and index == length_of_slices and self._simpler_device.pad_slicing and self._simpler_device.sample.slicing_style == SlicingStyle.manual
@@ -154,9 +132,8 @@ class SlicedSimplerComponent(PlayableComponent, PageComponent, Pageable, PitchPr
         color = "SlicedSimpler.NoSlice"
         if index < length_of_slices:
             color = "SlicedSimpler.SliceSelected" if slices[index] == self._selected_slice() else "SlicedSimpler.SliceNotSelected"
-        else:
-            if self._should_show_next_slice(index, length_of_slices):
-                color = "SlicedSimpler.NextSlice"
+        elif self._should_show_next_slice(index, length_of_slices):
+            color = "SlicedSimpler.NextSlice"
         button.color = LiveObjSkinEntry(color, self._target_track.target_track)
 
     def _note_translation_for_button(self, button):
@@ -165,7 +142,7 @@ class SlicedSimplerComponent(PlayableComponent, PageComponent, Pageable, PitchPr
          identifier, self._translation_channel)
 
     def _coordinate_to_slice_index(self, coordinate):
-        y, x = coordinate
+        (y, x) = coordinate
         y = self.height - y - 1
         y += self._position
         y += self.height if x >= 4 else 0

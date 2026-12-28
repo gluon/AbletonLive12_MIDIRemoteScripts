@@ -1,10 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/Launchpad_MK2/ModeUtils.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 3402 bytes
-from __future__ import absolute_import, print_function, unicode_literals
 from _Framework.Dependency import depends
 from _Framework.ModesComponent import ImmediateBehaviour, ModeButtonBehaviour, ModesComponent
 
@@ -24,9 +17,8 @@ class SkinableBehaviourMixin(ModeButtonBehaviour):
         value_status = "Off"
         if is_selected:
             value_status = "On"
-        else:
-            if is_in_group:
-                value_status = "GroupOn"
+        elif is_in_group:
+            value_status = "GroupOn"
         button.set_light("Mode.%s.%s" % (mode_color, value_status))
 
 

@@ -1,13 +1,5 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/_APC/APC.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 8008 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range, str
 import Live
-import _Framework.ControlSurface as ControlSurface
+from _Framework.ControlSurface import ControlSurface as ControlSurface
 MANUFACTURER_ID = 71
 ABLETON_MODE = 65
 DO_COMBINE = Live.Application.combine_apcs()
@@ -51,18 +43,25 @@ class APC(ControlSurface):
         super(APC, self).refresh_state()
         self.schedule_message(5, self._update_hardware)
 
-    def handle_sysexParse error at or near `COME_FROM' instruction at offset 66_1
+    def handle_sysex(self, midi_bytes):
+        self._suppress_send_midi = False
+        if midi_bytes[3] == 6 and midi_bytes[4] == 2:
+            self._on_identity_response(midi_bytes)
+        elif midi_bytes[4] == 81:
+            self._on_dongle_response(midi_bytes)
+        else:
+            pass
 
     def _on_identity_response(self, midi_bytes):
         if midi_bytes[5] == MANUFACTURER_ID:
             if midi_bytes[6] == self._product_model_id_byte():
                 if self._identity_response_pending:
                     self._identity_response_pending = False
-                    version_bytes = midi_bytes[9[:13]]
+                    version_bytes = midi_bytes[9:13]
                     self._device_id = midi_bytes[13]
                     self._send_introduction_message()
                     self.schedule_message(2, self._send_dongle_challenge)
-                    self._log_versionversion_bytes
+                    self._log_version(version_bytes)
 
     def _on_dongle_response(self, midi_bytes):
         if midi_bytes[1] == MANUFACTURER_ID:
@@ -84,7 +83,7 @@ class APC(ControlSurface):
     def _on_handshake_successful(self):
         self._suppress_session_highlight = False
         for component in self.components:
-            component.set_enabledTrue
+            component.set_enabled(True)
 
         self._on_selected_track_changed()
         self._do_combine()
@@ -94,7 +93,7 @@ class APC(ControlSurface):
         self._suppress_session_highlight = True
         with self.component_guard():
             for component in self.components:
-                component.set_enabledFalse
+                component.set_enabled(False)
 
         self._suppress_send_midi = False
         self._do_uncombine()
@@ -115,10 +114,10 @@ class APC(ControlSurface):
 
     def _send_identity_request(self):
         self._identity_response_pending = True
-        self._send_midi(240, 126, 0, 6, 1, 247)
+        self._send_midi((240, 126, 0, 6, 1, 247))
 
     def _send_introduction_message(self, mode_byte=ABLETON_MODE):
-        self._send_midi(
+        self._send_midi((
          240,
          MANUFACTURER_ID,
          self._device_id,
@@ -130,26 +129,26 @@ class APC(ControlSurface):
          self.application().get_major_version(),
          self.application().get_minor_version(),
          self.application().get_bugfix_version(),
-         247)
+         247))
 
     def _send_dongle_challenge(self):
         challenge1 = [
-         0, 0, 0, 0, 0, 0, 0, 0]
-        challenge2 = [0, 0, 0, 0, 0, 0, 0, 0]
+         0,0,0,0,0,0,0,0]
+        challenge2 = [0,0,0,0,0,0,0,0]
         for index in range(8):
             challenge1[index] = self._dongle_challenge[0] >> 4 * (7 - index) & 15
             challenge2[index] = self._dongle_challenge[1] >> 4 * (7 - index) & 15
 
         dongle_message = (
          240, MANUFACTURER_ID, self._device_id, self._product_model_id_byte(), 80, 0, 16) + tuple(challenge1) + tuple(challenge2) + (247, )
-        self._send_mididongle_message
+        self._send_midi(dongle_message)
 
     def _log_version(self, version_bytes):
         message = self.__class__.__name__ + ": Got response from controller, version " + str((version_bytes[0] << 4) + version_bytes[1]) + "." + str((version_bytes[2] << 4) + version_bytes[3])
-        self.log_messagemessage
+        self.log_message(message)
 
     def _activate_combination_mode(self, track_offset, support_devices):
-        self.highlighting_session_component().link_with_track_offsettrack_offset
+        self.highlighting_session_component().link_with_track_offset(track_offset)
 
     def _should_combine(self):
         return DO_COMBINE
@@ -163,7 +162,7 @@ class APC(ControlSurface):
 
     def _do_uncombine(self):
         if self in APC._active_instances:
-            APC._active_instances.removeself
+            APC._active_instances.remove(self)
             self.highlighting_session_component().unlink()
             APC._combine_active_instances()
 

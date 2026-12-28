@@ -1,11 +1,4 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/Axiom_AIR_25_49_61/ConfigurableButtonElement.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 3538 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-import _Framework.ButtonElement as ButtonElement
+from _Framework.ButtonElement import ButtonElement as ButtonElement
 from _Framework.InputControlElement import MIDI_CC_STATUS, MIDI_CC_TYPE, MIDI_NOTE_TYPE
 from .consts import *
 
@@ -66,18 +59,19 @@ class ConfigurableButtonElement(ButtonElement):
             if self._send_msg_type:
                 if self._send_msg_type == MIDI_NOTE_TYPE:
                     status_byte += MIDI_NOTE_ON_STATUS
-            elif self._send_msg_type == MIDI_CC_TYPE:
-                status_byte += MIDI_CC_STATUS
+                else:
+                    if self._send_msg_type == MIDI_CC_TYPE:
+                        status_byte += MIDI_CC_STATUS
             else:
                 if self._msg_type == MIDI_NOTE_TYPE:
                     status_byte += MIDI_NOTE_ON_STATUS
                 else:
                     if self._msg_type == MIDI_CC_TYPE:
                         status_byte += MIDI_CC_STATUS
-                    elif self.send_midi((status_byte, data_byte1, data_byte2)):
-                        self._last_sent_message = (
-                         value, None)
-                        if self._report_output:
-                            is_input = True
-                            self._report_value(value, not is_input)
+            if self.send_midi((status_byte, data_byte1, data_byte2)):
+                self._last_sent_message = (
+                 value, None)
+                if self._report_output:
+                    is_input = True
+                    self._report_value(value, not is_input)
         self._force_next_value = False

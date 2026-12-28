@@ -1,10 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/novation/novation_base.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 5156 bytes
-from __future__ import absolute_import, print_function, unicode_literals
 from contextlib import contextmanager
 from ableton.v2.base import const, inject, nop
 from ableton.v2.control_surface import IdentifiableControlSurface, Layer
@@ -25,6 +18,7 @@ class NovationBase(IdentifiableControlSurface):
     session_class = SessionComponent
     mixer_class = MixerComponent
     session_recording_class = SessionRecordingComponent
+    session_navigation_class = SessionNavigationComponent
     track_recording_class = TrackRecordingComponent
     channel_strip_class = ChannelStripComponent
     session_height = SESSION_HEIGHT
@@ -32,14 +26,14 @@ class NovationBase(IdentifiableControlSurface):
     suppress_layout_switch = True
 
     def __init__(self, *a, **k):
-        (super(NovationBase, self).__init__)(a, product_id_bytes=sysex.NOVATION_MANUFACTURER_ID + self.model_family_code + sysex.DEVICE_FAMILY_MEMBER_CODE, **k)
+        (super(NovationBase, self).__init__)(*a, product_id_bytes=sysex.NOVATION_MANUFACTURER_ID + self.model_family_code + sysex.DEVICE_FAMILY_MEMBER_CODE, **k)
         self._element_injector = inject(element_container=(const(None))).everywhere()
         with self.component_guard():
             with inject(skin=(const(self.skin))).everywhere():
                 self._elements = self.element_class()
         self._element_injector = inject(element_container=(const(self._elements))).everywhere()
         if self.suppress_layout_switch:
-            self.register_slot(self._elements.layout_switch, nop, "value")
+            self.register_slot(self._elements.layout_switch, nop, 'value')
         with self.component_guard():
             self._create_components()
 
@@ -72,7 +66,7 @@ class NovationBase(IdentifiableControlSurface):
           layer=(self._create_session_layer()))
         self._session.set_rgb_mode(CLIP_COLOR_TABLE, RGB_COLOR_TABLE)
         self._session.set_enabled(True)
-        self._session_navigation = SessionNavigationComponent(name="Session_Navigation",
+        self._session_navigation = self.session_navigation_class(name="Session_Navigation",
           is_enabled=False,
           session_ring=(self._session_ring),
           layer=(self._create_session_navigation_layer()))

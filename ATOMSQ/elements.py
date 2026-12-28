@@ -1,10 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/ATOMSQ/elements.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 4870 bytes
-from __future__ import absolute_import, print_function, unicode_literals
 from functools import partial
 from ableton.v3.control_surface import MIDI_NOTE_TYPE, MIDI_PB_TYPE, ElementsBase, MapMode, create_button
 from ableton.v3.control_surface.display import Text
@@ -85,5 +78,5 @@ class Elements(ElementsBase):
 
         make_display_line("Track_Name_Display", 6, Text(max_width=18))
         make_display_line("Device_Name_Display", 7, Text(max_width=18))
-        for i, display_id in enumerate((0, 1, 2, 11, 12, 13)):
+        for (i, display_id) in enumerate((0, 1, 2, 11, 12, 13)):
             make_display_line("Button_Label_Display_{}".format(i), display_id, Text(max_width=14, justification=(Text.Justification.CENTER)))

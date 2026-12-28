@@ -1,10 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/Akai_Force_MPC/transport.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 9938 bytes
-from __future__ import absolute_import, print_function, unicode_literals
 from past.utils import old_div
 import Live
 from ableton.v2.base import clamp, listens, sign
@@ -90,7 +83,7 @@ class TransportComponent(TransportComponentBase):
 
     @tempo_control.value
     def tempo_control(self, value, _):
-        self.song.tempo = clamp(float("".join(map(chr, value[2[:None]]))), TEMPO_MIN, TEMPO_MAX)
+        self.song.tempo = clamp(float("".join(map(chr, value[2:]))), TEMPO_MIN, TEMPO_MAX)
 
     @play_button.pressed
     def play_button(self, _):
@@ -192,7 +185,7 @@ class TransportComponent(TransportComponentBase):
 
     def _update_clip_trigger_quantization_color_controls(self):
         quantization = self.song.clip_trigger_quantization
-        for index, control in enumerate(self.clip_trigger_quantization_color_controls):
+        for (index, control) in enumerate(self.clip_trigger_quantization_color_controls):
             control.color = "DefaultButton.On" if RADIO_BUTTON_GROUP_QUANTIZATION_VALUES[index] == quantization else "DefaultButton.Off"
 
     def _update_tui_metronome_button(self):

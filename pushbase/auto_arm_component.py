@@ -1,11 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/pushbase/auto_arm_component.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 5202 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import filter
 from functools import partial
 from ableton.v2.base import mixin, nop
 from ableton.v2.control_surface.components import AutoArmComponent
@@ -77,8 +69,7 @@ class RestoringAutoArmComponent(AutoArmComponent, Messenger):
         song = self.song
         exclusive_arm = song.exclusive_arm
         selected_track = song.view.selected_track
-        return self.is_enabled() and self.can_auto_arm_track(selected_track) and not selected_track.arm and any(filter((Parse error at or near `RETURN_VALUE_LAMBDA' instruction at offset 24
-), song.tracks))
+        return self.is_enabled() and self.can_auto_arm_track(selected_track) and not selected_track.arm and any(filter((lambda track: (exclusive_arm or self.can_auto_arm_track(track)) and track.can_be_armed and track.arm), song.tracks))
 
     def can_auto_arm(self):
         return self.is_enabled() and not self.needs_restore_auto_arm
@@ -86,8 +77,8 @@ class RestoringAutoArmComponent(AutoArmComponent, Messenger):
     def auto_arm_restore_behaviour(self, *extra_classes, **extra_params):
         if not self._auto_arm_restore_behaviour:
             self._auto_arm_restore_behaviour = mixin(AutoArmRestoreBehaviour, *extra_classes)(auto_arm=self, **extra_params)
-        else:
-            return self._auto_arm_restore_behaviour
+        pass
+        return self._auto_arm_restore_behaviour
 
     def restore_auto_arm(self):
         song = self.song

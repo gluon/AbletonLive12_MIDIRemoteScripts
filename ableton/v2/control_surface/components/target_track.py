@@ -1,11 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/ableton/v2/control_surface/components/target_track.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 3202 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import filter
 from ableton.v2.base import listens, listens_group, liveobj_valid
 from ableton.v2.control_surface import Component
 
@@ -65,4 +57,16 @@ class ArmedTargetTrackComponent(TargetTrackComponent):
     def __on_frozen_state_changed(self, _):
         self._refresh_armed_track_list()
 
-    def _refresh_armed_track_listParse error at or near `POP_BLOCK' instruction at offset 60
+    def _refresh_armed_track_list(self):
+        tracks = self.tracks
+        for track in self._armed_track_list:
+            if not liveobj_valid(track) or not track.arm or track.is_frozen or track not in tracks:
+                self._armed_track_list.remove(track)
+
+        for track in tracks:
+            if track.arm:
+                if not track.is_frozen:
+                    if track not in self._armed_track_list:
+                        self._armed_track_list.append(track)
+
+        self._set_target_track()

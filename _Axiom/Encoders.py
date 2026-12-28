@@ -1,11 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/_Axiom/Encoders.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 10272 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import object, range, str
 import Live
 from _Generic.Devices import *
 from .consts import *
@@ -51,7 +43,63 @@ class Encoders(object):
     def set_modifier(self, mod_state):
         self._Encoders__modifier = mod_state
 
-    def __connect_to_deviceParse error at or near `COME_FROM' instruction at offset 510_0
+    def __connect_to_device(self, midi_map_handle):
+        feedback_rule = Live.MidiMap.CCFeedbackRule()
+        assignment_necessary = True
+        avoid_takeover = True
+        if not self._Encoders__selected_device == None:
+            device_parameters = self._Encoders__selected_device.parameters[1:]
+            device_bank = 0
+            param_bank = 0
+            if self._Encoders__selected_device.class_name in list(DEVICE_DICT.keys()):
+                device_bank = DEVICE_DICT[self._Encoders__selected_device.class_name]
+                if len(device_bank) > self._Encoders__bank:
+                    param_bank = device_bank[self._Encoders__bank]
+                else:
+                    assignment_necessary = False
+            else:
+                pass
+            if assignment_necessary:
+                if self._Encoders__show_bank:
+                    self._Encoders__show_bank = False
+                    if self._Encoders__selected_device.class_name in list(DEVICE_DICT.keys()):
+                        if len(list(DEVICE_DICT[self._Encoders__selected_device.class_name])) > 1:
+                            if self._Encoders__selected_device.class_name in list(BANK_NAME_DICT.keys()):
+                                bank_names = BANK_NAME_DICT[self._Encoders__selected_device.class_name]
+                                if bank_names and len(bank_names) > self._Encoders__bank:
+                                    bank_name = bank_names[self._Encoders__bank]
+                                    self._Encoders__show_bank_select(bank_name)
+                            else:
+                                self._Encoders__show_bank_select('Best of Parameters')
+                        else:
+                            self._Encoders__show_bank_select('Bank' + str(self._Encoders__bank + 1))
+                free_encoders = 0
+                for encoder in range(8):
+                    parameter_index = encoder + self._Encoders__bank * 8
+                    if len(device_parameters) + free_encoders >= parameter_index:
+                        feedback_rule.channel = 0
+                        feedback_rule.cc_no = AXIOM_ENCODERS[encoder]
+                        feedback_rule.cc_value_map = tuple()
+                        feedback_rule.delay_in_ms = -1.0
+                        parameter = 0
+                        if param_bank:
+                            if param_bank[encoder] != '':
+                                parameter = get_parameter_by_name(self._Encoders__selected_device, param_bank[encoder])
+                            else:
+                                free_encoders += 1
+                        elif len(device_parameters) > parameter_index:
+                            parameter = device_parameters[parameter_index]
+                        if parameter:
+                            Live.MidiMap.map_midi_cc_with_feedback_map(midi_map_handle, parameter, 15, AXIOM_ENCODERS[encoder], Live.MidiMap.MapMode.relative_smooth_binary_offset, feedback_rule, not avoid_takeover)
+                        elif not param_bank:
+                            break
+                    else:
+                        break
+                else:
+                    pass
+
+        else:
+            pass
 
     def receive_midi_cc(self, cc_no, cc_value, channel):
         pass
@@ -82,6 +130,10 @@ class Encoders(object):
                     result = True
                 else:
                     self._Encoders__selected_device.store_chosen_bank(self._Encoders__parent.instance_identifier(), new_bank)
+            else:
+                pass
+        else:
+            pass
         return result
 
     def restore_bank(self, new_bank):
@@ -93,7 +145,7 @@ class Encoders(object):
 
     def __show_bank_select(self, bank_name):
         if self._Encoders__selected_device:
-            self._Encoders__parent.show_message(str(self._Encoders__selected_device.name + " Bank: " + bank_name))
+            self._Encoders__parent.show_message(str(self._Encoders__selected_device.name + ' Bank: ' + bank_name))
 
     def __change_appointed_device(self, device):
         if not device == self._Encoders__selected_device:

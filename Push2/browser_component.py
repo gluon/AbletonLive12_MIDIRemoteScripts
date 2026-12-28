@@ -1,11 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/Push2/browser_component.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 42821 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range
 from past.utils import old_div
 from contextlib import contextmanager
 from math import ceil
@@ -62,10 +54,11 @@ class WrappedLoadableBrowserItem(BrowserItem):
 
     @property
     def is_selected(self):
-        if self._contained_item is None:
+        if (self._contained_item is None):
             return self._is_selected
-        relation = self._browser.relation_to_hotswap_target(self._contained_item)
-        return relation == Live.Browser.Relation.equal
+        else:
+            relation = self._browser.relation_to_hotswap_target(self._contained_item)
+            return (relation == Live.Browser.Relation.equal)
 
 
 class FolderBrowserItem(BrowserItem):
@@ -76,19 +69,18 @@ class FolderBrowserItem(BrowserItem):
 
     @property
     def is_selected(self):
-        if self._contained_item is None:
-            return self._is_selected
-        return self._contained_item.is_selected
+        return self._is_selected if self._contained_item is None else self._contained_item.is_selected
 
     @lazy_attribute
     def children(self):
-        return [self._wrapped_loadable] + list(self.contained_item.children)
+        return [
+         self._wrapped_loadable] + list(self.contained_item.children)
 
 
 class PluginPresetBrowserItem(BrowserItem):
 
     def __init__(self, preset_name=None, preset_index=None, vst_device=None, *a, **k):
-        (super(PluginPresetBrowserItem, self).__init__)(a, name=preset_name if preset_name else "<Empty Slot %i>" % (preset_index + 1), is_loadable=True, **k)
+        (super(PluginPresetBrowserItem, self).__init__)(*a, name=preset_name if preset_name else '<Empty Slot %i>' % (preset_index + 1), is_loadable=True, **k)
         self.preset_index = preset_index
         self._vst_device = vst_device
 
@@ -104,7 +96,7 @@ class PluginPresetBrowserItem(BrowserItem):
 class PluginBrowserItem(BrowserItem):
 
     def __init__(self, vst_device=None, *a, **k):
-        (super(PluginBrowserItem, self).__init__)(a, is_loadable=False, is_selected=True, **k)
+        (super(PluginBrowserItem, self).__init__)(*a, is_loadable=False, is_selected=True, **k)
         self._vst_device = vst_device
 
     @property
@@ -219,9 +211,8 @@ class BrowserComponent(Component, Messenger):
             self.focused_list.select_index_with_offset(self.NUM_ITEMS_PER_COLUMN)
             self._update_scrolling()
             self.horizontal_navigation = True
-        else:
-            if not self._enter_selected_item():
-                self._update_auto_expand()
+        elif not self._enter_selected_item():
+            self._update_auto_expand()
 
     @right_button.released
     def right_button(self, button):
@@ -297,12 +288,11 @@ class BrowserComponent(Component, Messenger):
         if self.expanded and first_visible_list_focused:
             self.expanded = False
             self._unexpand_with_scroll_encoder = True
-        else:
-            if not first_visible_list_focused:
-                if not self.expanded:
-                    if self._can_auto_expand():
-                        self._update_auto_expand()
-                        self._unexpand_with_scroll_encoder = True
+        elif not first_visible_list_focused:
+            if not self.expanded:
+                if self._can_auto_expand():
+                    self._update_auto_expand()
+                    self._unexpand_with_scroll_encoder = True
         self._update_scrolling()
         self._update_horizontal_navigation()
 
@@ -320,17 +310,13 @@ class BrowserComponent(Component, Messenger):
 
     def _get_list_index_for_encoder(self, encoder):
         if self.expanded:
-            if encoder.index == 0:
-                return self.list_offset
+            return self.list_offset if encoder.index == 0 else self.list_offset + 1
         else:
-            return self.list_offset + 1
             index = self.list_offset + encoder.index
             if self.focused_list_index + 1 == index:
                 if self.should_widen_focused_item:
                     index = self.focused_list_index
-            if 0 <= index < len(self._lists):
-                return index
-        return
+            return index if 0 <= index < len(self._lists) else None
 
     @load_button.pressed
     def load_button(self, button):
@@ -454,7 +440,7 @@ class BrowserComponent(Component, Messenger):
             self._on_focused_selection_changed.subject = None
             if self._focused_list_index > index:
                 if crop:
-                    for l in self._lists[self._focused_list_index[:None]]:
+                    for l in self._lists[self._focused_list_index:]:
                         l.selected_index = -1
 
             self._focused_list_index = index
@@ -474,8 +460,8 @@ class BrowserComponent(Component, Messenger):
 
     @listens("selected_index")
     def _on_focused_selection_changed(self):
-        if self._delay_preview_list:
-            self.focused_item.is_loadable or self._preview_list_task.restart()
+        if self._delay_preview_list and not self.focused_item.is_loadable:
+            self._preview_list_task.restart()
         else:
             self._replace_preview_list()
         self._update_navigation_buttons()
@@ -484,10 +470,8 @@ class BrowserComponent(Component, Messenger):
         self.notify_focused_item()
 
     def _get_actual_item(self, item):
-        contained_item = getattr(item, "contained_item", None)
-        if contained_item is not None:
-            return contained_item
-        return item
+        contained_item = getattr(item, 'contained_item', None)
+        return contained_item if contained_item is not None else item
 
     def _previous_can_be_loaded(self):
         return self.focused_list.selected_index > 0 and self.focused_list.items[self.focused_list.selected_index - 1].is_loadable
@@ -506,7 +490,11 @@ class BrowserComponent(Component, Messenger):
         self.focused_list.selected_index -= 1
         self._load_selected_item()
 
-    def _update_load_neighbour_overlay_visibilityParse error at or near `COME_FROM' instruction at offset 44_1
+    def _update_load_neighbour_overlay_visibility(self):
+        self._load_neighbour_overlay.set_enabled(
+            liveobj_valid(self._browser.hotswap_target)
+            and (self._next_can_be_loaded() or self._previous_can_be_loaded())
+            and not self.focused_list.selected_item.is_device)
 
     def _load_selected_item(self):
         focused_list = self.focused_list
@@ -599,7 +587,13 @@ class BrowserComponent(Component, Messenger):
         self.can_exit = can_exit
 
     def _update_scrolling(self):
-        self.scrolling = self.up_button.is_pressed or self.down_button.is_pressed or self.scroll_focused_encoder.is_touched or any(map((lambda e: e.is_touched), self.scroll_encoders)) or self.right_button.is_pressed and self._expanded or self.left_button.is_pressed and self._expanded
+        self.scrolling = (
+            self.up_button.is_pressed
+            or self.down_button.is_pressed
+            or self.scroll_focused_encoder.is_touched
+            or any(map((lambda e: e.is_touched), self.scroll_encoders))
+            or self.right_button.is_pressed and self._expanded
+            or self.left_button.is_pressed and self._expanded)
 
     def _update_horizontal_navigation(self):
         self.horizontal_navigation = self.right_button.is_pressed or self.left_button.is_pressed
@@ -609,11 +603,10 @@ class BrowserComponent(Component, Messenger):
         clip = self.song.view.detail_clip
         if self.browse_for_audio_clip and clip:
             self.context_text = clip.name
+        elif liveobj_valid(self._browser.hotswap_target):
+            self.context_text = self._browser.hotswap_target.name
         else:
-            if liveobj_valid(self._browser.hotswap_target):
-                self.context_text = self._browser.hotswap_target.name
-            else:
-                self.context_text = selected_track.name
+            self.context_text = selected_track.name
         selected_track_color_index = selected_track.color_index
         self.context_color_index = selected_track_color_index if selected_track_color_index is not None else -1
 
@@ -744,9 +737,7 @@ class BrowserComponent(Component, Messenger):
 
     @property
     def num_preview_items(self):
-        if self._expanded:
-            return self.NUM_ITEMS_PER_COLUMN * self.NUM_COLUMNS_IN_EXPANDED_LIST
-        return 6
+        return self.NUM_ITEMS_PER_COLUMN * self.NUM_COLUMNS_IN_EXPANDED_LIST if self._expanded else 6
 
     def update(self):
         super(BrowserComponent, self).update()
@@ -799,7 +790,7 @@ class MidiTrackBrowserItem(TrackBrowserItem):
     filter_type = Live.Browser.FilterType.midi_track_devices
 
     def __init__(self, *a, **k):
-        (super(MidiTrackBrowserItem, self).__init__)(a, name="MIDI track", **k)
+        (super(MidiTrackBrowserItem, self).__init__)(*a, name='MIDI track', **k)
 
     def create_track(self, song):
         song.create_midi_track()
@@ -809,7 +800,7 @@ class AudioTrackBrowserItem(TrackBrowserItem):
     filter_type = Live.Browser.FilterType.audio_effect_hotswap
 
     def __init__(self, *a, **k):
-        (super(AudioTrackBrowserItem, self).__init__)(a, name="Audio track", **k)
+        (super(AudioTrackBrowserItem, self).__init__)(*a, name='Audio track', **k)
 
     def create_track(self, song):
         song.create_audio_track()
@@ -819,7 +810,7 @@ class ReturnTrackBrowserItem(TrackBrowserItem):
     filter_type = Live.Browser.FilterType.audio_effect_hotswap
 
     def __init__(self, *a, **k):
-        (super(ReturnTrackBrowserItem, self).__init__)(a, name="Return track", **k)
+        (super(ReturnTrackBrowserItem, self).__init__)(*a, name='Return track', **k)
 
     def create_track(self, song):
         song.create_return_track()
@@ -828,7 +819,7 @@ class ReturnTrackBrowserItem(TrackBrowserItem):
 class DefaultTrackBrowserItem(BrowserItem):
 
     def __init__(self, *a, **k):
-        (super(DefaultTrackBrowserItem, self).__init__)(a, name="Default track", is_loadable=True, **k)
+        (super(DefaultTrackBrowserItem, self).__init__)(*a, name='Default track', is_loadable=True, **k)
 
 
 class NewTrackBrowserComponent(BrowserComponent):
@@ -861,7 +852,7 @@ class NewTrackBrowserComponent(BrowserComponent):
 
     def _update_root_content(self):
         real_root_items = super(NewTrackBrowserComponent, self)._make_root_browser_items()
-        self._content[None[:None]] = [DefaultTrackBrowserItem()] + real_root_items
+        self._content[:] = [DefaultTrackBrowserItem()] + real_root_items
 
     def _update_root_items(self):
         self._set_filter_type(self._track_type_items[0].filter_type)
@@ -900,9 +891,7 @@ class NewTrackBrowserComponent(BrowserComponent):
     def _selected_track_index(self):
         song = self.song
         selected_track = self._selection.selected_track
-        if selected_track in song.tracks:
-            return list(song.tracks).index(selected_track)
-        return -1
+        return list(song.tracks).index(selected_track) if selected_track in song.tracks else -1
 
     def _selected_track_item(self):
         return self._lists[0].selected_item
@@ -918,7 +907,7 @@ def wrap_item(item, icon, **k):
 
 
 def wrap_items(items, icon, enable_wrapping=True):
-    for i, place in enumerate(items):
+    for (i, place) in enumerate(items):
         items[i] = wrap_item(place, icon, enable_wrapping=enable_wrapping)
 
     return items
@@ -983,21 +972,19 @@ def make_root_browser_items(browser, filter_type):
         if filter_type == Live.Browser.FilterType.audio_effect_hotswap:
             categories = [
              audio_effects] + common_items
+        elif filter_type == Live.Browser.FilterType.midi_effect_hotswap:
+            categories = [
+             midi_effects] + common_items
+        elif filter_type == Live.Browser.FilterType.instrument_hotswap:
+            categories = [
+             sounds, drums, instruments] + common_items
         else:
-            if filter_type == Live.Browser.FilterType.midi_effect_hotswap:
-                categories = [
-                 midi_effects] + common_items
-            else:
-                if filter_type == Live.Browser.FilterType.instrument_hotswap:
-                    categories = [
-                     sounds, drums, instruments] + common_items
-                else:
-                    categories = [
-                     sounds, 
-                     drums, 
-                     instruments, 
-                     audio_effects, 
-                     midi_effects] + common_items
+            categories = [
+             sounds,
+             drums,
+             instruments,
+             audio_effects,
+             midi_effects] + common_items
     user_files = UserFilesBrowserItem(browser,
       name="User Files", icon="browser_userfiles.svg")
     return [

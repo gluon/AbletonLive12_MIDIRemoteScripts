@@ -1,11 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/pushbase/slideable_touch_strip_component.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 5893 bytes
-from __future__ import absolute_import, division, print_function, unicode_literals
-from builtins import range
 from past.utils import old_div
 from math import ceil
 from ableton.v2.base import clamp, listens
@@ -76,13 +68,13 @@ class SlideableTouchStripComponent(Component):
                 strip_pos = self._scroll_to_touch_strip_position(model_pos)
                 array = list(self._touch_strip_array)
                 led_page_length = self._touch_strip_led_page_length(strip.state_count)
-                array[led_pos[:led_pos + led_page_length]] = [
+                array[led_pos:led_pos + led_page_length] = [
                  TouchStripStates.STATE_FULL] * led_page_length
                 led_size = old_div(MAX_PITCHBEND, strip.state_count)
                 self._behaviour.handle = TouchStripHandle(range=(
                  -led_size, led_size * led_page_length),
                   position=strip_pos)
-                strip.send_state(array[None[:strip.state_count]])
+                strip.send_state(array[:strip.state_count])
 
     def _update_touch_strip_array(self, num_leds):
         if self.is_enabled():

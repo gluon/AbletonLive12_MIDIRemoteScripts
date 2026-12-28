@@ -1,14 +1,5 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/Akai_Force_MPC/session.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 8913 bytes
-from __future__ import absolute_import, division, print_function, unicode_literals
-from builtins import range
-from future.moves.itertools import zip_longest
 from past.utils import old_div
-from itertools import count, product
+from itertools import count, product, zip_longest
 import Live
 from ableton.v2.base import clamp, find_if, in_range, index_if, listens_group, liveobj_valid
 from ableton.v2.control_surface.components import SessionComponent as SessionComponentBase
@@ -28,7 +19,7 @@ def find_first_playing_grouped_track(group_track, all_tracks):
     def is_playing_and_grouped(track):
         return is_child_of_group_track(group_track, track) and not track.is_foldable and track.playing_slot_index >= 0
 
-    return find_if(is_playing_and_grouped, all_tracks[index_if((lambda t: t == group_track), all_tracks)[:None]])
+    return find_if(is_playing_and_grouped, all_tracks[index_if((lambda t: t == group_track), all_tracks):])
 
 
 def is_child_of_group_track(group_track, track):
@@ -76,7 +67,7 @@ class SessionComponent(SessionComponentBase):
         self._set_scene_controls("force_launch_button", buttons)
 
     def set_select_button(self, button):
-        for scene_index, slot_index in product(range(self._session_ring.num_scenes), range(self._session_ring.num_tracks)):
+        for (scene_index, slot_index) in product(range(self._session_ring.num_scenes), range(self._session_ring.num_tracks)):
             self.scene(scene_index).clip_slot(slot_index).set_select_button(button)
 
     def _reassign_tracks(self):
@@ -110,12 +101,13 @@ class SessionComponent(SessionComponentBase):
             track = tracks[track_index]
             if self._can_have_playing_slots(track):
                 if liveobj_valid(track.group_track):
-                    group_track_index = index_if((lambda t: t == track.group_track), tracks)
+                    group_track_index = index_if(lambda t: t == track.group_track
+, tracks)
                     if group_track_index < len(tracks):
                         subject_index = index - track_index + group_track_index
                         if in_range(subject_index, 0, session_ring.num_tracks):
                             self._do_update_playing_position_subject(subject_index)
-                elif track.is_foldable:
+                if track.is_foldable:
                     track = find_first_playing_grouped_track(track, self.song.tracks)
                 if liveobj_valid(track):
                     playing_slot_index = track.playing_slot_index
@@ -138,15 +130,14 @@ class SessionComponent(SessionComponentBase):
             start_marker = clip.start_marker
             if not clip.looping:
                 normalized_value = old_div(playing_position - clip.start_marker, clip.length)
+            elif start_marker < loop_start and playing_position < loop_start:
+                normalized_value = old_div(playing_position - clip.start_marker, loop_start - start_marker)
             else:
-                if start_marker < loop_start and playing_position < loop_start:
-                    normalized_value = old_div(playing_position - clip.start_marker, loop_start - start_marker)
-                else:
-                    length = clip.length
-                    position_in_loop = playing_position - loop_start - max(0, clip.start_marker - loop_start)
-                    if position_in_loop < 0:
-                        position_in_loop += length
-                    normalized_value = old_div(position_in_loop, length)
+                length = clip.length
+                position_in_loop = playing_position - loop_start - max(0, clip.start_marker - loop_start)
+                if position_in_loop < 0:
+                    position_in_loop += length
+                normalized_value = old_div(position_in_loop, length)
         self.playing_position_controls[index].value = clamp(int(normalized_value * 127), 0, 127)
 
     def _update_stop_clips_led(self, index):
@@ -161,7 +152,7 @@ class SessionComponent(SessionComponentBase):
             self.stop_clip_color_controls[index].color = color
 
     def _set_clip_controls(self, name, controls):
-        for x, y in product(range(self._session_ring.num_tracks), range(self._session_ring.num_scenes)):
+        for (x, y) in product(range(self._session_ring.num_tracks), range(self._session_ring.num_scenes)):
             scene = self.scene(y)
             slot = scene.clip_slot(x)
             _set_method(slot, name)(controls.get_button(x, y) if controls else None)
@@ -170,7 +161,7 @@ class SessionComponent(SessionComponentBase):
         for x in range(self._session_ring.num_scenes):
             scene = self.scene(x)
 
-        for scene, control in zip_longest(self._scenes, controls or []):
+        for (scene, control) in zip_longest(self._scenes, controls or []):
             _set_method(scene, name)(control)
 
     def _can_have_playing_slots(self, track):

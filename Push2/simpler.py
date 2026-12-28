@@ -1,11 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/Push2/simpler.py
-# Compiled at: 2024-03-11 15:53:16
-# Size of source mod 2**32: 21077 bytes
-from __future__ import absolute_import, division, print_function, unicode_literals
-from builtins import range
 from past.utils import old_div
 from functools import partial
 from ableton.v2.base import depends, find_if, listenable_property, listens, liveobj_valid
@@ -119,6 +111,10 @@ class SimplerDeviceDecorator(SimplerDeviceDecoratorBase, Messenger):
         self.retrigger_option = DeviceOnOffOption(name="Retrigger",
           property_host=(self._live_object),
           value_property_name="retrigger")
+        self.lfo_retrigger_option = DeviceOnOffOption(name="LFO Retrig",
+          property_host=(get_parameter_by_name(self, "L Retrig")))
+        self.lfo_on_option = DeviceOnOffOption(name="LFO",
+          property_host=(get_parameter_by_name(self, "L On")))
         self.warp_as_x_bars_option = DeviceTriggerOption(name="Warp as X Bars",
           default_label=(self.get_warp_as_option_label()),
           callback=(lambda: call_simpler_function("warp_as", call_simpler_function("guess_playback_length"))),
@@ -158,6 +154,8 @@ class SimplerDeviceDecorator(SimplerDeviceDecoratorBase, Messenger):
          self.reverse_option,
          self.one_shot_sustain_mode_option,
          self.retrigger_option,
+         self.lfo_retrigger_option,
+         self.lfo_on_option,
          self.warp_as_x_bars_option,
          self.warp_half_option,
          self.warp_double_option,
@@ -368,9 +366,7 @@ class SimplerDeviceComponent(DeviceComponentWithTrackColorViewData):
 
     @property
     def selected_envelope_type(self):
-        if liveobj_valid(self._decorated_device):
-            return self._decorated_device.envelope_type_index
-        return 0
+        return self._decorated_device.envelope_type_index if liveobj_valid(self._decorated_device) else 0
 
     @listens("envelope_type_index")
     def __on_selected_envelope_type_changed(self):
@@ -394,12 +390,12 @@ class SimplerDeviceComponent(DeviceComponentWithTrackColorViewData):
     def _shrink_parameters(self):
         if self._envelope_visible:
             left_button = self.envelope_left_button
-            right_button = left_button + 3
-            return [index >= left_button and index <= right_button for index in range(8)]
-        if self._filter_visible:
-            return [index >= 1 and index <= 3 for index in range(8)]
-        return [
-         False] * 8
+            right_button = (left_button + 3)
+            return [((index >= left_button) and (index <= right_button)) for index in range(8)]
+        else:
+            if self._filter_visible:
+                return [((index >= 1) and (index <= 3)) for index in range(8)]
+            return ([False] * 8)
 
     def _initial_visualisation_view_data(self):
         view_data = super(SimplerDeviceComponent, self)._initial_visualisation_view_data()
@@ -408,9 +404,7 @@ class SimplerDeviceComponent(DeviceComponentWithTrackColorViewData):
 
     @property
     def envelope_left_button(self):
-        if self.selected_envelope_type == 0:
-            return 1
-        return 2
+        return 1 if self.selected_envelope_type == 0 else 2
 
     def _visualisation_data(self):
         data = self._envelope_visualisation_data()

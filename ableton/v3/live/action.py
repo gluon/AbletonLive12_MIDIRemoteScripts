@@ -1,23 +1,18 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/ableton/v3/live/action.py
-# Compiled at: 2024-03-11 15:53:16
-# Size of source mod 2**32: 11985 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-import logging
+import logging, math
 from functools import singledispatch, wraps
+from itertools import chain
 from sys import maxsize
 from typing import Optional, Union
 from Live.Base import LimitationError
-import Live.Clip as Clip
-import Live.ClipSlot as ClipSlot
-import Live.DeviceParameter as DeviceParameter
-import Live.Scene as Scene
+from Live.Clip import Clip as Clip
+from Live.ClipSlot import ClipSlot as ClipSlot
+from Live.DeviceParameter import DeviceParameter as DeviceParameter
+from Live.Scene import Scene as Scene
 from Live.Song import Quantization
-import Live.Track as Track
+from Live.Track import Track as Track
+from ..base import round_to_multiple
 from . import liveobj_changed, liveobj_valid, scene_index, song, track_index
-from .util import is_clip_new_recording, raise_type_error_for_liveobj
+from .util import get_bar_length, is_clip_new_recording, raise_type_error_for_liveobj
 logger = logging.getLogger(__name__)
 
 def action(func):
@@ -35,11 +30,7 @@ def action(func):
              RuntimeError,
              TypeError,
              LimitationError) as e:
-                try:
-                    logger.debug("An exception occurred when attempting to perform an action: %s", e)
-                finally:
-                    e = None
-                    del e
+                logger.debug("An exception occurred when attempting to perform an action: %s", e)
 
         return False
 
@@ -48,18 +39,32 @@ def action(func):
 
 
 @action
-def arm(track: Track, exclusive=None) -> bool:
+def toggle_arm(track: Track, exclusive=None) -> bool:
     if track.can_be_armed:
-        exclusive = exclusive if exclusive is not None else song().exclusive_arm
-        new_value = not track.arm
+        exclusive = (exclusive if (exclusive is not None) else song().exclusive_arm)
+        new_value = (not track.arm)
         for t in song().tracks:
             if t.can_be_armed:
-                if (t == track or track).is_part_of_selection:
-                    if t.is_part_of_selection:
-                        t.arm = new_value
-                if exclusive and t.arm:
-                    t.arm = False
+                if ((t == track) or (track.is_part_of_selection and t.is_part_of_selection)):
+                    t.arm = new_value
+                elif exclusive:
+                    if t.arm:
+                        t.arm = False
+        return True
+    return False
 
+
+@action
+def toggle_solo(track: Track, exclusive=None) -> bool:
+    if (track != song().master_track):
+        exclusive = (exclusive if (exclusive is not None) else song().exclusive_solo)
+        new_value = (not track.solo)
+        for t in chain(song().tracks, song().return_tracks):
+            if ((t == track) or (track.is_part_of_selection and t.is_part_of_selection)):
+                t.solo = new_value
+            elif exclusive:
+                if t.solo:
+                    t.solo = False
         return True
     return False
 
@@ -92,6 +97,8 @@ def _(deletable: Scene):
 
 @delete.register
 def _(deletable: Track):
+    if deletable == song().master_track:
+        return False
     if deletable in song().return_tracks:
         song().delete_return_track(track_index(deletable, track_list=(list(song().return_tracks))))
     else:
@@ -109,7 +116,7 @@ def delete_notes_with_pitch(clip: Clip, pitch: int) -> bool:
 
 
 @action
-def delete_notes_in_range(clip, from_time, time_span):
+def delete_notes_in_range(clip: Clip, from_time: float, time_span: float) -> bool:
     args = dict(from_time=from_time, from_pitch=0, time_span=time_span, pitch_span=128)
     if (clip.get_notes_extended)(**args):
         (clip.remove_notes_extended)(**args)
@@ -236,6 +243,20 @@ def toggle_or_cycle_parameter_value(parameter: DeviceParameter) -> bool:
 
 
 @action
+def extend_loop_for_region(clip: Clip, region_start: float, region_length: float):
+    bar_length = get_bar_length(clip=clip)
+    if region_start < clip.loop_start:
+        set_loop_start(clip, round_to_multiple(region_start, bar_length))
+        return True
+    region_end = region_start + region_length
+    if region_end > clip.loop_end:
+        num_bars_needed = math.ceil(region_end / bar_length)
+        set_loop_end(clip, num_bars_needed * bar_length)
+        return True
+    return False
+
+
+@action
 def set_loop_start(clip: Clip, loop_start: float, show_loop: Optional[bool]=True) -> bool:
     if is_clip_new_recording(clip):
         return False
@@ -258,10 +279,10 @@ def set_loop_end(clip: Clip, loop_end: float, show_loop: Optional[bool]=True) ->
 
 
 @action
-def set_loop_position(clip, loop_start, loop_end):
+def set_loop_position(clip: Clip, loop_start: float, loop_end: float) -> bool:
     if is_clip_new_recording(clip):
         return False
-    if loop_start < clip.loop_end:
+    if loop_start < clip.loop_end and loop_start < clip.end_marker:
         set_loop_start(clip, loop_start, show_loop=False)
         set_loop_end(clip, loop_end, show_loop=False)
     else:

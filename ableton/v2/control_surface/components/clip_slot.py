@@ -1,10 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/ableton/v2/control_surface/components/clip_slot.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 10057 bytes
-from __future__ import absolute_import, print_function, unicode_literals
 import Live
 from ...base import listens, liveobj_valid
 from ..component import Component
@@ -25,9 +18,7 @@ def find_nearest_color(rgb_table, src_hex_color):
 
 
 def is_button_pressed(button):
-    if button:
-        return button.is_pressed()
-    return False
+    return button.is_pressed() if button else False
 
 
 class ClipSlotComponent(Component):
@@ -108,27 +99,25 @@ class ClipSlotComponent(Component):
         except (KeyError, IndexError):
             if self._clip_rgb_table is not None:
                 return find_nearest_color(self._clip_rgb_table, color)
-            return self._stopped_value
+            else:
+                return self._stopped_value
 
     def _track_is_armed(self, track):
         return liveobj_valid(track) and track.can_be_armed and any([track.arm, track.implicit_arm])
 
     def _feedback_value(self, track, slot_or_clip):
         if slot_or_clip.is_triggered:
-            if slot_or_clip.will_record_on_start:
-                return self._triggered_to_record_color
-            return self._triggered_to_play_color
-            if slot_or_clip.is_playing:
-                if slot_or_clip.is_recording:
-                    return self._recording_color
-                return self._started_value
-            if slot_or_clip.color is not None:
-                return self._color_value(slot_or_clip)
-            if getattr(slot_or_clip, "controls_other_clips", True):
-                return self._stopped_value
-        elif self._track_is_armed(track):
-            if self._clip_slot.has_stop_button and self._record_button_color is not None:
-                return self._record_button_color
+            return self._triggered_to_record_color if slot_or_clip.will_record_on_start else self._triggered_to_play_color
+        if slot_or_clip.is_playing:
+            return self._recording_color if slot_or_clip.is_recording else self._started_value
+        if slot_or_clip.color is not None:
+            return self._color_value(slot_or_clip)
+        if getattr(slot_or_clip, 'controls_other_clips', True):
+            return self._stopped_value
+        if self._track_is_armed(track):
+            if self._clip_slot.has_stop_button:
+                if self._record_button_color is not None:
+                    return self._record_button_color
         return self._empty_slot_color
 
     def _update_clip_property_slots(self):
@@ -195,16 +184,14 @@ class ClipSlotComponent(Component):
     def _on_launch_button_pressed(self):
         if is_button_pressed(self._select_button):
             self._do_select_clip(self._clip_slot)
-        else:
-            if liveobj_valid(self._clip_slot):
-                if is_button_pressed(self._duplicate_button):
-                    self._do_duplicate_clip()
-                else:
-                    if is_button_pressed(self._delete_button):
-                        self._do_delete_clip()
-                    else:
-                        self._do_launch_clip(True)
-                        self._show_launched_clip_as_highlighted_clip()
+        elif liveobj_valid(self._clip_slot):
+            if is_button_pressed(self._duplicate_button):
+                self._do_duplicate_clip()
+            elif is_button_pressed(self._delete_button):
+                self._do_delete_clip()
+            else:
+                self._do_launch_clip(True)
+                self._show_launched_clip_as_highlighted_clip()
 
     @launch_button.released
     def launch_button(self, button):

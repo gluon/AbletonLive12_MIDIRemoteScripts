@@ -1,11 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/_Framework/SceneComponent.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 7139 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range
 from .ClipSlotComponent import ClipSlotComponent, find_nearest_color
 from .CompoundComponent import CompoundComponent
 from .SubjectSlot import subject_slot
@@ -95,22 +87,18 @@ class SceneComponent(CompoundComponent):
                         if tracks[real_offset].is_visible:
                             visible_tracks += 1
                         real_offset += 1
-
                     clip_index = real_offset
                 for slot in self._clip_slots:
-                    while len(tracks) > clip_index:
-                        tracks[clip_index].is_visible or clip_index += 1
-
+                    while len(tracks) > clip_index and (not tracks[clip_index].is_visible):
+                        clip_index += 1
                     if len(clip_slots) > clip_index:
                         slot.set_clip_slot(clip_slots[clip_index])
                     else:
                         slot.set_clip_slot(None)
                     clip_index += 1
-
             else:
                 for slot in self._clip_slots:
                     slot.set_clip_slot(None)
-
             self._update_launch_button()
         else:
             self._update_requests += 1
@@ -120,12 +108,11 @@ class SceneComponent(CompoundComponent):
         if self.is_enabled():
             if self._select_button and self._select_button.is_pressed() and value:
                 self._do_select_scene(self._scene)
-            else:
-                if self._scene != None:
-                    if self._delete_button and self._delete_button.is_pressed() and value:
-                        self._do_delete_scene(self._scene)
-                    else:
-                        self._do_launch_scene(value)
+            elif self._scene != None:
+                if self._delete_button and self._delete_button.is_pressed() and value:
+                    self._do_delete_scene(self._scene)
+                else:
+                    self._do_launch_scene(value)
 
     def _do_select_scene(self, scene_for_overrides):
         if self._scene != None:
@@ -146,11 +133,11 @@ class SceneComponent(CompoundComponent):
         if self._launch_button.is_momentary():
             self._scene.set_fire_button_state(value != 0)
             launched = value != 0
-        else:
-            if value != 0:
-                self._scene.fire()
-                launched = True
-            elif launched and self.song().select_on_launch:
+        elif value != 0:
+            self._scene.fire()
+            launched = True
+        if launched:
+            if self.song().select_on_launch:
                 self.song().view.selected_scene = self._scene
 
     @subject_slot("is_triggered")
@@ -177,18 +164,16 @@ class SceneComponent(CompoundComponent):
                 if self._scene:
                     if self._scene.is_triggered:
                         value_to_send = self._triggered_value
+                    elif self._scene_value is not None:
+                        value_to_send = self._scene_value
                     else:
-                        if self._scene_value is not None:
-                            value_to_send = self._scene_value
-                        else:
-                            value_to_send = self._color_value(self._scene.color)
-                elif value_to_send is None:
+                        value_to_send = self._color_value(self._scene.color)
+                if value_to_send is None:
                     self._launch_button.turn_off()
+                elif in_range(value_to_send, 0, 128):
+                    self._launch_button.send_value(value_to_send)
                 else:
-                    if in_range(value_to_send, 0, 128):
-                        self._launch_button.send_value(value_to_send)
-                    else:
-                        self._launch_button.set_light(value_to_send)
+                    self._launch_button.set_light(value_to_send)
 
     def _create_clip_slot(self):
         return self.clip_slot_component_type()

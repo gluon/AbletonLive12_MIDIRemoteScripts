@@ -1,13 +1,6 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/ableton/v2/control_surface/components/device.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 5798 bytes
-from __future__ import absolute_import, print_function, unicode_literals
 from ...base import depends, listens, liveobj_changed, liveobj_valid
 from ...control_surface import Component, ParameterProvider, create_device_bank
-from control_surface.simpler_slice_nudging import SimplerSliceNudging
+from ...control_surface.simpler_slice_nudging import SimplerSliceNudging
 
 class DeviceComponent(ParameterProvider, Component):
     __events__ = ('device', )
@@ -69,9 +62,7 @@ class DeviceComponent(ParameterProvider, Component):
             self._bank = self.register_disconnectable(bank_factory(device, self._banking_info))
 
     def _get_decorated_device(self, device):
-        if self._decorator_factory is not None:
-            return self._decorator_factory.decorate(device)
-        return device
+        return self._decorator_factory.decorate(device) if self._decorator_factory is not None else device
 
     def _device_changed(self, device):
         current_device = getattr(self.device(), "_live_object", self.device())
@@ -118,18 +109,14 @@ class DeviceComponent(ParameterProvider, Component):
         self._update_parameters()
 
     def _current_bank_details(self):
-        if self._bank is not None:
-            return (self._bank.name, self._bank.parameters)
-        return (
-         "", [None] * 8)
+        return (self._bank.name, self._bank.parameters) if self._bank is not None else ('', [None] * 8)
 
     def _number_of_parameter_banks(self):
-        if self._bank is not None:
-            return self._bank.bank_count()
-        return 0
+        return self._bank.bank_count() if self._bank is not None else 0
 
     def _get_provided_parameters(self):
-        _, parameters = self._current_bank_details() if self.device() else (None, ())
+        (_, parameters) = self._current_bank_details() if self.device() else (None,
+                                                                              ())
         return [self._create_parameter_info(param, name) for param, name in parameters]
 
     def _create_parameter_info(self, parameter, name):

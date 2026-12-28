@@ -1,10 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/MiniLab_3/display_util.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 3169 bytes
-from __future__ import absolute_import, print_function, unicode_literals
 from ableton.v3.base import as_ascii
 from ableton.v3.control_surface.elements import adjust_string
 from ableton.v3.live import is_song_recording, is_track_armed, song
@@ -21,7 +14,7 @@ NON_TRANSIENT_BYTE = 1
 TRANSIENT_BYTE = 2
 OPTIONS_BYTE = 31
 PICTOGRAM_BYTES = {
- None: 0, 'arp': 1, 'play': 2, 'record': 3, 'arm': 4}
+  None: 0, 'arp': 1, 'play': 2, 'record': 3, 'arm': 4}
 
 def format_string(string, width):
     return tuple(as_ascii(adjust_string(string, width).strip()))

@@ -1,28 +1,20 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/APC40_MkII/APC40_MkII.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 17978 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range
 from functools import partial
-import _Framework.ButtonMatrixElement as ButtonMatrixElement
-import _Framework.ClipCreator as ClipCreator
+from _Framework.ButtonMatrixElement import ButtonMatrixElement as ButtonMatrixElement
+from _Framework.ClipCreator import ClipCreator as ClipCreator
 from _Framework.ComboElement import ComboElement, DoublePressElement, MultiElement
 from _Framework.ControlSurface import OptimizedControlSurface
-import _Framework.Layer as Layer
+from _Framework.Layer import Layer as Layer
 from _Framework.ModesComponent import AddLayerMode, DelayMode, ImmediateBehaviour, ModesComponent
 from _Framework.Resource import PrioritizedResource
-import _Framework.SessionRecordingComponent as SessionRecordingComponent
-import _Framework.SessionZoomingComponent as SessionZoomingComponent
+from _Framework.SessionRecordingComponent import SessionRecordingComponent as SessionRecordingComponent
+from _Framework.SessionZoomingComponent import SessionZoomingComponent as SessionZoomingComponent
 from _Framework.Util import recursive_map
-import _APC.APC as APC
+from _APC.APC import APC as APC
 from _APC.ControlElementUtils import make_button, make_encoder, make_pedal_button, make_ring_encoder, make_slider
-import _APC.DetailViewCntrlComponent as DetailViewCntrlComponent
-import _APC.DeviceBankButtonElement as DeviceBankButtonElement
-import _APC.DeviceComponent as DeviceComponent
-import _APC.SessionComponent as SessionComponent
+from _APC.DetailViewCntrlComponent import DetailViewCntrlComponent as DetailViewCntrlComponent
+from _APC.DeviceBankButtonElement import DeviceBankButtonElement as DeviceBankButtonElement
+from _APC.DeviceComponent import DeviceComponent as DeviceComponent
+from _APC.SessionComponent import SessionComponent as SessionComponent
 from _APC.SkinDefault import make_crossfade_button_skin, make_default_skin, make_rgb_skin, make_stop_button_skin
 from . import Colors
 from .BankToggleComponent import BankToggleComponent
@@ -61,7 +53,7 @@ class APC40_MkII(APC, OptimizedControlSurface):
         make_on_off_button = partial(make_button, skin=(self._default_skin))
 
         def make_color_button(*a, **k):
-            button = make_button(a, skin=self._color_skin, **k)
+            button = make_button(*a, skin=self._color_skin, **k)
             button.is_rgb = True
             button.num_delayed_messages = 2
             return button
@@ -69,86 +61,86 @@ class APC40_MkII(APC, OptimizedControlSurface):
         def make_matrix_button(track, scene):
             return make_color_button(0,
               (32 + track - NUM_TRACKS * scene),
-              name=("%d_Clip_%d_Button" % (track, scene)))
+              name=('%d_Clip_%d_Button' % (track, scene)))
 
         def make_stop_button(track):
             return make_button(track,
-              52, name=("%d_Stop_Button" % track), skin=(self._stop_button_skin))
+              52, name=('%d_Stop_Button' % track), skin=(self._stop_button_skin))
 
         self._shift_button = make_button(0,
-          98, name="Shift_Button", resource_type=PrioritizedResource)
-        self._bank_button = make_on_off_button(0, 103, name="Bank_Button")
-        self._left_button = make_button(0, 97, name="Bank_Select_Left_Button")
-        self._right_button = make_button(0, 96, name="Bank_Select_Right_Button")
-        self._up_button = make_button(0, 94, name="Bank_Select_Up_Button")
-        self._down_button = make_button(0, 95, name="Bank_Select_Down_Button")
+          98, name='Shift_Button', resource_type=PrioritizedResource)
+        self._bank_button = make_on_off_button(0, 103, name='Bank_Button')
+        self._left_button = make_button(0, 97, name='Bank_Select_Left_Button')
+        self._right_button = make_button(0, 96, name='Bank_Select_Right_Button')
+        self._up_button = make_button(0, 94, name='Bank_Select_Up_Button')
+        self._down_button = make_button(0, 95, name='Bank_Select_Down_Button')
         self._stop_buttons = ButtonMatrixElement(rows=[
          [make_stop_button(track) for track in range(NUM_TRACKS)]])
-        self._stop_all_button = make_button(0, 81, name="Stop_All_Clips_Button")
-        self._scene_launch_buttons_raw = [make_color_button(0, (scene + 82), name=("Scene_%d_Launch_Button" % scene)) for scene in range(NUM_SCENES)]
+        self._stop_all_button = make_button(0, 81, name='Stop_All_Clips_Button')
+        self._scene_launch_buttons_raw = [make_color_button(0, (scene + 82), name=('Scene_%d_Launch_Button' % scene)) for scene in range(NUM_SCENES)]
         self._scene_launch_buttons = ButtonMatrixElement(rows=[
          self._scene_launch_buttons_raw])
         self._matrix_rows_raw = [[make_matrix_button(track, scene) for track in range(NUM_TRACKS)] for scene in range(NUM_SCENES)]
         self._session_matrix = ButtonMatrixElement(rows=(self._matrix_rows_raw))
-        self._pan_button = make_on_off_button(0, 87, name="Pan_Button")
+        self._pan_button = make_on_off_button(0, 87, name='Pan_Button')
         self._sends_button = make_on_off_button(0,
-          88, name="Sends_Button", resource_type=PrioritizedResource)
-        self._user_button = make_on_off_button(0, 89, name="User_Button")
+          88, name='Sends_Button', resource_type=PrioritizedResource)
+        self._user_button = make_on_off_button(0, 89, name='User_Button')
         self._mixer_encoders = ButtonMatrixElement(rows=[
-         [make_ring_encoder((48 + track), (56 + track), name=("Track_Control_%d" % track)) for track in range(NUM_TRACKS)]])
+         [make_ring_encoder((48 + track), (56 + track), name=('Track_Control_%d' % track)) for track in range(NUM_TRACKS)]])
         self._volume_controls = ButtonMatrixElement(rows=[
-         [make_slider(track, 7, name=("%d_Volume_Control" % track)) for track in range(NUM_TRACKS)]])
-        self._master_volume_control = make_slider(0, 14, name="Master_Volume_Control")
-        self._prehear_control = make_encoder(0, 47, name="Prehear_Volume_Control")
-        self._crossfader_control = make_slider(0, 15, name="Crossfader")
-        self._raw_select_buttons = [make_on_off_button(channel, 51, name=("%d_Select_Button" % channel)) for channel in range(NUM_TRACKS)]
+         [make_slider(track, 7, name=('%d_Volume_Control' % track)) for track in range(NUM_TRACKS)]])
+        self._master_volume_control = make_slider(0, 14, name='Master_Volume_Control')
+        self._prehear_control = make_encoder(0, 47, name='Prehear_Volume_Control')
+        self._crossfader_control = make_slider(0, 15, name='Crossfader')
+        self._raw_select_buttons = [make_on_off_button(channel, 51, name=('%d_Select_Button' % channel)) for channel in range(NUM_TRACKS)]
         self._arm_buttons = ButtonMatrixElement(rows=[
-         [make_on_off_button(channel, 48, name=("%d_Arm_Button" % channel)) for channel in range(NUM_TRACKS)]])
+         [make_on_off_button(channel, 48, name=('%d_Arm_Button' % channel)) for channel in range(NUM_TRACKS)]])
         self._solo_buttons = ButtonMatrixElement(rows=[
-         [make_on_off_button(channel, 49, name=("%d_Solo_Button" % channel)) for channel in range(NUM_TRACKS)]])
+         [make_on_off_button(channel, 49, name=('%d_Solo_Button' % channel)) for channel in range(NUM_TRACKS)]])
         self._mute_buttons = ButtonMatrixElement(rows=[
-         [make_on_off_button(channel, 50, name=("%d_Mute_Button" % channel)) for channel in range(NUM_TRACKS)]])
+         [make_on_off_button(channel, 50, name=('%d_Mute_Button' % channel)) for channel in range(NUM_TRACKS)]])
         self._crossfade_buttons = ButtonMatrixElement(rows=[
-         [make_button(channel, 66, name=("%d_Crossfade_Button" % channel), skin=(self._crossfade_button_skin)) for channel in range(NUM_TRACKS)]])
+         [make_button(channel, 66, name=('%d_Crossfade_Button' % channel), skin=(self._crossfade_button_skin)) for channel in range(NUM_TRACKS)]])
         self._select_buttons = ButtonMatrixElement(rows=[self._raw_select_buttons])
         self._master_select_button = make_on_off_button(channel=0,
           identifier=80,
-          name="Master_Select_Button")
+          name='Master_Select_Button')
         self._send_select_buttons = ButtonMatrixElement(rows=[
          [ComboElement(button, modifiers=[self._sends_button]) for button in self._raw_select_buttons]])
         self._quantization_buttons = ButtonMatrixElement(rows=[
          [ComboElement(button, modifiers=[self._shift_button]) for button in self._raw_select_buttons]])
-        self._metronome_button = make_on_off_button(0, 90, name="Metronome_Button")
-        self._play_button = make_on_off_button(0, 91, name="Play_Button")
-        self._record_button = make_on_off_button(0, 93, name="Record_Button")
+        self._metronome_button = make_on_off_button(0, 90, name='Metronome_Button')
+        self._play_button = make_on_off_button(0, 91, name='Play_Button')
+        self._record_button = make_on_off_button(0, 93, name='Record_Button')
         self._session_record_button = make_on_off_button(0,
-          102, name="Session_Record_Button")
-        self._nudge_down_button = make_button(0, 100, name="Nudge_Down_Button")
-        self._nudge_up_button = make_button(0, 101, name="Nudge_Up_Button")
-        self._tap_tempo_button = make_button(0, 99, name="Tap_Tempo_Button")
-        self._tempo_control = make_encoder(0, 13, name="Tempo_Control")
+          102, name='Session_Record_Button')
+        self._nudge_down_button = make_button(0, 100, name='Nudge_Down_Button')
+        self._nudge_up_button = make_button(0, 101, name='Nudge_Up_Button')
+        self._tap_tempo_button = make_button(0, 99, name='Tap_Tempo_Button')
+        self._tempo_control = make_encoder(0, 13, name='Tempo_Control')
         self._device_controls = ButtonMatrixElement(rows=[
-         [make_ring_encoder((16 + index), (24 + index), name=("Device_Control_%d" % index)) for index in range(8)]])
+         [make_ring_encoder((16 + index), (24 + index), name=('Device_Control_%d' % index)) for index in range(8)]])
         self._device_control_buttons_raw = [make_on_off_button(0, 58 + index) for index in range(8)]
         self._device_bank_buttons = ButtonMatrixElement(rows=[
          [DeviceBankButtonElement(button, modifiers=[self._shift_button]) for button in self._device_control_buttons_raw]])
         self._device_prev_bank_button = self._device_control_buttons_raw[2]
-        self._device_prev_bank_button.name = "Device_Prev_Bank_Button"
+        self._device_prev_bank_button.name = 'Device_Prev_Bank_Button'
         self._device_next_bank_button = self._device_control_buttons_raw[3]
-        self._device_next_bank_button.name = "Device_Next_Bank_Button"
+        self._device_next_bank_button.name = 'Device_Next_Bank_Button'
         self._device_on_off_button = self._device_control_buttons_raw[4]
-        self._device_on_off_button.name = "Device_On_Off_Button"
+        self._device_on_off_button.name = 'Device_On_Off_Button'
         self._device_lock_button = self._device_control_buttons_raw[5]
-        self._device_lock_button.name = "Device_Lock_Button"
+        self._device_lock_button.name = 'Device_Lock_Button'
         self._prev_device_button = self._device_control_buttons_raw[0]
-        self._prev_device_button.name = "Prev_Device_Button"
+        self._prev_device_button.name = 'Prev_Device_Button'
         self._next_device_button = self._device_control_buttons_raw[1]
-        self._next_device_button.name = "Next_Device_Button"
+        self._next_device_button.name = 'Next_Device_Button'
         self._clip_device_button = self._device_control_buttons_raw[6]
-        self._clip_device_button.name = "Clip_Device_Button"
+        self._clip_device_button.name = 'Clip_Device_Button'
         self._detail_view_button = self._device_control_buttons_raw[7]
-        self._detail_view_button.name = "Detail_View_Button"
-        self._foot_pedal_button = DoublePressElement(make_pedal_button(64, name="Foot_Pedal"))
+        self._detail_view_button.name = 'Detail_View_Button'
+        self._foot_pedal_button = DoublePressElement(make_pedal_button(64, name='Foot_Pedal'))
         self._shifted_matrix = ButtonMatrixElement(rows=(recursive_map(self._with_shift, self._matrix_rows_raw)))
         self._shifted_scene_buttons = ButtonMatrixElement(rows=[
          [self._with_shift(button) for button in self._scene_launch_buttons_raw]])

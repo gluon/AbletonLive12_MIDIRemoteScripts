@@ -1,21 +1,18 @@
-# Decompiled with pycdc from Ableton Live 12 (Python 3.11).
-# Some functions may be partial: pycdc cannot fully decompile 3.11 bytecode.
-
-# Source Generated with Decompyle++
-# File: device.pyc (Python 3.11)
 
 from ableton.v3.control_surface.components import DeviceBankNavigationComponent as DeviceBankNavigationComponentBase
 from ableton.v3.control_surface.components import DeviceComponent as DeviceComponentBase
 
-class DeviceBankNavigationComponent(DeviceBankNavigationComponentBase):
-    
-    def _notify_bank_name(self):
-        bank_names = self._banking_info.device_bank_names(self._bank_provider.device, bank_name_join_str = '\n')[self._bank_provider.index].split('\n')
-        self.notify(self.notifications.Device.bank, '{}\n{}\n{}'.format(self._bank_provider.device.name, bank_names[0], bank_names[1] if len(bank_names) > 1 else '-'))
 
+class DeviceBankNavigationComponent(DeviceBankNavigationComponentBase):
+    pass
+
+    def _notify_bank_name(self):
+        bank_names = self._banking_info.device_bank_names(self._bank_provider.device, bank_name_join_str='\n')[self._bank_provider.index].split('\n')
+        self.notify(self.notifications.Device.bank, '{}\n{}\n{}'.format(self._bank_provider.device.name, bank_names[0], bank_names[1] if len(bank_names) > 1 else '-'))
 
 
 class DeviceComponent(DeviceComponentBase):
     pass
-# WARNING: Decompyle incomplete
 
+    def __init__(self, *a, **k):
+        super().__init__(*a, bank_size=16, bank_navigation_component_type=DeviceBankNavigationComponent, quantized_parameter_sensitivity=0.5, **k)

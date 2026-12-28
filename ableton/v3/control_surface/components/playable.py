@@ -1,10 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/ableton/v3/control_surface/components/playable.py
-# Compiled at: 2024-03-11 15:53:16
-# Size of source mod 2**32: 4887 bytes
-from __future__ import absolute_import, print_function, unicode_literals
 from functools import partial
 from ...base import listenable_property
 from .. import Component
@@ -12,27 +5,24 @@ from ..controls import ButtonControl, PlayableControl, control_matrix
 
 class PlayableComponent(Component):
     matrix = control_matrix(PlayableControl, color=None)
-    select_button = ButtonControl(color=None)
     pressed_pads = listenable_property.managed([])
 
     def __init__(self, name='Playable', matrix_always_listenable=False, *a, **k):
-        (super().__init__)(a, name=name, **k)
+        (super().__init__)(*a, name=name, **k)
         self._takeover_pads = False
         self._default_playable_mode = PlayableControl.Mode.playable_and_listenable if matrix_always_listenable else PlayableControl.Mode.playable
         self.matrix._control_type = partial(PlayableControl,
           mode=(self._default_playable_mode))
+        self._modifier_buttons = []
+        self.create_modifier_buttons("select_button")
 
     @property
     def width(self):
-        if self.matrix.width:
-            return self.matrix.width
-        return 4
+        return self.matrix.width if self.matrix.width else 4
 
     @property
     def height(self):
-        if self.matrix.height:
-            return self.matrix.height
-        return 4
+        return self.matrix.height if self.matrix.height else 4
 
     def set_matrix(self, matrix):
         self.matrix.set_control_element(matrix)
@@ -40,7 +30,24 @@ class PlayableComponent(Component):
         self._update_led_feedback()
         self._update_note_translations()
 
+    def create_modifier_buttons(self, *button_names):
+
+        def make_modifier_button(button_name):
+            button = ButtonControl(color=None)
+
+            @button.value
+            def button(self, _, button):
+                self._set_control_pads_from_script(button.is_pressed)
+
+            return self.add_control(button_name, button)
+
+        self._modifier_buttons.extend(list(map(make_modifier_button, button_names)))
+
+    def _any_modifier_pressed(self):
+        return any((mod.is_pressed for mod in self._modifier_buttons))
+
     def _set_control_pads_from_script(self, takeover_pads):
+        takeover_pads = takeover_pads or self._any_modifier_pressed()
         if takeover_pads != self._takeover_pads:
             self._takeover_pads = takeover_pads
             self._update_control_from_script()
@@ -71,10 +78,6 @@ class PlayableComponent(Component):
                 self._update_control_from_script()
         self._update_led_feedback()
 
-    @select_button.value
-    def select_button(self, _, button):
-        self._set_control_pads_from_script(button.is_pressed)
-
     def _update_led_feedback(self):
         for button in self.matrix:
             self._update_button_color(button)
@@ -96,13 +99,13 @@ class PlayableComponent(Component):
             self._update_control_from_script()
 
     def _set_button_control_properties(self, button):
-        identifier, channel = self._note_translation_for_button(button)
+        (identifier, channel) = self._note_translation_for_button(button)
         button.identifier = identifier
         button.channel = channel
 
     def _button_should_be_enabled(self, button):
-        identifier, _ = self._note_translation_for_button(button)
-        return identifier is None or isinstance(identifier, int) and identifier < 128
+        (identifier, _) = self._note_translation_for_button(button)
+        return (identifier is None) or ((isinstance(identifier, int)) and (identifier < 128))
 
     def _note_translation_for_button(self, button):
         return (

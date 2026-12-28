@@ -1,10 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/ableton/v3/control_surface/mode/selector.py
-# Compiled at: 2024-03-11 15:53:16
-# Size of source mod 2**32: 3526 bytes
-from __future__ import absolute_import, print_function, unicode_literals
 from typing import Any, NamedTuple, Optional
 import Live
 from . import pop_last_mode
@@ -44,12 +37,11 @@ def toggle_mode_on_property_change(event_description, return_to_default=False, c
         def on_property_changed(state=None):
             if bool(state or getattr(subject, event_name)):
                 modes_component.push_mode(mode_name)
+            elif return_to_default and modes_component.selected_mode == mode_name:
+                modes_component.push_mode(modes_component.modes[0])
+                modes_component.pop_unselected_modes()
             else:
-                if return_to_default and modes_component.selected_mode == mode_name:
-                    modes_component.push_mode(modes_component.modes[0])
-                    modes_component.pop_unselected_modes()
-                else:
-                    pop_last_mode(modes_component, mode_name)
+                pop_last_mode(modes_component, mode_name)
 
         modes_component.register_slot(subject, on_property_changed, event_name)
         if can_select_now:
@@ -59,9 +51,7 @@ def toggle_mode_on_property_change(event_description, return_to_default=False, c
 
 
 def _get_subject(subject):
-    if callable(subject):
-        return subject()
-    return subject
+    return subject() if callable(subject) else subject
 
 
 class EventDescription(NamedTuple):

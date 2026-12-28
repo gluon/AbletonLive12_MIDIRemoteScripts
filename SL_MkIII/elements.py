@@ -1,10 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/SL_MkIII/elements.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 14307 bytes
-from __future__ import absolute_import, print_function, unicode_literals
 import Live
 from ableton.v2.base import depends, mixin
 from ableton.v2.control_surface import MIDI_CC_TYPE, MIDI_NOTE_TYPE, PrioritizedResource
@@ -131,7 +124,7 @@ class Elements:
                                                                                                                                                                                                          112))]
         self.pads = ButtonMatrixElement(rows=pads_raw, name="Pads")
         self.pads_quadratic = ButtonMatrixElement(rows=[
-         pads_raw[0][4[:None]], pads_raw[1][4[:None]], pads_raw[0][None[:4]], pads_raw[1][None[:4]]],
+         pads_raw[0][4:], pads_raw[1][4:], pads_raw[0][:4], pads_raw[1][:4]],
           name="Pads_Quadratic")
         self.pads_flattened = ButtonMatrixElement(rows=[
          pads_raw[0] + pads_raw[1]],
@@ -208,18 +201,18 @@ class Elements:
          self.text_display_line_2,
          self.text_display_line_3,
          self.text_display_line_5]
-        color_field_line_0_raw, self.color_field_line_0 = create_display_color_element_line(0)
-        color_field_line_1_raw, _ = create_display_color_element_line(1)
-        self.color_field_line_2_raw, self.color_field_line_2 = create_display_color_element_line(2)
+        (color_field_line_0_raw, self.color_field_line_0) = create_display_color_element_line(0)
+        (color_field_line_1_raw, _) = create_display_color_element_line(1)
+        (self.color_field_line_2_raw, self.color_field_line_2) = create_display_color_element_line(2)
         self.color_field_lines_0_1_flattened = ButtonMatrixElement(rows=[
          color_field_line_0_raw + color_field_line_1_raw],
           name="Color_Field_Lines_0_1_Flattened")
         self.color_field_line_2_with_shift = ButtonMatrixElement(rows=[
          [with_shift(color_field) for color_field in self.color_field_line_2_raw]],
           name="Color_Field_Line_2_With_Shift")
-        selection_field_line_0_raw, _ = create_selection_field_line(0)
-        self.selection_field_line_1_raw, self.selection_field_line_1 = create_selection_field_line(1)
-        self.selection_field_line_2_raw, self.selection_field_line_2 = create_selection_field_line(2)
+        (selection_field_line_0_raw, _) = create_selection_field_line(0)
+        (self.selection_field_line_1_raw, self.selection_field_line_1) = create_selection_field_line(1)
+        (self.selection_field_line_2_raw, self.selection_field_line_2) = create_selection_field_line(2)
         self.selection_field_lines_0_1_flattened = ButtonMatrixElement(rows=[
          selection_field_line_0_raw + self.selection_field_line_1_raw],
           name="Selection_Field_Lines_0_1_Flattened")

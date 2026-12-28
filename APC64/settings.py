@@ -1,22 +1,15 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/APC64/settings.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 4339 bytes
-from __future__ import absolute_import, print_function, unicode_literals
 from Live.Song import RecordingQuantization
 from ableton.v3.base import CompoundDisconnectable
 from ableton.v3.control_surface import Component, EnumWrappingParameter, NotifyingList
 from ableton.v3.control_surface.controls import ButtonControl, MappedSensitivitySettingControl
 from ableton.v3.live import get_bar_length, liveobj_valid
 LENGTH_OPTIONS = {
- '1 Bar': 1, 
- '2 Bars': 2, 
- '4 Bars': 4, 
- '8 Bars': 8, 
- '16 Bars': 16, 
- '32 Bars': 32}
+  '1 Bar': 1,
+  '2 Bars': 2,
+  '4 Bars': 4,
+  '8 Bars': 8,
+  '16 Bars': 16,
+  '32 Bars': 32}
 QUANTIZATION_OPTIONS = {'1/4':RecordingQuantization.rec_q_quarter, 
  '1/8':RecordingQuantization.rec_q_eight, 
  '1/8T':RecordingQuantization.rec_q_eight_triplet, 
@@ -81,7 +74,7 @@ class SettingsComponent(Component):
     quantization_encoder = MappedSensitivitySettingControl(default_sensitivity=8.0)
 
     def __init__(self, *a, **k):
-        (super().__init__)(a, name="Settings", **k)
+        (super().__init__)(*a, name="Settings", **k)
         self._fixed_length = self.register_disconnectable(FixedLength(self.fixed_length_encoder))
         self._quantization = self.register_disconnectable(Quantization(self.quantization_encoder))
 

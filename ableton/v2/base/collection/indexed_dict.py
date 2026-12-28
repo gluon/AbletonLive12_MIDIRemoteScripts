@@ -1,10 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/ableton/v2/base/collection/indexed_dict.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 1562 bytes
-from __future__ import absolute_import, print_function, unicode_literals
 from collections import OrderedDict
 
 class IndexedDict(OrderedDict):
@@ -36,7 +29,8 @@ class IndexedDict(OrderedDict):
 
     def item_by_index(self, ix):
         key = self._IndexedDict__keys[ix]
-        return (key, self[key])
+        return (
+         key, self[key])
 
     def key_by_index(self, ix):
         return self._IndexedDict__keys[ix]

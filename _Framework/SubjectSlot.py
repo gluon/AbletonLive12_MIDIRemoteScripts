@@ -1,12 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/_Framework/SubjectSlot.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 13732 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import object
-from future.utils import with_metaclass
 from past.builtins import basestring
 from functools import partial, wraps
 from itertools import repeat
@@ -90,7 +81,7 @@ class SubjectMeta(type):
         return cls
 
 
-class Subject(with_metaclass(SubjectMeta, Disconnectable)):
+class Subject(Disconnectable, metaclass=SubjectMeta):
     pass
 
 
@@ -131,10 +122,11 @@ class SubjectSlot(Disconnectable):
     def _check_subject_interface(self, subject):
         if not callable(getattr(subject, "add_" + self._event + "_listener", None)):
             raise SubjectSlotError('Subject %s missing "add" method for event: %s' % (subject, self._event))
-        elif not callable(getattr(subject, "remove_" + self._event + "_listener", None)):
+        if not callable(getattr(subject, "remove_" + self._event + "_listener", None)):
             raise SubjectSlotError('Subject %s missing "remove" method for event: %s' % (
              subject, self._event))
-        assert callable(getattr(subject, self._event + "_has_listener", None)), 'Subject %s missing "has" method for event: %s' % (subject, self._event)
+        if not callable(getattr(subject, self._event + "_has_listener", None)):
+            raise SubjectSlotError('Subject %s missing "has" method for event: %s' % (subject, self._event))
 
     def connect(self):
         if not self.is_connected:
@@ -253,7 +245,7 @@ class MultiSubjectSlot(SlotManager, SubjectSlot):
           extra_kws=extra_kws,
           extra_args=extra_args)
         if len(event) > 1:
-            self._nested_slot = self.register_disconnectable(MultiSubjectSlot(event=(event[1[:None]]),
+            self._nested_slot = self.register_disconnectable(MultiSubjectSlot(event=(event[1:]),
               listener=listener,
               subject=subject,
               extra_kws=extra_kws,

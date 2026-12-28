@@ -1,13 +1,5 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/APC20/ShiftableSelectorComponent.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 8503 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range
-import _Framework.Layer as Layer
-import _Framework.ModeSelectorComponent as ModeSelectorComponent
+from _Framework.Layer import Layer as Layer
+from _Framework.ModeSelectorComponent import ModeSelectorComponent as ModeSelectorComponent
 from .consts import ABLETON_MODE, NOTE_MODE
 
 class ShiftableSelectorComponent(ModeSelectorComponent):
@@ -76,7 +68,6 @@ class ShiftableSelectorComponent(ModeSelectorComponent):
                 for index in range(len(self._select_buttons)):
                     strip = self._mixer.channel_strip(index)
                     strip.set_select_button(None)
-
                 self._mixer.master_strip().set_select_button(None)
                 self._set_transport_controls(self._select_buttons[0], self._select_buttons[1], self._select_buttons[2], self._select_buttons[3])
                 if not self._note_mode_active:
@@ -89,19 +80,16 @@ class ShiftableSelectorComponent(ModeSelectorComponent):
                     for index in range(len(self._select_buttons)):
                         strip = self._mixer.channel_strip(index)
                         strip.set_select_button(self._select_buttons[index])
-
                     self._mixer.master_strip().set_select_button(self._master_button)
-                else:
-                    if self._mode_index == int(self._invert_assignment):
-                        self._slider_modes.set_mode_buttons(None)
-                        for index in range(len(self._select_buttons)):
-                            self._mixer.channel_strip(index).set_arm_button(self._arm_buttons[index])
-
-                    else:
-                        for index in range(len(self._select_buttons)):
-                            self._mixer.channel_strip(index).set_arm_button(None)
-
-                        self._slider_modes.set_mode_buttons(self._arm_buttons)
+                pass
+            if self._mode_index == int(self._invert_assignment):
+                self._slider_modes.set_mode_buttons(None)
+                for index in range(len(self._select_buttons)):
+                    self._mixer.channel_strip(index).set_arm_button(self._arm_buttons[index])
+            else:
+                for index in range(len(self._select_buttons)):
+                    self._mixer.channel_strip(index).set_arm_button(None)
+                self._slider_modes.set_mode_buttons(self._arm_buttons)
 
     def _toggle_value(self, value):
         self._toggle_pressed = value > 0

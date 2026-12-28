@@ -1,10 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/Push2/device_view_component.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 5965 bytes
-from __future__ import absolute_import, print_function, unicode_literals
 from ableton.v2.base import EventObject, const, listenable_property, listens, liveobj_valid
 from ableton.v2.control_surface import Component
 from ableton.v2.control_surface.mode import ModesComponent
@@ -58,9 +51,7 @@ class DeviceViewConnector(Component):
         self.update()
 
     def _value_for_state(self, enabled_value, disabled_value):
-        if self.is_enabled():
-            return enabled_value
-        return disabled_value
+        return enabled_value if self.is_enabled() else disabled_value
 
 
 class SimplerDeviceViewConnector(DeviceViewConnector):
@@ -119,16 +110,12 @@ class DeviceViewComponent(ModesComponent):
 
     def _device_type(self):
         device = self._get_device()
-        if liveobj_valid(device):
-            return device.class_name
-        return ""
+        return device.class_name if liveobj_valid(device) else ''
 
     def _mode_to_select(self):
         device = self._get_device()
         device_type = device and device.class_name
-        if self.get_mode(device_type) != None:
-            return device_type
-        return "default"
+        return device_type if self.get_mode(device_type) != None else 'default'
 
     @listens("parameters")
     def _on_parameters_changed(self):

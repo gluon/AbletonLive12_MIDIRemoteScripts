@@ -1,21 +1,23 @@
-# Decompiled with pycdc from Ableton Live 12 (Python 3.11).
-# Some functions may be partial: pycdc cannot fully decompile 3.11 bytecode.
-
-# Source Generated with Decompyle++
-# File: colors.pyc (Python 3.11)
-
 from ableton.v3.base import memoize
 from ableton.v3.control_surface import STANDARD_COLOR_PALETTE, STANDARD_FALLBACK_COLOR_TABLE
 from ableton.v3.control_surface.elements import ColorPart, ComplexColor, SimpleColor
 from ableton.v3.live import liveobj_color_to_value_from_palette, liveobj_valid
 BLINK_CHANNEL = 1
 PULSE_CHANNEL = 2
-make_simple_color = (lambda value: SimpleColor(value))()
+
+@memoize
+def make_simple_color(value):
+    return SimpleColor(value)
+
 
 def make_color_for_liveobj(obj):
-    color = make_simple_color(liveobj_color_to_value_from_palette(obj, palette = STANDARD_COLOR_PALETTE, fallback_table = STANDARD_FALLBACK_COLOR_TABLE))
-    if not liveobj_valid(obj) and color.midi_value:
-        return Rgb.WHITE_HALF
+    color = make_simple_color(liveobj_color_to_value_from_palette(obj,
+      palette=STANDARD_COLOR_PALETTE,
+      fallback_table=STANDARD_FALLBACK_COLOR_TABLE))
+    if liveobj_valid(obj):
+        if not color.midi_value:
+            return Rgb.WHITE_HALF
+    return color
 
 
 def make_animated_color(value, animation_channel):

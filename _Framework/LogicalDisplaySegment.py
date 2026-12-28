@@ -1,11 +1,4 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/_Framework/LogicalDisplaySegment.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 2473 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import object
+
 
 class LogicalDisplaySegment(object):
     separator = ""
@@ -48,11 +41,12 @@ class LogicalDisplaySegment(object):
             self._update_callback()
 
     def _get_display_string(self):
-        if self._data_source != None:
-            separator = self._data_source.separator + self.separator
-            width = self._width - len(separator)
-            return self._data_source.adjust_string(width) + separator
-        return " " * int(self._width)
+        if (self._data_source != None):
+            separator = (self._data_source.separator + self.separator)
+            width = (self._width - len(separator))
+            return (self._data_source.adjust_string(width) + separator)
+        else:
+            return (' ' * int(self._width))
 
     def display_string(self):
         if self._display_string is None:

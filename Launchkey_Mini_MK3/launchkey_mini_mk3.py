@@ -1,23 +1,15 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/Launchkey_Mini_MK3/launchkey_mini_mk3.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 9544 bytes
-from __future__ import absolute_import, print_function, unicode_literals
 from ableton.v2.base import listens, nop
 from ableton.v2.control_surface import Layer, SessionRingSelectionLinking
 from ableton.v2.control_surface.components import AutoArmComponent, BackgroundComponent
 from ableton.v2.control_surface.mode import AddLayerMode, LayerMode
-from novation import sysex
 from novation.instrument_control import InstrumentControlMixin
 from novation.launchkey_drum_group import DrumGroupComponent
 from novation.launchkey_elements import SESSION_HEIGHT
 from novation.mode import ModesComponent
 from novation.novation_base import NovationBase
 from novation.simple_device import SimpleDeviceParameterComponent
-from novation.transport import TransportComponent
 from novation.view_control import NotifyingViewControlComponent
+from Launchkey_MK3.transport import TransportComponent
 from . import midi
 from . import sysex_ids as ids
 from .elements import Elements
@@ -134,7 +126,7 @@ class Launchkey_Mini_MK3(InstrumentControlMixin, NovationBase):
         self._stop_solo_mute_modes = ModesComponent(name="Stop_Solo_Mute_Modes",
           is_enabled=False,
           support_momentary_mode_cycling=False)
-        bottom_row = self._elements.clip_launch_matrix.submatrix[(None[:None], 1[:None])]
+        bottom_row = self._elements.clip_launch_matrix.submatrix[:, 1:]
         self._stop_solo_mute_modes.add_mode("launch",
           None, cycle_mode_button_color="Mode.Launch.On")
         self._stop_solo_mute_modes.add_mode("stop",
@@ -175,7 +167,7 @@ class Launchkey_Mini_MK3(InstrumentControlMixin, NovationBase):
         self._select_recording_mode()
 
     @listens("selected_mode")
-    def __on_pad_mode_changed(self, mode):
+    def __on_pad_mode_changed(self, _):
         self._select_recording_mode()
         self._update_controlled_track()
 

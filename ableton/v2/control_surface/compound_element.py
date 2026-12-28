@@ -1,12 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/ableton/v2/control_surface/compound_element.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 11953 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import filter, map
-from future.utils import iteritems
 from collections import OrderedDict
 from ..base import BooleanContext, first, listens_group, second
 from .control_element import ControlElementClient, NotifyingControlElement
@@ -71,10 +62,9 @@ class CompoundElement(NotifyingControlElement, ControlElementClient):
             priority = self.get_control_element_priority(element, self.resource.max_priority)
             nested_client = self._get_nested_client(self.resource.owner)
             element.resource.grab(nested_client, priority=priority)
-        else:
-            if not self._is_resource_based:
-                with self._disable_notify_owner_on_button_ownership_change():
-                    element.notify_ownership_change(self, True)
+        elif not self._is_resource_based:
+            with self._disable_notify_owner_on_button_ownership_change():
+                element.notify_ownership_change(self, True)
         return element
 
     def unregister_control_elements(self, *elements):
@@ -101,7 +91,7 @@ class CompoundElement(NotifyingControlElement, ControlElementClient):
         return self._nested_control_elements.get(control, False)
 
     def owned_control_elements(self):
-        return list(map(first, filter(second, iteritems(self._nested_control_elements))))
+        return list(map(first, filter(second, self._nested_control_elements.items())))
 
     def nested_control_elements(self):
         return [key for key in self._nested_control_elements]
@@ -196,14 +186,13 @@ class CompoundElement(NotifyingControlElement, ControlElementClient):
         return len(self._nested_control_elements)
 
     def __iter__(self):
-        for element, owned in iteritems(self._nested_control_elements):
+        for (element, owned) in self._nested_control_elements.items():
             yield element if owned else None
 
     def __getitem__(self, index_or_slice):
         if isinstance(index_or_slice, slice):
             items = list(self._nested_control_elements.items())[index_or_slice]
             return [element if owned else None for element, owned in items]
-        element, owned = list(self._nested_control_elements.items())[index_or_slice]
-        if owned:
-            return element
-        return
+        else:
+            element, owned = list(self._nested_control_elements.items())[index_or_slice]
+            return element if owned else None

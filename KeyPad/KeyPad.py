@@ -1,29 +1,21 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/KeyPad/KeyPad.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 8224 bytes
-from __future__ import absolute_import, division, print_function, unicode_literals
-from builtins import map, range
 from past.utils import old_div
 from functools import partial
 import Live
-import _Framework.ButtonElement as ButtonElement
-import _Framework.ButtonMatrixElement as ButtonMatrixElement
-import _Framework.ControlSurface as ControlSurface
-import _Framework.EncoderElement as EncoderElement
+from _Framework.ButtonElement import ButtonElement as ButtonElement
+from _Framework.ButtonMatrixElement import ButtonMatrixElement as ButtonMatrixElement
+from _Framework.ControlSurface import ControlSurface as ControlSurface
+from _Framework.EncoderElement import EncoderElement as EncoderElement
 from _Framework.InputControlElement import MIDI_CC_TYPE
-import _Framework.Layer as Layer
-import _Framework.MixerComponent as MixerComponent
-import _Framework.SessionComponent as SessionComponent
-import _Framework.SliderElement as SliderElement
-import _Framework.TransportComponent as TransportComponent
+from _Framework.Layer import Layer as Layer
+from _Framework.MixerComponent import MixerComponent as MixerComponent
+from _Framework.SessionComponent import SessionComponent as SessionComponent
+from _Framework.SliderElement import SliderElement as SliderElement
+from _Framework.TransportComponent import TransportComponent as TransportComponent
 from .CombinedButtonsElement import CombinedButtonsElement
 from .CuePointControlComponent import CuePointControlComponent
 NUM_CHANNEL_STRIPS = 16
 pads = [
- 1, 2, 3, 4, 9, 10, 11, 12, 5, 6, 7, 8, 13, 14, 15, 16]
+ 1,2,3,4,9,10,11,12,5,6,7,8,13,14,15,16]
 PAD_TRANSLATIONS = tuple([(n % 4, 3 - old_div(n, 4), pads[n] + 35, 4) for n in range(16)])
 
 def make_slider(channel, cc, name):

@@ -1,11 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/_Framework/ModeSelectorComponent.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 5404 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range
 from .ButtonElement import ButtonElement
 from .ControlSurfaceComponent import ControlSurfaceComponent
 from .MomentaryModeObserver import MomentaryModeObserver
@@ -80,7 +72,7 @@ class ModeSelectorComponent(ControlSurfaceComponent):
             self.update()
 
     def _clean_heap(self):
-        for _, _, observer in self._modes_heap:
+        for (_, _, observer) in self._modes_heap:
             if observer != None:
                 observer.disconnect()
 
@@ -106,10 +98,10 @@ class ModeSelectorComponent(ControlSurfaceComponent):
                 mode_observer.set_mode_details(new_mode, self._controls_for_mode(new_mode), self._get_public_mode_index)
                 self._modes_heap.append((new_mode, sender, mode_observer))
                 self._update_mode()
-            elif self._modes_heap[-1][1] == sender:
-                self._modes_heap[-1][2].is_mode_momentary() or self.set_mode(new_mode)
+            elif self._modes_heap[-1][1] == sender and not self._modes_heap[-1][2].is_mode_momentary():
+                self.set_mode(new_mode)
             else:
-                for mode, button, observer in self._modes_heap:
+                for (mode, button, observer) in self._modes_heap:
                     if button == sender:
                         self._modes_heap.remove((mode, button, observer))
                         break
@@ -119,13 +111,13 @@ class ModeSelectorComponent(ControlSurfaceComponent):
             self.set_mode(new_mode)
 
     def _toggle_value(self, value):
-        if not (value != 0 or self._mode_toggle.is_momentary()):
+        if value != 0 or not self._mode_toggle.is_momentary():
             self.set_mode((self._mode_index + 1) % self.number_of_modes())
 
     def _controls_for_mode(self, mode):
         pass
 
     def _on_timer(self):
-        for _, _, mode_observer in self._modes_heap:
+        for (_, _, mode_observer) in self._modes_heap:
             if mode_observer != None:
                 mode_observer.on_timer()

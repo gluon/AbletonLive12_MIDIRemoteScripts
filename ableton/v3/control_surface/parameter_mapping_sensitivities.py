@@ -1,22 +1,19 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/ableton/v3/control_surface/parameter_mapping_sensitivities.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 4703 bytes
-from __future__ import absolute_import, print_function, unicode_literals
+
+from _Generic.device_parameters import BeatRepeat, Drift, GrainDelay, InstrumentImpulse, LoungeLizard, MidiArpeggiator, MidiScale, MultiSampler, Operator, OriginalSimpler, Resonator, StringStudio, UltraAnalog
 from ..live import is_parameter_quantized, liveobj_valid
 DEFAULT_CONTINUOUS_PARAMETER_SENSITIVITY = 1.0
 DEFAULT_QUANTIZED_PARAMETER_SENSITIVITY = 0.1
 FINE_GRAIN_SENSITIVITY_FACTOR = 0.1
 QUANTIZED_SENSITIVITY_FACTOR = 8
 
+
 def get_base_quantized_sensitivity(parameter):
     v_range = parameter.max - parameter.min
     is_on_off_parameter = v_range == 1.0
     if is_on_off_parameter:
         return 1.0
-    return v_range / QUANTIZED_SENSITIVITY_FACTOR
+    else:
+        return v_range / QUANTIZED_SENSITIVITY_FACTOR
 
 
 def parameter_mapping_sensitivities(continuous_parameter_sensitivity=DEFAULT_CONTINUOUS_PARAMETER_SENSITIVITY, quantized_parameter_sensitivity=DEFAULT_QUANTIZED_PARAMETER_SENSITIVITY):
@@ -32,11 +29,7 @@ def parameter_mapping_sensitivities(continuous_parameter_sensitivity=DEFAULT_CON
             except KeyError:
                 if is_quantized:
                     default = get_base_quantized_sensitivity(parameter) * quantized_parameter_sensitivity
-
-        return (
-         default,
-         default if is_quantized else default * FINE_GRAIN_SENSITIVITY_FACTOR)
-
+        return (default, default if is_quantized else default * FINE_GRAIN_SENSITIVITY_FACTOR)
     return inner
 
 
@@ -45,47 +38,70 @@ def create_sensitivities(quantized_parameter_sensitivity):
     q_default = quantized_parameter_sensitivity
     q_median = quantized_parameter_sensitivity * 3
     q_max = quantized_parameter_sensitivity * 6
-    return {'BeatRepeat':{"Pitch": q_default}, 
-     'GrainDelay':{"Pitch": q_median}, 
-     'InstrumentImpulse':{
-      '1 Transpose': q_median, 
-      '2 Transpose': q_median, 
-      '3 Transpose': q_median, 
-      '4 Transpose': q_median, 
-      '5 Transpose': q_median, 
-      '6 Transpose': q_median, 
-      '7 Transpose': q_median, 
-      '8 Transpose': q_median, 
-      'Global Transpose': q_median}, 
-     'LoungeLizard':{"Semitone": q_default}, 
-     'MidiArpeggiator':{"Transp. Dist.": q_median}, 
-     'MidiScale':{"Transpose": q_median}, 
-     'MultiSampler':{"O Coarse": q_median}, 
-     'Operator':{
-      'A Coarse': q_median, 
-      'B Coarse': q_median, 
-      'C Coarse': q_median, 
-      'D Coarse': q_median}, 
-     'OriginalSimpler':{
-      'Transpose': q_median, 
-      'Start': q_median, 
-      'End': q_median, 
-      'Nudge': q_median, 
-      'Slice by': q_median, 
-      'Playback': q_median, 
-      'Sensitivity': q_max, 
-      'Division': q_median, 
-      'Regions': q_max}, 
-     'Resonator':{
-      'I Note': q_median, 
-      'II Pitch': q_median, 
-      'III Pitch': q_median, 
-      'IV Pitch': q_median, 
-      'V Pitch': q_median}, 
-     'StringStudio':{'Octave':q_min, 
-      'Semitone':q_default}, 
-     'UltraAnalog':{
-      'OSC1 Octave': q_min, 
-      'OSC1 Semi': q_default, 
-      'OSC2 Octave': q_min, 
-      'OSC2 Semi': q_default}}
+    return {
+        'BeatRepeat': {BeatRepeat.pitch: q_default},
+        'Drift': {
+            Drift.lfo_mod_src: q_median,
+            Drift.lp_mod_src_1: q_median,
+            Drift.lp_mod_src_2: q_median,
+            Drift.mod_dest_1: q_median,
+            Drift.mod_dest_2: q_median,
+            Drift.mod_dest_3: q_median,
+            Drift.mod_source_1: q_median,
+            Drift.mod_source_2: q_median,
+            Drift.mod_source_3: q_median,
+            Drift.pitch_mod_src_1: q_median,
+            Drift.pitch_mod_src_2: q_median,
+            Drift.shape_mod_src: q_median,
+            Drift.voice_count: q_median,
+            Drift.voice_mode: q_median,
+        },
+        'GrainDelay': {GrainDelay.pitch: q_median},
+        'InstrumentImpulse': {
+            InstrumentImpulse._1_transpose: q_median,
+            InstrumentImpulse._2_transpose: q_median,
+            InstrumentImpulse._3_transpose: q_median,
+            InstrumentImpulse._4_transpose: q_median,
+            InstrumentImpulse._5_transpose: q_median,
+            InstrumentImpulse._6_transpose: q_median,
+            InstrumentImpulse._7_transpose: q_median,
+            InstrumentImpulse._8_transpose: q_median,
+            InstrumentImpulse.global_transpose: q_median,
+        },
+        'LoungeLizard': {LoungeLizard.semitone: q_default},
+        'MidiArpeggiator': {MidiArpeggiator.transp_dist: q_median},
+        'MidiScale': {MidiScale.transpose: q_median},
+        'MultiSampler': {MultiSampler.o_coarse: q_median},
+        'Operator': {
+            Operator.a_coarse: q_median,
+            Operator.b_coarse: q_median,
+            Operator.c_coarse: q_median,
+            Operator.d_coarse: q_median,
+        },
+        'OriginalSimpler': {
+            OriginalSimpler.transpose: q_median,
+            OriginalSimpler.detune: q_median,
+            OriginalSimpler.start: q_median,
+            OriginalSimpler.end: q_median,
+            OriginalSimpler.nudge: q_median,
+            OriginalSimpler.slice_by: q_median,
+            OriginalSimpler.playback: q_median,
+            OriginalSimpler.sensitivity: q_max,
+            OriginalSimpler.division: q_median,
+            OriginalSimpler.regions: q_max,
+        },
+        'Resonator': {
+            Resonator.i_note: q_median,
+            Resonator.ii_pitch: q_median,
+            Resonator.iii_pitch: q_median,
+            Resonator.iv_pitch: q_median,
+            Resonator.v_pitch: q_median,
+        },
+        'StringStudio': {StringStudio.octave: q_min, StringStudio.semitone: q_default},
+        'UltraAnalog': {
+            UltraAnalog.osc1_octave: q_min,
+            UltraAnalog.osc1_semi: q_default,
+            UltraAnalog.osc2_octave: q_min,
+            UltraAnalog.osc2_semi: q_default,
+        },
+    }

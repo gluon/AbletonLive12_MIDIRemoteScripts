@@ -1,18 +1,6 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/_Framework/Util.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 22318 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-from future import standard_library
-standard_library.install_aliases()
-from builtins import map, object, range
-from future.moves.itertools import zip_longest
-from future.utils import raise_
 from contextlib import contextmanager
 from functools import partial, reduce, wraps
-from itertools import chain
+from itertools import chain, zip_longest
 from numbers import Number
 from ableton.v2.base import old_hasattr
 
@@ -44,17 +32,11 @@ def in_range(value, lower_bound, upper_open_bound):
 
 
 def sign(value):
-    if value >= 0.0:
-        return 1.0
-    return -1.0
+    return 1.0 if value >= 0.0 else -1.0
 
 
 def to_slice(obj):
-    if isinstance(obj, slice):
-        return obj
-    if obj != -1:
-        return slice(obj, obj + 1)
-    return slice(obj, None)
+    return obj if isinstance(obj, slice) else slice(obj, obj + 1) if obj != -1 else slice(obj, None)
 
 
 def slice_size(slice, width):
@@ -62,8 +44,7 @@ def slice_size(slice, width):
 
 
 def maybe(fn):
-    return (lambda x:     if x is not None:
-fn(x) # Avoid dead code: None)
+    return (lambda x: fn(x) if x is not None else None)
 
 
 def memoize(function):
@@ -95,7 +76,7 @@ def monkeypatch(target, name=None, override=False, doc=None):
         patchname = func.__name__ if name is None else name
         if not override:
             if old_hasattr(target, patchname):
-                raise TypeError("Class %s already has method %s" % (target.__name__, patchname))
+                raise TypeError('Class %s already has method %s' % (target.__name__, patchname))
         setattr(target, patchname, func)
         try:
             func.__name__ = str(patchname)
@@ -110,26 +91,23 @@ def monkeypatch(target, name=None, override=False, doc=None):
 
 
 def monkeypatch_extend(target, name=None):
-
     def patcher(func):
         newfunc = func
         patchname = func.__name__ if name is None else name
         if old_hasattr(target, patchname):
             oldfunc = getattr(target, patchname)
             if not callable(oldfunc):
-                raise TypeError("Can not extend non callable attribute")
+                raise TypeError('Can not extend non callable attribute')
 
             @wraps(oldfunc)
             def extended(*a, **k):
                 ret = oldfunc(*a, **k)
                 func(*a, **k)
                 return ret
-
             newfunc = extended
-        else:
-            setattr(target, patchname, newfunc)
-            return func
-
+        pass
+        setattr(target, patchname, newfunc)
+        return func
     return patcher
 
 
@@ -199,7 +177,7 @@ def flatten(list):
 
 
 def group(lst, n):
-    return list(zip_longest(*[lst[i[None:n]] for i in range(n)]))
+    return list(zip_longest(*[lst[i::n] for i in range(n)]))
 
 
 def find_if(predicate, seq):
@@ -213,7 +191,8 @@ def index_if(predicate, seq):
     for x in seq:
         if predicate(x):
             return idx
-        idx += 1
+        else:
+            idx += 1
 
     return idx
 
@@ -244,11 +223,12 @@ def is_iterable(value):
 
 
 def recursive_map(fn, element, sequence_type=None):
-    if sequence_type is None:
+    if (sequence_type is None):
         return recursive_map(fn, element, type(element))
-    if isinstance(element, sequence_type):
-        return [recursive_map(fn, x, sequence_type) for x in element]
-    return fn(element)
+    else:
+        if isinstance(element, sequence_type):
+            return [recursive_map(fn, x, sequence_type) for x in element]
+        return fn(element)
 
 
 def chain_from_iterable(iterables):
@@ -258,10 +238,10 @@ def chain_from_iterable(iterables):
 
 
 def is_matrix(iterable):
-    if is_iterable(iterable):
-        if len(iterable) > 0:
-            return all(map((lambda x: is_iterable(x) and len(iterable[0]) == len(x) and len(x) > 0), iterable))
-    return False
+    if is_iterable(iterable) and len(iterable) > 0:
+        return all(map((lambda x: is_iterable(x) and len(iterable[0]) == len(x) and len(x) > 0), iterable))
+    else:
+        return False
 
 
 def first(seq):
@@ -277,7 +257,7 @@ def third(seq):
 
 
 def compose(*funcs):
-    return (lambda x: reduce((lambda x, f: f(x)), funcs[None[None:-1]], x))
+    return (lambda x: reduce((lambda x, f: f(x)), funcs[::-1], x))
 
 
 def is_contextmanager(value):
@@ -396,13 +376,12 @@ class Slicer(object):
         self._extractor = extractor
 
     def __getitem__(self, key):
-        new = key if isinstance(key, tuple) else (key,)
-        keys = self._keys + new
-        if len(keys) == self._dimensions:
-            return (self._extractor)(*keys)
-        return Slicer(dimensions=(self._dimensions),
-          extractor=(self._extractor),
-          keys=keys)
+        new = (key if isinstance(key, tuple) else (key,))
+        keys = (self._keys + new)
+        if (len(keys) == self._dimensions):
+            return self._extractor(*keys)
+        else:
+            return Slicer(dimensions=self._dimensions, extractor=self._extractor, keys=keys)
 
     def __call__(self):
         return self
@@ -437,7 +416,7 @@ class overlaymap(object):
             if key in m:
                 return m[key]
 
-        raise_(KeyError, key)
+        raise KeyError(key)
 
     def keys(self):
         res = set()
@@ -449,7 +428,7 @@ class overlaymap(object):
     def values(self):
         return [self[key] for key in list(self.keys())]
 
-    def iteritems(self):
+    def items(self):
         for key in list(self.keys()):
             yield (key, self[key])
 

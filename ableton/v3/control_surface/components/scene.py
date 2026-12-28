@@ -1,10 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/ableton/v3/control_surface/components/scene.py
-# Compiled at: 2024-03-11 15:53:16
-# Size of source mod 2**32: 5236 bytes
-from __future__ import absolute_import, print_function, unicode_literals
 from ...base import depends, listens
 from ...live import action, display_name, liveobj_changed, liveobj_valid, scene_index
 from .. import Component
@@ -57,13 +50,13 @@ class SceneComponent(Component, Renderable):
             if action.select(self._scene):
                 self.notify(self.notifications.Scene.select, scene_name)
         elif self.duplicate_button.is_pressed:
-            action.duplicate(self._scene)
+            if action.duplicate(self._scene):
+                self.notify(self.notifications.Scene.duplicate, scene_name)
+        elif self.delete_button.is_pressed:
+            if action.delete(self._scene):
+                self.notify(self.notifications.Scene.delete, scene_name)
         else:
-            if self.delete_button.is_pressed:
-                if action.delete(self._scene):
-                    self.notify(self.notifications.Scene.delete, scene_name)
-            else:
-                self._do_launch_scene()
+            self._do_launch_scene()
 
     def _do_launch_scene(self):
         action.fire((self._scene), button_state=True)
@@ -101,7 +94,7 @@ class SceneComponent(Component, Renderable):
         if liveobj_valid(self._scene) and self.is_enabled():
             scene_offset = scene_index(self._scene)
             regular_tracks = self.song.tracks
-            for slot_wrapper, track in zip(self._clip_slots, self._session_ring.tracks):
+            for (slot_wrapper, track) in zip(self._clip_slots, self._session_ring.tracks):
                 if track in regular_tracks:
                     slot_wrapper.set_clip_slot(track.clip_slots[scene_offset])
                 else:

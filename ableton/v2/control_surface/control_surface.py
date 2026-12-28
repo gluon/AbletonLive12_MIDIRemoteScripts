@@ -1,12 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/ableton/v2/control_surface/control_surface.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 33300 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import filter, map
-from future.utils import iteritems, itervalues
 from past.builtins import unicode
 import logging, traceback
 from collections import OrderedDict
@@ -34,12 +25,13 @@ def publish_control_surface(control_surface):
 
 def get_control_surfaces():
     if isinstance(__builtins__, dict):
-        if CS_LIST_KEY not in __builtins__.keys():
+        if (CS_LIST_KEY not in __builtins__.keys()):
             __builtins__[CS_LIST_KEY] = []
         return __builtins__[CS_LIST_KEY]
-    if not old_hasattr(__builtins__, CS_LIST_KEY):
-        setattr(__builtins__, CS_LIST_KEY, [])
-    return getattr(__builtins__, CS_LIST_KEY)
+    else:
+        if (not old_hasattr(__builtins__, CS_LIST_KEY)):
+            setattr(__builtins__, CS_LIST_KEY, [])
+        return getattr(__builtins__, CS_LIST_KEY)
 
 
 class SimpleControlSurface(EventObject):
@@ -133,9 +125,12 @@ class SimpleControlSurface(EventObject):
     def suggest_map_mode(self, cc_no, channel):
         suggested_map_mode = -1
         for control in self._controls:
-            if isinstance(control, InputControlElement) and control.message_type() == MIDI_CC_TYPE and control.message_identifier() == cc_no and control.message_channel() == channel:
-                suggested_map_mode = control.message_map_mode()
-                break
+            if isinstance(control, InputControlElement):
+                if control.message_type() == MIDI_CC_TYPE:
+                    if control.message_identifier() == cc_no:
+                        if control.message_channel() == channel:
+                            suggested_map_mode = control.message_map_mode()
+                            break
 
         return suggested_map_mode
 
@@ -211,7 +206,7 @@ class SimpleControlSurface(EventObject):
     @staticmethod
     def _merge_midi_data(recipient, data, midi_data):
         if recipient.allow_receiving_chunks:
-            _, values = midi_data.setdefault(recipient, (recipient, []))
+            (_, values) = midi_data.setdefault(recipient, (recipient, []))
             values.append(data)
         else:
             midi_data[object()] = (
@@ -224,7 +219,7 @@ class SimpleControlSurface(EventObject):
             self.mxd_midi_scheduler.handle_message(midi_bytes)
             self.process_midi_bytes(midi_bytes, partial((self._merge_midi_data), midi_data=midi_data_for_recipient))
 
-        for recipient, data in itervalues(midi_data_for_recipient):
+        for (recipient, data) in midi_data_for_recipient.values():
             if recipient.allow_receiving_chunks:
                 recipient.receive_chunk(tuple(data))
             else:
@@ -234,25 +229,24 @@ class SimpleControlSurface(EventObject):
         if midi.is_sysex(midi_bytes):
             result = self.get_registry_entry_for_sysex_midi_message(midi_bytes)
             if result is not None:
-                identifier, recipient = result
-                midi_processor(recipient, midi_bytes[len(identifier)[:-1]])
+                (identifier, recipient) = result
+                midi_processor(recipient, midi_bytes[len(identifier):-1])
             elif self.received_midi_listener_count() == 0:
                 logger.warning("Got unknown sysex message: " + midi.pretty_print_bytes(midi_bytes))
         else:
             recipient = self.get_recipient_for_nonsysex_midi_message(midi_bytes)
             if recipient is not None:
                 midi_processor(recipient, midi.extract_value(midi_bytes))
-            else:
-                if self.received_midi_listener_count() == 0:
-                    logger.warning("Got unknown message: " + midi.pretty_print_bytes(midi_bytes))
+            elif self.received_midi_listener_count() == 0:
+                logger.warning("Got unknown message: " + midi.pretty_print_bytes(midi_bytes))
 
     def get_recipient_for_nonsysex_midi_message(self, midi_bytes):
-        forwarding_key = midi_bytes[None[:1 if midi.is_pitchbend(midi_bytes) else 2]]
+        forwarding_key = midi_bytes[:1 if midi.is_pitchbend(midi_bytes) else 2]
         if forwarding_key in self._forwarding_registry:
             return self._forwarding_registry[forwarding_key]
 
     def get_registry_entry_for_sysex_midi_message(self, midi_bytes):
-        return find_if((lambda identifier_recipient: midi_bytes[None[:len(identifier_recipient[0])]] == identifier_recipient[0]), iteritems(self._forwarding_long_identifier_registry))
+        return find_if((lambda identifier_recipient: midi_bytes[:len(identifier_recipient[0])] == identifier_recipient[0]), self._forwarding_long_identifier_registry.items())
 
     @contextmanager
     def suppressing_rebuild_requests(self):
@@ -292,23 +286,21 @@ class SimpleControlSurface(EventObject):
     def schedule_message(self, delay_in_ticks, callback, parameter=None):
         if not self._is_sending_scheduled_messages:
             delay_in_ticks -= 1
-        else:
-            message_reference = [
-             None]
+        message_reference = [None]
 
-            def message(delta):
-                if parameter:
-                    callback(parameter)
-                else:
-                    callback()
-                self._remaining_scheduled_messages.remove(message_reference)
-
-            message_reference[0] = message
-            self._remaining_scheduled_messages.append(message_reference)
-            if delay_in_ticks:
-                self._task_group.add(task.sequence(task.delay(delay_in_ticks), message))
+        def message(delta):
+            if parameter:
+                callback(parameter)
             else:
-                self._task_group.add(message)
+                callback()
+            self._remaining_scheduled_messages.remove(message_reference)
+
+        message_reference[0] = message
+        self._remaining_scheduled_messages.append(message_reference)
+        if delay_in_ticks:
+            self._task_group.add(task.sequence(task.delay(delay_in_ticks), message))
+        else:
+            self._task_group.add(message)
 
     def set_feedback_channels(self, channels):
         self._c_instance.set_feedback_channels(channels)
@@ -392,13 +384,13 @@ class SimpleControlSurface(EventObject):
         return True
 
     def _flush_midi_messages(self):
-        sorted_messages = sorted((chain(self._midi_message_list, itervalues(self._midi_message_dict))),
+        sorted_messages = sorted((chain(self._midi_message_list, self._midi_message_dict.values())),
           key=first)
-        for _, message in sorted_messages:
+        for (_, message) in sorted_messages:
             self._do_send_midi(message)
 
         self._midi_message_dict.clear()
-        self._midi_message_list[None[:None]] = []
+        self._midi_message_list[:] = []
         self._midi_message_count = 0
 
     def _do_send_midi(self, midi_event_bytes):
@@ -408,8 +400,8 @@ class SimpleControlSurface(EventObject):
             logger.error("Error while sending midi message %s", str(midi_event_bytes))
             traceback.print_exc()
             return False
-        else:
-            return True
+
+        return True
 
     def _install_mapping(self, midi_map_handle, control, parameter, feedback_delay, feedback_map):
         success = False
@@ -418,44 +410,37 @@ class SimpleControlSurface(EventObject):
             feedback_rule = Live.MidiMap.NoteFeedbackRule()
             feedback_rule.note_no = control.message_identifier()
             feedback_rule.vel_map = feedback_map
-        else:
-            if control.message_type() == MIDI_CC_TYPE:
-                feedback_rule = Live.MidiMap.CCFeedbackRule()
-                feedback_rule.cc_no = control.message_identifier()
-                feedback_rule.cc_value_map = feedback_map
-            else:
-                if control.message_type() == MIDI_PB_TYPE:
-                    feedback_rule = Live.MidiMap.PitchBendFeedbackRule()
-                    feedback_rule.value_pair_map = feedback_map
-                else:
-                    feedback_rule.channel = control.message_channel()
-                    feedback_rule.delay_in_ms = feedback_delay
-                    feedback_rule.enabled = control.is_feedback_enabled
-                    if control.message_type() == MIDI_NOTE_TYPE:
-                        success = Live.MidiMap.map_midi_note_with_feedback_map(midi_map_handle, parameter, control.message_channel(), control.message_identifier(), feedback_rule)
-                    else:
-                        if control.message_type() == MIDI_CC_TYPE:
-                            success = Live.MidiMap.map_midi_cc_with_feedback_map(midi_map_handle, parameter, control.message_channel(), control.message_identifier(), control.message_map_mode(), feedback_rule, not control.needs_takeover(), control.mapping_sensitivity)
-                        else:
-                            if control.message_type() == MIDI_PB_TYPE:
-                                success = Live.MidiMap.map_midi_pitchbend_with_feedback_map(midi_map_handle, parameter, control.message_channel(), feedback_rule, not control.needs_takeover())
-                if success:
-                    Live.MidiMap.send_feedback_for_parameter(midi_map_handle, parameter)
-                return success
+        elif control.message_type() == MIDI_CC_TYPE:
+            feedback_rule = Live.MidiMap.CCFeedbackRule()
+            feedback_rule.cc_no = control.message_identifier()
+            feedback_rule.cc_value_map = feedback_map
+        elif control.message_type() == MIDI_PB_TYPE:
+            feedback_rule = Live.MidiMap.PitchBendFeedbackRule()
+            feedback_rule.value_pair_map = feedback_map
+        feedback_rule.channel = control.message_channel()
+        feedback_rule.delay_in_ms = feedback_delay
+        feedback_rule.enabled = control.is_feedback_enabled
+        if control.message_type() == MIDI_NOTE_TYPE:
+            success = Live.MidiMap.map_midi_note_with_feedback_map(midi_map_handle, parameter, control.message_channel(), control.message_identifier(), feedback_rule)
+        elif control.message_type() == MIDI_CC_TYPE:
+            success = Live.MidiMap.map_midi_cc_with_feedback_map(midi_map_handle, parameter, control.message_channel(), control.message_identifier(), control.message_map_mode(), feedback_rule, not control.needs_takeover(), control.mapping_sensitivity)
+        elif control.message_type() == MIDI_PB_TYPE:
+            success = Live.MidiMap.map_midi_pitchbend_with_feedback_map(midi_map_handle, parameter, control.message_channel(), feedback_rule, not control.needs_takeover())
+        if success:
+            Live.MidiMap.send_feedback_for_parameter(midi_map_handle, parameter)
+        return success
 
     def _install_forwarding(self, midi_map_handle, control, forwarding_type=ScriptForwarding.exclusive):
         success = False
         should_consume_event = forwarding_type == ScriptForwarding.exclusive
         if control.message_type() == MIDI_NOTE_TYPE:
             success = Live.MidiMap.forward_midi_note(self._c_instance.handle(), midi_map_handle, control.message_channel(), control.message_identifier(), should_consume_event)
+        elif control.message_type() == MIDI_CC_TYPE:
+            success = Live.MidiMap.forward_midi_cc(self._c_instance.handle(), midi_map_handle, control.message_channel(), control.message_identifier(), should_consume_event)
+        elif control.message_type() == MIDI_PB_TYPE:
+            success = Live.MidiMap.forward_midi_pitchbend(self._c_instance.handle(), midi_map_handle, control.message_channel())
         else:
-            if control.message_type() == MIDI_CC_TYPE:
-                success = Live.MidiMap.forward_midi_cc(self._c_instance.handle(), midi_map_handle, control.message_channel(), control.message_identifier(), should_consume_event)
-            else:
-                if control.message_type() == MIDI_PB_TYPE:
-                    success = Live.MidiMap.forward_midi_pitchbend(self._c_instance.handle(), midi_map_handle, control.message_channel())
-                else:
-                    success = True
+            success = True
         if success:
             forwarding_keys = control.identifier_bytes()
             for key in forwarding_keys:
@@ -464,7 +449,13 @@ class SimpleControlSurface(EventObject):
 
         return success
 
-    def _translate_messageParse error at or near `COME_FROM' instruction at offset 56_1
+    def _translate_message(self, type, from_identifier, from_channel, to_identifier, to_channel):
+        if type == MIDI_CC_TYPE:
+            self._c_instance.set_cc_translation(from_identifier, from_channel, to_identifier, to_channel)
+        elif type == MIDI_NOTE_TYPE:
+            self._c_instance.set_note_translation(from_identifier, from_channel, to_identifier, to_channel)
+        else:
+            pass
 
     @lazy_attribute
     def preferences(self):
@@ -475,11 +466,7 @@ class SimpleControlSurface(EventObject):
         try:
             pref_dict = loads(bytes(preferences))
         except Exception as e:
-            try:
-                logger.error("Error while loading control surface preferences %s", str(e))
-            finally:
-                e = None
-                del e
+            logger.error("Error while loading control surface preferences %s", str(e))
 
         preferences.set_serializer(lambda: dumps(pref_dict))
         return pref_dict

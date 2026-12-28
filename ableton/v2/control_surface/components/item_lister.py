@@ -1,11 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/ableton/v2/control_surface/components/item_lister.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 9325 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import map, zip
 from ...base import EventObject, forward_property, listenable_property, listens, liveobj_valid
 from .. import Component
 from ..control import ButtonControl, control_list
@@ -112,7 +104,7 @@ class ItemListerComponentBase(Component):
         return self.item_offset > 0
 
     def can_scroll_right(self):
-        items = self._item_provider.items[self.item_offset[:None]]
+        items = self._item_provider.items[self.item_offset:]
         return len(items) > self._num_visible_items
 
     def scroll_left(self):
@@ -136,11 +128,11 @@ class ItemListerComponentBase(Component):
         self.notify_items()
 
     def _create_slots(self):
-        items = self._item_provider.items[self.item_offset[:None]]
+        items = self._item_provider.items[self.item_offset:]
         num_slots = min(self._num_visible_items, len(items))
         new_items = []
         if num_slots > 0:
-            new_items = [(self._create_slot)(index, *item) for index, item in enumerate(items[None[:num_slots]]) if liveobj_valid(item[0])]
+            new_items = [(self._create_slot)(index, *item) for index, item in enumerate(items[:num_slots]) if liveobj_valid(item[0])]
         return new_items
 
     def _create_slot(self, index, item, nesting_level):
@@ -168,7 +160,7 @@ class ScrollOverlayComponent(Component):
 
     def __init__(self, *a, **k):
         (super(ScrollOverlayComponent, self).__init__)(*a, **k)
-        self._scroll_left_component, self._scroll_right_component = self.add_children(ScrollComponent(is_enabled=False), ScrollComponent(is_enabled=False))
+        (self._scroll_left_component, self._scroll_right_component) = self.add_children(ScrollComponent(is_enabled=False), ScrollComponent(is_enabled=False))
         self._ScrollOverlayComponent__on_scroll_left.subject = self._scroll_left_component
         self._ScrollOverlayComponent__on_scroll_right.subject = self._scroll_right_component
 
@@ -242,13 +234,11 @@ class ItemListerComponent(ItemListerComponentBase):
 
     def _update_button_colors(self):
         selected_item = self._item_provider.selected_item
-        for button, item in zip(self.select_buttons, self.items):
+        for (button, item) in zip(self.select_buttons, self.items):
             button.color = self._color_for_button(button.index, self._items_equal(item, selected_item))
 
     def _color_for_button(self, button_index, is_selected):
-        if is_selected:
-            return self.color_class_name + ".ItemSelected"
-        return self.color_class_name + ".ItemNotSelected"
+        return self.color_class_name + '.ItemSelected' if is_selected else self.color_class_name + '.ItemNotSelected'
 
     @select_buttons.pressed
     def select_buttons(self, button):

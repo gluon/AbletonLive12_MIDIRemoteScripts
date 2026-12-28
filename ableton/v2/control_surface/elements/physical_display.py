@@ -1,11 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/ableton/v2/control_surface/elements/physical_display.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 13882 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import filter, map, range, zip
 from past.builtins import unicode
 from past.utils import old_div
 from functools import partial
@@ -68,7 +60,7 @@ class DisplayElement(ControlElement):
 
     @lazy_attribute
     def display_slice(self):
-        return slicer(1)(nop)()[None[:None]]
+        return slicer(1)(nop)()[:]
 
     @lazy_attribute
     def display_indexes(self):
@@ -102,7 +94,7 @@ class DisplayElement(ControlElement):
             self.reset()
         else:
             self.set_num_segments(len(sources))
-            for segment, source in zip(self._logical_segments, sources):
+            for (segment, source) in zip(self._logical_segments, sources):
                 segment.set_data_source(source)
 
     @property
@@ -122,104 +114,104 @@ class DisplayElement(ControlElement):
 
 class PhysicalDisplayElement(DisplayElement, NotifyingControlElement):
     ascii_translations = {
-     '0': 48, 
-     '1': 49, 
-     '2': 50, 
-     '3': 51, 
-     '4': 52, 
-     '5': 53, 
-     '6': 54, 
-     '7': 55, 
-     '8': 56, 
-     '9': 57, 
-     'A': 65, 
-     'B': 66, 
-     'C': 67, 
-     'D': 68, 
-     'E': 69, 
-     'F': 70, 
-     'G': 71, 
-     'H': 72, 
-     'I': 73, 
-     'J': 74, 
-     'K': 75, 
-     'L': 76, 
-     'M': 77, 
-     'N': 78, 
-     'O': 79, 
-     'P': 80, 
-     'Q': 81, 
-     'R': 82, 
-     'S': 83, 
-     'T': 84, 
-     'U': 85, 
-     'V': 86, 
-     'W': 87, 
-     'X': 88, 
-     'Y': 89, 
-     'Z': 90, 
-     'a': 97, 
-     'b': 98, 
-     'c': 99, 
-     'd': 100, 
-     'e': 101, 
-     'f': 102, 
-     'g': 103, 
-     'h': 104, 
-     'i': 105, 
-     'j': 106, 
-     'k': 107, 
-     'l': 108, 
-     'm': 109, 
-     'n': 110, 
-     'o': 111, 
-     'p': 112, 
-     'q': 113, 
-     'r': 114, 
-     's': 115, 
-     't': 116, 
-     'u': 117, 
-     'v': 118, 
-     'w': 119, 
-     'x': 120, 
-     'y': 121, 
-     'z': 122, 
-     '@': 64, 
-     ' ': 32, 
-     '!': 33, 
-     '"': 34, 
-     '#': 35, 
-     '♯': 35, 
-     '.': 46, 
-     ',': 44, 
-     ':': 58, 
-     ';': 59, 
-     '?': 63, 
-     '<': 60, 
-     '>': 62, 
-     '[': 91, 
-     ']': 93, 
-     '_': 95, 
-     '-': 45, 
-     '|': 124, 
-     '&': 38, 
-     '^': 94, 
-     '~': 126, 
-     '`': 96, 
-     "'": 39, 
-     '%': 37, 
-     '(': 40, 
-     ')': 41, 
-     '/': 47, 
-     '\\': 92, 
-     '*': 42, 
-     '+': 43}
+      '0': 48,
+      '1': 49,
+      '2': 50,
+      '3': 51,
+      '4': 52,
+      '5': 53,
+      '6': 54,
+      '7': 55,
+      '8': 56,
+      '9': 57,
+      'A': 65,
+      'B': 66,
+      'C': 67,
+      'D': 68,
+      'E': 69,
+      'F': 70,
+      'G': 71,
+      'H': 72,
+      'I': 73,
+      'J': 74,
+      'K': 75,
+      'L': 76,
+      'M': 77,
+      'N': 78,
+      'O': 79,
+      'P': 80,
+      'Q': 81,
+      'R': 82,
+      'S': 83,
+      'T': 84,
+      'U': 85,
+      'V': 86,
+      'W': 87,
+      'X': 88,
+      'Y': 89,
+      'Z': 90,
+      'a': 97,
+      'b': 98,
+      'c': 99,
+      'd': 100,
+      'e': 101,
+      'f': 102,
+      'g': 103,
+      'h': 104,
+      'i': 105,
+      'j': 106,
+      'k': 107,
+      'l': 108,
+      'm': 109,
+      'n': 110,
+      'o': 111,
+      'p': 112,
+      'q': 113,
+      'r': 114,
+      's': 115,
+      't': 116,
+      'u': 117,
+      'v': 118,
+      'w': 119,
+      'x': 120,
+      'y': 121,
+      'z': 122,
+      '@': 64,
+      ' ': 32,
+      '!': 33,
+      '"': 34,
+      '#': 35,
+      '♯': 35,
+      '.': 46,
+      ',': 44,
+      ':': 58,
+      ';': 59,
+      '?': 63,
+      '<': 60,
+      '>': 62,
+      '[': 91,
+      ']': 93,
+      '_': 95,
+      '-': 45,
+      '|': 124,
+      '&': 38,
+      '^': 94,
+      '~': 126,
+      '`': 96,
+      "'": 39,
+      '%': 37,
+      '(': 40,
+      ')': 41,
+      '/': 47,
+      '\\': 92,
+      '*': 42,
+      '+': 43}
 
     def __init__(self, *a, **k):
         self._central_resource = _DisplayCentralResource(root_display=self,
           on_received_callback=(self._on_central_resource_received),
           on_lost_callback=(self._on_central_resource_lost))
-        (super(PhysicalDisplayElement, self).__init__)(a, resource_type=self.nested_display_resource_factory(self), **k)
+        (super(PhysicalDisplayElement, self).__init__)(*a, resource_type=self.nested_display_resource_factory(self), **k)
         self._translation_table = self.ascii_translations
         self._message_header = None
         self._message_tail = None
@@ -352,7 +344,7 @@ class PhysicalDisplayElement(DisplayElement, NotifyingControlElement):
 class SubDisplayElement(DisplayElement):
 
     def __init__(self, sub_display_slice=slice(1), parent_display=None, *a, **k):
-        (super(SubDisplayElement, self).__init__)(a, width_in_chars=slice_size(sub_display_slice, parent_display.width), resource_type=parent_display.nested_display_resource_factory(self), **k)
+        (super(SubDisplayElement, self).__init__)(*a, width_in_chars=slice_size(sub_display_slice, parent_display.width), resource_type=parent_display.nested_display_resource_factory(self), **k)
         self._sub_display_slice = sub_display_slice
         self._parent_display = parent_display
 

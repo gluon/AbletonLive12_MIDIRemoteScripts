@@ -1,11 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/ableton/v2/control_surface/components/drum_group.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 11924 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import map, range
 from ...base import clamp, depends, find_if, first, listens, listens_group, liveobj_changed, liveobj_valid
 from ..control import ButtonControl
 from .playable import PlayableComponent
@@ -41,7 +33,8 @@ class DrumGroupComponent(PlayableComponent, SlideComponent, Slideable):
     def contents(self, index):
         drum = self._drum_group_device
         if liveobj_valid(drum):
-            return any(map((lambda pad: pad.chains), drum.drum_pads[(index * 4)[:index * 4 + 4]]))
+            return any(map(lambda pad: pad.chains
+, drum.drum_pads[index * 4:index * 4 + 4]))
         return False
 
     @property
@@ -61,15 +54,11 @@ class DrumGroupComponent(PlayableComponent, SlideComponent, Slideable):
 
     @property
     def min_pitch(self):
-        if self.assigned_drum_pads:
-            return self.assigned_drum_pads[0].note
-        return BASE_DRUM_RACK_NOTE
+        return self.assigned_drum_pads[0].note if self.assigned_drum_pads else BASE_DRUM_RACK_NOTE
 
     @property
     def max_pitch(self):
-        if self.assigned_drum_pads:
-            return self.assigned_drum_pads[-1].note
-        return BASE_DRUM_RACK_NOTE
+        return self.assigned_drum_pads[-1].note if self.assigned_drum_pads else BASE_DRUM_RACK_NOTE
 
     def _update_assigned_drum_pads(self):
         assigned_drum_pads = []
@@ -83,7 +72,7 @@ class DrumGroupComponent(PlayableComponent, SlideComponent, Slideable):
                     if first_note > 128 - size:
                         size = 128 - first_note
                     offset = clamp(first_note, 0, 128 - len(visible_drum_pads))
-                    assigned_drum_pads = self._all_drum_pads[offset[:offset + size]]
+                    assigned_drum_pads = self._all_drum_pads[offset:offset + size]
         self._assigned_drum_pads = assigned_drum_pads
 
     def set_matrix(self, matrix):
@@ -142,23 +131,20 @@ class DrumGroupComponent(PlayableComponent, SlideComponent, Slideable):
         button_color = "DrumGroup.PadEmpty"
         if pad == self._selected_drum_pad:
             button_color = "DrumGroup.PadSelected"
-            if has_soloed_pads:
-                button_color = pad.solo or pad.mute or "DrumGroup.PadSelectedNotSoloed"
-            elif pad.mute:
-                button_color = pad.solo or "DrumGroup.PadMutedSelected"
+            if has_soloed_pads and not pad.solo and not pad.mute:
+                button_color = "DrumGroup.PadSelectedNotSoloed"
+            elif pad.mute and not pad.solo:
+                button_color = "DrumGroup.PadMutedSelected"
             elif has_soloed_pads and pad.solo:
                 button_color = "DrumGroup.PadSoloedSelected"
         elif pad.chains:
             button_color = "DrumGroup.PadFilled"
-            if has_soloed_pads:
-                button_color = pad.solo or ("DrumGroup.PadFilled" if not pad.mute else "DrumGroup.PadMuted")
-            else:
-                if (has_soloed_pads or pad).mute:
-                    button_color = "DrumGroup.PadMuted"
-                else:
-                    if has_soloed_pads:
-                        if pad.solo:
-                            button_color = "DrumGroup.PadSoloed"
+            if has_soloed_pads and not pad.solo:
+                button_color = "DrumGroup.PadFilled" if not pad.mute else "DrumGroup.PadMuted"
+            elif not has_soloed_pads and pad.mute:
+                button_color = "DrumGroup.PadMuted"
+            elif has_soloed_pads and pad.solo:
+                button_color = "DrumGroup.PadSoloed"
         return button_color
 
     def _button_coordinates_to_pad_index(self, first_note, coordinates):
@@ -247,9 +233,7 @@ class DrumGroupComponent(PlayableComponent, SlideComponent, Slideable):
     def _pad_for_button(self, button):
         if self.has_assigned_pads:
             index = self._button_coordinates_to_pad_index(first(self._assigned_drum_pads).note, button.coordinate)
-            if index < 128:
-                return self._all_drum_pads[index]
-            return
+            return self._all_drum_pads[index] if index < 128 else None
 
     def _note_translation_for_button(self, button):
         identifier = None

@@ -1,10 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/ableton/v3/control_surface/components/session_ring.py
-# Compiled at: 2024-03-11 15:53:16
-# Size of source mod 2**32: 9227 bytes
-from __future__ import absolute_import, print_function, unicode_literals
 from functools import partial
 from ...base import const, depends, index_if, listenable_property, listens, nop
 from .. import Component
@@ -35,7 +28,7 @@ class SessionRingComponent(Component, Renderable):
 
     @depends(set_session_highlight=(const(nop)))
     def __init__(self, name="Session_Ring", num_tracks=0, num_scenes=0, include_returns=False, include_master=False, right_align_non_player_tracks=False, tracks_to_use=None, snap_track_offset=False, set_session_highlight=nop, is_private=False, *a, **k):
-        (super().__init__)(a, name=name, is_private=is_private, **k)
+        (super().__init__)(*a, name=name, is_private=is_private, **k)
         self._session_ring = SessionRingModel(num_tracks,
           num_scenes,
           include_returns,
@@ -84,7 +77,8 @@ class SessionRingComponent(Component, Renderable):
 
     @listenable_property
     def offset(self):
-        return (self.track_offset, self.scene_offset)
+        return (
+         self.track_offset, self.scene_offset)
 
     def tracks_to_use(self):
         return self._cached_track_list
@@ -95,13 +89,13 @@ class SessionRingComponent(Component, Renderable):
     @listenable_property
     def tracks(self):
         index = self.track_offset
-        tracks = self.tracks_to_use()[index[:index + self.num_tracks]]
+        tracks = self.tracks_to_use()[index:index + self.num_tracks]
         return self._controlled_tracks_formatter(tracks)
 
     @listenable_property
     def scenes(self):
         index = self.scene_offset
-        return self.scenes_to_use()[index[:index + self.num_scenes]]
+        return self.scenes_to_use()[index:index + self.num_scenes]
 
     def set_offsets(self, track_offset, scene_offset):
         track_increment = 0
@@ -148,7 +142,7 @@ class SessionRingComponent(Component, Renderable):
     def _right_align_non_player_tracks(self, tracks):
         num_tracks = self.num_tracks
         insertion_index = index_if((lambda t: t not in self.song.tracks), tracks)
-        tracks[insertion_index[:insertion_index]] = [None] * (num_tracks - len(tracks))
+        tracks[insertion_index:insertion_index] = [None] * (num_tracks - len(tracks))
         return tracks
 
     def _get_tracks_to_use(self, include_returns, include_master):

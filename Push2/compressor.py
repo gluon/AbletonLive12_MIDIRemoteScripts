@@ -1,11 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/Push2/compressor.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 11661 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import object
 from ableton.v2.base import EventObject, depends, listenable_property, listens, liveobj_valid, mixin
 from ableton.v2.control_surface import EnumWrappingParameter, LiveObjectDecorator, get_parameter_by_name
 from .device_component import DeviceComponentWithTrackColorViewData
@@ -92,9 +84,7 @@ class CompressorDeviceDecorator(LiveObjectDecorator, EventObject):
 
     @listenable_property
     def input_channel_position_index(self):
-        if self._input_router.has_input_channel_position:
-            return self._input_router.input_channel_position_index
-        return 0
+        return self._input_router.input_channel_position_index if self._input_router.has_input_channel_position else 0
 
     def _set_input_channel_position_index(self, index):
         if self._input_router.has_input_channel_position:
@@ -151,9 +141,7 @@ class CompressorInputRouterMixin(object):
     _registered_listeners = []
 
     def _get_routing_host(self):
-        if liveobj_valid(self._compressor):
-            return self._compressor
-        return self._null_routing_host
+        return self._compressor if liveobj_valid(self._compressor) else self._null_routing_host
 
     def set_compressor(self, compressor):
         self._unregister_listeners()
@@ -188,7 +176,7 @@ class CompressorDeviceComponent(DeviceComponentWithTrackColorViewData):
     @depends(real_time_mapper=None, register_real_time_data=None)
     def __init__(self, real_time_mapper=None, register_real_time_data=None, *a, **k):
         (super(CompressorDeviceComponent, self).__init__)(*a, **k)
-        self._input_channel_router, self._input_type_router = self.register_disconnectables([
+        (self._input_channel_router, self._input_type_router) = self.register_disconnectables([
          mixin(CompressorInputRouterMixin, InputChannelRouter)(song=(self.song)),
          mixin(CompressorInputRouterMixin, InputTypeRouter)(song=(self.song))])
         self._input_router = self.register_disconnectable(InputChannelAndPositionRouter(input_channel_router=(self._input_channel_router),

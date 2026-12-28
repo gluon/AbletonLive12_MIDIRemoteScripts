@@ -1,11 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/pushbase/value_component.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 9563 bytes
-from __future__ import absolute_import, division, print_function, unicode_literals
-from builtins import str
 from past.utils import old_div
 from ableton.v2.base import listenable_property, listens
 from ableton.v2.control_surface import Component, ParameterSlot
@@ -140,8 +132,10 @@ class ValueComponent(ValueComponentBase):
     encoder_factor = 1.0
 
     def create_display_component(self, *a, **k):
-        return ValueDisplayComponent(a, parent=self, property_name=self._property_name, subject=self._subject, display_format=self._display_format, view_transform=lambda x: self.view_transform(x), 
-         graphic_transform=lambda x: self.graphic_transform(x), **k)
+        return ValueDisplayComponent(*a, parent=self, property_name=self._property_name, subject=self._subject, display_format=self._display_format, view_transform=lambda x: self.view_transform(x)
+, 
+         graphic_transform=lambda x: self.graphic_transform(x), **
+k)
 
     def __init__(self, property_name=None, subject=None, display_format='%f', model_transform=None, view_transform=None, graphic_transform=None, encoder_factor=None, *a, **k):
         self._property_name = property_name
@@ -203,7 +197,7 @@ class ParameterValueDisplayComponent(ValueDisplayComponentBase):
 class ParameterValueComponent(ValueComponentBase):
 
     def create_display_component(self, *a, **k):
-        return ParameterValueDisplayComponent(a, device_parameter=self._parameter_slot.parameter, **k)
+        return ParameterValueDisplayComponent(*a, device_parameter=self._parameter_slot.parameter, **k)
 
     def __init__(self, device_parameter=None, *a, **k):
         self._parameter_slot = ParameterSlot(device_parameter)

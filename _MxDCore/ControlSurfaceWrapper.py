@@ -1,20 +1,16 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/_MxDCore/ControlSurfaceWrapper.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 12811 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-import weakref, Live
+
+import weakref
+import Live
 from ableton.v2.base import EventObject, old_hasattr
 from ableton.v2.control_surface import MessageScheduler, defaults
+
 
 def is_real_control_surface(lom_object):
     return is_local_control_surface(lom_object) or isinstance(lom_object, Live.Application.ControlSurfaceProxy)
 
 
 def is_local_control_surface(lom_object):
-    import _Framework.ControlSurface as ControlSurface
+    from _Framework.ControlSurface import ControlSurface
     from ableton.v2.control_surface import SimpleControlSurface as ControlSurface2
     from ableton.v3.control_surface import ControlSurface as ControlSurface3
     return isinstance(lom_object, (ControlSurface, ControlSurface2, ControlSurface3))
@@ -23,14 +19,14 @@ def is_local_control_surface(lom_object):
 def wrap(control_surface):
     if is_local_control_surface(control_surface):
         return LocalControlSurfaceWrapper(control_surface=control_surface)
-    if isinstance(control_surface, Live.Application.ControlSurfaceProxy):
-        return RemoteControlSurfaceWrapper(proxy=control_surface)
+    else:
+        if isinstance(control_surface, Live.Application.ControlSurfaceProxy):
+            return RemoteControlSurfaceWrapper(proxy=control_surface)
 
 
-class WrapperRegistry(object):
-
+class WrapperRegistry:
     def __init__(self, *a, **k):
-        (super(WrapperRegistry, self).__init__)(*a, **k)
+        super().__init__(*a, **k)
         self._wrapper_registry = {}
 
     def wrap(self, obj):
@@ -41,37 +37,36 @@ class WrapperRegistry(object):
                 wrapped = wrap(obj)
                 self._wrapper_registry[obj] = wrapped
                 try:
-                    obj.add_disconnect_listener(self._WrapperRegistry__on_control_surface_disconnected)
+                    obj.add_disconnect_listener(self.__on_control_surface_disconnected)
                 except AttributeError:
                     pass
-
                 return wrapped
-
-        return obj
+        else:
+            return obj
 
     def clear(self):
         for wrapper in self._wrapper_registry.values():
             wrapper.disconnect()
-
         self._wrapper_registry = {}
 
     def __on_control_surface_disconnected(self, unwrapped_cs):
         try:
-            unwrapped_cs.remove_disconnect_listener(self._WrapperRegistry__on_control_surface_disconnected)
+            unwrapped_cs.remove_disconnect_listener(self.__on_control_surface_disconnected)
             self._wrapper_registry[unwrapped_cs].disconnect()
             del self._wrapper_registry[unwrapped_cs]
         except KeyError:
-            pass
+            return None
 
 
-class ControlSurfaceWrapper(object):
+class ControlSurfaceWrapper:
+    pass
 
     def disconnect(self):
         raise NotImplementedError
 
     @property
     def canonical_parent(self):
-        pass
+        return
 
     @property
     def type_name(self):
@@ -95,9 +90,10 @@ class ControlSurfaceWrapper(object):
 
 
 class LocalControlSurfaceWrapper(ControlSurfaceWrapper):
+    pass
 
     def __init__(self, control_surface=None, *a, **k):
-        (super(ControlSurfaceWrapper, self).__init__)(*a, **k)
+        super().__init__(*a, **k)
         self._control_surface = control_surface
         self._grabbed_controls = []
 
@@ -106,7 +102,7 @@ class LocalControlSurfaceWrapper(ControlSurfaceWrapper):
         return self._control_surface.__doc__
 
     def set_control_element(self, control, grabbed):
-        if old_hasattr(control, "release_parameter"):
+        if old_hasattr(control, 'release_parameter'):
             control.release_parameter()
         control.reset()
 
@@ -119,10 +115,10 @@ class LocalControlSurfaceWrapper(ControlSurfaceWrapper):
         return getattr(self._control_surface, name)
 
     def __setattr__(self, name, value):
-        if name not in ('_control_surface', '_grabbed_controls'):
+        if name not in ['_control_surface', '_grabbed_controls']:
             setattr(self._control_surface, name, value)
         else:
-            super(ControlSurfaceWrapper, self).__setattr__(name, value)
+            super().__setattr__(name, value)
 
     def __eq__(self, other):
         return self._control_surface == other
@@ -136,22 +132,23 @@ class LocalControlSurfaceWrapper(ControlSurfaceWrapper):
 
     @property
     def control_names(self):
-        return [control.name for control in self._control_surface.controls if old_hasattr(control, "name") if control.name]
+        return [control.name for control in self._control_surface.controls if old_hasattr(control, 'name') and control.name]
 
     def has_control(self, control):
         return control in self._control_surface.controls
 
     def get_control_by_name(self, control_name):
         for control in self._control_surface.controls:
-            if old_hasattr(control, "name") and control.name == control_name:
+            if old_hasattr(control, 'name') and control.name == control_name:
                 return control
+        return None
 
     def grab_control(self, control):
         if control not in self._grabbed_controls:
             with self._control_surface.component_guard():
-                priority = self._control_surface.mxd_grab_control_priority() if old_hasattr(self._control_surface, "mxd_grab_control_priority") else 1
+                priority = self._control_surface.mxd_grab_control_priority() if old_hasattr(self._control_surface, 'mxd_grab_control_priority') else 1
                 control.resource.grab(self, priority=priority)
-                if old_hasattr(control, "suppress_script_forwarding"):
+                if old_hasattr(control, 'suppress_script_forwarding'):
                     control.suppress_script_forwarding = False
                 self._grabbed_controls.append(control)
 
@@ -163,13 +160,13 @@ class LocalControlSurfaceWrapper(ControlSurfaceWrapper):
 
 
 class ControlProxyBase(EventObject):
-    __events__ = ('value', )
+    pass
+    __events__ = ('value',)
 
 
 class ControlProxy(ControlProxyBase):
-
     def __init__(self, name='', id=None, proxy=None, parent=None, *a, **k):
-        (super(ControlProxy, self).__init__)(*a, **k)
+        super().__init__(*a, **k)
         self._name = name
         self._id = id
         self._proxy = proxy
@@ -191,27 +188,58 @@ class ControlProxy(ControlProxyBase):
         self._proxy.send_value((self._id, a))
 
     def receive_value(self, value):
-        (self.notify_value)(*value)
+        self.notify_value(*value)
 
     def add_value_listener(self, listener):
         original_count = self.value_listener_count()
         super().add_value_listener(listener)
-        if original_count == 0:
-            if self.value_listener_count() > 0:
+        if original_count == 0 and self.value_listener_count() > 0:
                 self._proxy.subscribe_to_control(self._id)
 
     def remove_value_listener(self, listener):
         original_count = self.value_listener_count()
         super().remove_value_listener(listener)
-        if self._proxy:
-            if original_count > 0:
-                if self.value_listener_count() == 0:
+        if self._proxy and original_count > 0 and (self.value_listener_count() == 0):
                     self._proxy.unsubscribe_from_control(self._id)
 
 
 class RemoteControlSurfaceWrapper(ControlSurfaceWrapper):
+    def __init__(self, proxy=None, *a, **k):
+        super().__init__(*a, **k)
+        self._proxy = proxy
+        self._control_proxies = {desc.name: ControlProxy(name=desc.name, id=desc.id, proxy=self._proxy, parent=self) for desc in proxy.control_descriptions}
+        self._control_proxies_by_id = {p.id: p for p in self._control_proxies.values()}
+        self._pad_layout_listeners = set()
+        proxy.add_control_values_arrived_listener(self.__on_control_values_arrived)
+        proxy.add_midi_received_listener(self.__on_midi_received)
+        proxy.add_pad_layout_listener(self.__on_pad_layout_changed)
 
-    def __init__Parse error at or near `LOAD_DICTCOMP' instruction at offset 28
+        class Timer:
+            MS_PER_TICK = defaults.TIMER_DELAY * 1000
+
+            def __init__(self):
+                self._timer_instance = None
+
+            def start(self, timeout, callback):
+                self_ref = weakref.ref(self)
+
+                def callback_wrapper():
+                    callback()
+                    if self_ref:
+                        self_ref().cancel()
+                self._timer_instance = Live.Base.Timer(callback=callback_wrapper, interval=int((timeout + 1) * self.MS_PER_TICK), start=True)
+
+            def cancel(self):
+                try:
+                    self._timer_instance.stop()
+                except AttributeError:
+                    pass
+                self._timer_instance = None
+
+            def disconnect(self):
+                self.cancel()
+        self._timer = Timer()
+        self.mxd_midi_scheduler = MessageScheduler(send_message_callback=self._proxy.send_midi, timer=self._timer, on_state_changed_callback=self._on_mxd_midi_scheduler_state_changed)
 
     @property
     def timer_instance(self):
@@ -220,8 +248,9 @@ class RemoteControlSurfaceWrapper(ControlSurfaceWrapper):
     def disconnect(self):
         self._timer.disconnect()
         self._proxy.enable_receive_midi(False)
-        self._proxy.remove_control_values_arrived_listener(self._RemoteControlSurfaceWrapper__on_control_values_arrived)
-        self._proxy.remove_midi_received_listener(self._RemoteControlSurfaceWrapper__on_midi_received)
+        self._proxy.remove_control_values_arrived_listener(self.__on_control_values_arrived)
+        self._proxy.remove_midi_received_listener(self.__on_midi_received)
+        self._proxy.remove_pad_layout_listener(self.__on_pad_layout_changed)
 
     def __eq__(self, other):
         return self._proxy == other
@@ -234,11 +263,19 @@ class RemoteControlSurfaceWrapper(ControlSurfaceWrapper):
         return self._proxy.type_name
 
     @property
+    def controls(self):
+        return list(self._control_proxies.values())
+
+    @property
     def control_names(self):
         return tuple((c.name for c in self._proxy.control_descriptions))
 
+    @property
+    def pad_layout(self):
+        return self._proxy.pad_layout
+
     def _on_mxd_midi_scheduler_state_changed(self, new_state):
-        self._proxy.enable_receive_midi(new_state in ('grabbed', 'wait', 'grabbed_wait'))
+        self._proxy.enable_receive_midi(new_state in ['grabbed', 'wait', 'grabbed_wait'])
 
     def __on_control_values_arrived(self):
         for control_id, value in self._proxy.fetch_received_values():
@@ -250,6 +287,19 @@ class RemoteControlSurfaceWrapper(ControlSurfaceWrapper):
     def __on_midi_received(self):
         for message in self._proxy.fetch_received_midi_messages():
             self.mxd_midi_scheduler.handle_message(message)
+
+    def __on_pad_layout_changed(self, *a):
+        for listener in self._pad_layout_listeners:
+            listener()
+
+    def pad_layout_has_listener(self, listener):
+        return listener in self._pad_layout_listeners
+
+    def add_pad_layout_listener(self, listener):
+        self._pad_layout_listeners.add(listener)
+
+    def remove_pad_layout_listener(self, listener):
+        self._pad_layout_listeners.remove(listener)
 
     def has_control(self, control):
         return control in self._control_proxies.values()

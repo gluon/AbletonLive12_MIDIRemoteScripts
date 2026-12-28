@@ -1,10 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/ableton/v2/control_surface/components/playable.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 4315 bytes
-from __future__ import absolute_import, print_function, unicode_literals
 from numbers import Number
 from ...base import listenable_property
 from ..component import Component
@@ -12,7 +5,7 @@ from ..control import ButtonControl, PlayableControl, control_matrix
 from . import AccentComponent
 
 def apply_to_list(original_list, operation, item):
-    list_copy = original_list[None[:None]]
+    list_copy = original_list[:]
     getattr(list_copy, operation)(item)
     return list_copy
 
@@ -87,8 +80,8 @@ class PlayableComponent(Component):
         button.color = "DefaultButton.Off"
 
     def _button_should_be_enabled(self, button):
-        identifier, _ = self._note_translation_for_button(button)
-        return identifier is None or isinstance(identifier, Number) and identifier < 128
+        (identifier, _) = self._note_translation_for_button(button)
+        return (identifier is None) or ((isinstance(identifier, Number)) and (identifier < 128))
 
     def _note_translation_for_button(self, button):
         return (
@@ -103,7 +96,7 @@ class PlayableComponent(Component):
                 button.enabled = False
 
     def _set_button_control_properties(self, button):
-        identifier, channel = self._note_translation_for_button(button)
+        (identifier, channel) = self._note_translation_for_button(button)
         button.identifier = identifier
         button.channel = channel
 
@@ -114,12 +107,8 @@ class PlayableComponent(Component):
 
     @property
     def width(self):
-        if self.matrix.width:
-            return self.matrix.width
-        return 4
+        return self.matrix.width if self.matrix.width else 4
 
     @property
     def height(self):
-        if self.matrix.height:
-            return self.matrix.height
-        return 4
+        return self.matrix.height if self.matrix.height else 4

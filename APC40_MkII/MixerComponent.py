@@ -1,12 +1,4 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/APC40_MkII/MixerComponent.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 3951 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import chr, filter
-from future.moves.itertools import zip_longest
+from itertools import zip_longest
 from _Framework.Control import RadioButtonControl, control_list
 from _Framework.Dependency import depends
 from _Framework.Util import nop
@@ -22,12 +14,10 @@ class ChannelStripComponent(ChannelStripComponentBase):
                 value_to_send = None
                 if state == 0:
                     value_to_send = "Mixer.Crossfade.A"
-                else:
-                    if state == 1:
-                        value_to_send = "Mixer.Crossfade.Off"
-                    else:
-                        if state == 2:
-                            value_to_send = "Mixer.Crossfade.B"
+                elif state == 1:
+                    value_to_send = "Mixer.Crossfade.Off"
+                elif state == 2:
+                    value_to_send = "Mixer.Crossfade.B"
                 self._crossfade_toggle.set_light(value_to_send)
 
 
@@ -41,7 +31,7 @@ class MixerComponent(MixerComponentBase):
 
     @depends(show_message=nop)
     def __init__(self, num_tracks=0, show_message=nop, *a, **k):
-        (super(MixerComponent, self).__init__)(a, num_tracks=num_tracks, **k)
+        (super(MixerComponent, self).__init__)(*a, num_tracks=num_tracks, **k)
         self._show_message = show_message
         self.on_num_sends_changed()
         self._pan_controls = None
@@ -61,10 +51,10 @@ class MixerComponent(MixerComponentBase):
     def on_send_index_changed(self):
         if self.send_index is None:
             self.send_select_buttons.control_count = 0
-        else:
-            if self.send_index < self.send_select_buttons.control_count:
-                self.send_select_buttons[self.send_index].is_checked = True
-            elif self.is_enabled() and self._send_controls:
+        elif self.send_index < self.send_select_buttons.control_count:
+            self.send_select_buttons[self.send_index].is_checked = True
+        if self.is_enabled():
+            if self._send_controls:
                 self._show_controlled_sends_message()
 
     def _show_controlled_sends_message(self):
@@ -96,7 +86,7 @@ class MixerComponent(MixerComponentBase):
                 self._show_message("Controlling User Mappings")
 
     def set_crossfade_buttons(self, buttons):
-        for strip, button in zip_longest(self._channel_strips, buttons or []):
+        for (strip, button) in zip_longest(self._channel_strips, buttons or []):
             strip.set_crossfade_toggle(button)
 
     def _update_pan_controls(self):

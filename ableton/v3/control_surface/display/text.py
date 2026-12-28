@@ -1,10 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/ableton/v3/control_surface/display/text.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 2792 bytes
-from __future__ import absolute_import, print_function, unicode_literals
 from collections import UserString
 from enum import Enum, auto
 from typing import Callable, Optional, Tuple, Union
@@ -22,7 +15,7 @@ class Text(UserString):
         RIGHT = auto()
         NONE = auto()
 
-    def __init__(self, string='', justification=None, max_width=None):
+    def __init__(self, string: str='', justification: Optional[Justification]=None, max_width: Optional[Union[(int, ContentWidth)]]=None):
         super().__init__(string)
         self.justification = justification
         self.max_width = max_width

@@ -1,11 +1,4 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/ableton/v3/control_surface/components/page.py
-# Compiled at: 2024-03-11 15:53:16
-# Size of source mod 2**32: 4703 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-from ...base import EventObject, clamp, listens
+from ...base import EventObject, clamp
 from .. import Component
 from .scroll import Scrollable, ScrollComponent
 
@@ -30,7 +23,7 @@ class PageComponent(Component, Scrollable):
         self._page_scroll.can_scroll_down = self.can_scroll_page_down
         self._page_scroll.scroll_down = self.scroll_page_down
         self._page_scroll.scroll_up = self.scroll_page_up
-        self._PageComponent__on_position_changed.subject = self._pageable
+        self.register_slot(self._pageable, self.update, "position")
 
     def set_scroll_up_button(self, button):
         self._position_scroll.set_scroll_up_button(button)
@@ -86,19 +79,13 @@ class PageComponent(Component, Scrollable):
             remainder = (model.position - model.page_offset) % model.page_length
             if sign > 0:
                 delta = model.page_length - remainder
+            elif remainder == 0:
+                delta = -model.page_length
             else:
-                if remainder == 0:
-                    delta = -model.page_length
-                else:
-                    delta = -remainder
+                delta = -remainder
             self._scroll_position(delta)
 
     def update(self):
         super().update()
-        self._position_scroll.update()
-        self._page_scroll.update()
-
-    @listens("position")
-    def __on_position_changed(self):
         self._position_scroll.update()
         self._page_scroll.update()

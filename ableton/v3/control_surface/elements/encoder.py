@@ -1,10 +1,4 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/ableton/v3/control_surface/elements/encoder.py
-# Compiled at: 2024-03-11 15:53:16
-# Size of source mod 2**32: 10512 bytes
-from __future__ import absolute_import, print_function, unicode_literals
+
 from ableton.v2.control_surface.elements import EncoderElement as EncoderElementBase
 from ableton.v2.control_surface.elements.encoder import _map_modes
 from ...base import lazy_attribute, listenable_property, listens, task
@@ -14,7 +8,9 @@ from ..controls import is_internal_parameter
 from ..display import Renderable
 from ..parameter_mapping_sensitivities import DEFAULT_CONTINUOUS_PARAMETER_SENSITIVITY, FINE_GRAIN_SENSITIVITY_FACTOR
 
+
 class MappingSensitivity:
+    pass
 
     def __init__(self, standard, parent):
         fine_grain = standard * FINE_GRAIN_SENSITIVITY_FACTOR
@@ -38,7 +34,7 @@ class MappingSensitivity:
 
     def _update_sensitivity(self):
         sensitivity = self._fine_grain if self._use_fine_grain else self._standard
-        setattr(self._parent, "mapping_sensitivity", sensitivity)
+        setattr(self._parent, 'mapping_sensitivity', sensitivity)
         if self._parent.is_mapped_to_parameter():
             self._parent.encoder_sensitivity = sensitivity
         else:
@@ -46,20 +42,16 @@ class MappingSensitivity:
 
 
 class EncoderElement(EncoderElementBase, Renderable):
-    __events__ = ('parameter', )
+    pass
     mapped_object = listenable_property.managed(None)
 
     def __init__(self, identifier, channel=0, msg_type=MIDI_CC_TYPE, map_mode=_map_modes.absolute, mapping_sensitivity=DEFAULT_CONTINUOUS_PARAMETER_SENSITIVITY, sensitivity_modifier=None, needs_takeover=True, is_feedback_enabled=False, feedback_delay=0, *a, **k):
-        (super().__init__)(
- msg_type, 
- channel, 
- identifier, 
- map_mode, *a, is_feedback_enabled=is_feedback_enabled, **k)
+        super().__init__(msg_type, channel, identifier, map_mode, *a, is_feedback_enabled=is_feedback_enabled, **k)
         self._needs_internal_parameter_feedback_delay = feedback_delay >= 0
         self._block_internal_parameter_feedback = False
         self._sensitivity = MappingSensitivity(mapping_sensitivity, self)
         self._sensitivity_modifier = sensitivity_modifier
-        self._EncoderElement__on_sensitivity_modifier_value.subject = sensitivity_modifier
+        self.__on_sensitivity_modifier_value.subject = sensitivity_modifier
         self.set_needs_takeover(needs_takeover)
         self.set_feedback_delay(feedback_delay)
         self._feedback_values = self._mapping_feedback_values()
@@ -70,23 +62,17 @@ class EncoderElement(EncoderElementBase, Renderable):
         self.mapped_object = None
         super().disconnect()
 
-    @property
+    @listenable_property
     def parameter(self):
-        if liveobj_valid(self._parameter_to_map_to):
-            if not self.is_mapped_manually():
-                return self._parameter_to_map_to
+        return self._parameter_to_map_to if liveobj_valid(self._parameter_to_map_to) and (not self.is_mapped_manually()) else None
 
     @listenable_property
     def parameter_name(self):
-        if self.is_mapped_to_parameter():
-            return display_name(self.mapped_object)
-        return ""
+        return display_name(self.mapped_object) if self.is_mapped_to_parameter() else ''
 
     @listenable_property
     def parameter_value(self):
-        if self.mapped_object:
-            return str(self.mapped_object)
-        return ""
+        return str(self.mapped_object) if self.mapped_object else ''
 
     def message_map_mode(self):
         return self._map_mode
@@ -96,13 +82,13 @@ class EncoderElement(EncoderElementBase, Renderable):
         super().reset_state()
 
     def is_mapped_to_parameter(self):
-        return liveobj_valid(self.mapped_object) and not self.is_mapped_manually()
+        return liveobj_valid(self.mapped_object) and (not self.is_mapped_manually())
 
     def is_mapped_manually(self):
-        return not self._is_mapped and not self._is_being_forwarded
+        return not self._is_mapped and (not self._is_being_forwarded)
 
     def install_connections(self, *a, **k):
-        (super().install_connections)(*a, **k)
+        super().install_connections(*a, **k)
         if self.is_mapped_manually():
             self.mapped_object = None
         else:
@@ -132,8 +118,7 @@ class EncoderElement(EncoderElementBase, Renderable):
     def _parameter_value_changed(self):
         if is_internal_parameter(self.mapped_object):
             if not self._block_internal_parameter_feedback:
-                midi_value = parameter_value_to_midi_value((self.mapped_object),
-                  max_value=(self._max_value))
+                midi_value = parameter_value_to_midi_value(self.mapped_object, max_value=self._max_value)
                 if len(self._feedback_values) > midi_value:
                     midi_value = self._feedback_values[midi_value]
                     if isinstance(midi_value, tuple):
@@ -141,14 +126,14 @@ class EncoderElement(EncoderElementBase, Renderable):
                 self.send_value(midi_value)
 
     def _clear_parameter_listeners(self):
-        self._EncoderElement__on_parameter_name_changed.subject = None
-        self._EncoderElement__on_parameter_value_changed.subject = None
+        self.__on_parameter_name_changed.subject = None
+        self.__on_parameter_value_changed.subject = None
 
     def _update_parameter_listeners(self):
-        self._EncoderElement__on_parameter_name_changed.subject = self.mapped_object
-        self._EncoderElement__on_parameter_value_changed.subject = self.mapped_object
-        self._EncoderElement__on_parameter_name_changed()
-        self._EncoderElement__on_parameter_value_changed()
+        self.__on_parameter_name_changed.subject = self.mapped_object
+        self.__on_parameter_value_changed.subject = self.mapped_object
+        self.__on_parameter_name_changed()
+        self.__on_parameter_value_changed()
         self.notify_parameter()
 
     def _unblock_internal_parameter_feedback(self):
@@ -161,16 +146,16 @@ class EncoderElement(EncoderElementBase, Renderable):
         unblocking_task.kill()
         return unblocking_task
 
-    @listens("name")
+    @listens('name')
     def __on_parameter_name_changed(self):
         self.notify_parameter_name()
 
-    @listens("value")
+    @listens('value')
     def __on_parameter_value_changed(self):
         self.notify_parameter_value()
         self._parameter_value_changed()
 
-    @listens("value")
+    @listens('value')
     def __on_sensitivity_modifier_value(self, _):
         self._set_sensitivity(self._sensitivity_modifier.is_pressed)
 

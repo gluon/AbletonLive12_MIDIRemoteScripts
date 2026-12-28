@@ -1,10 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/ableton/v2/control_surface/control/encoder.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 13533 bytes
-from __future__ import absolute_import, print_function, unicode_literals
 import logging
 from ...base import clamp, const, lazy_attribute, old_hasattr, sign, task
 from .control import Connectable, InputControl, SendValueMixin, control_event
@@ -20,12 +13,12 @@ class EncoderControl(InputControl):
     class State(InputControl.State, Connectable):
 
         def __init__(self, control=None, manager=None, touch_event_delay=0, *a, **k):
-            (super(EncoderControl.State, self).__init__)(a, control=control, manager=manager, **k)
+            (super(EncoderControl.State, self).__init__)(*a, control=control, manager=manager, **k)
             self._is_touched = False
             self._touch_value_slot = None
             self._timer_based = False
             self._touch_event_delay = touch_event_delay
-            self._touch_value_slot = self.register_slot(None, self._on_touch_value, "value")
+            self._touch_value_slot = self.register_slot(None, self._on_touch_value, 'value')
 
         @property
         def is_touched(self):
@@ -126,17 +119,20 @@ class ValueStepper(object):
     def num_steps(self):
         return self._num_steps
 
+    @num_steps.setter
+    def num_steps(self, num_steps):
+        self._num_steps = float(num_steps)
+
     def advance(self, value):
         result = 0
         if sign(value) != sign(self._step):
             self.reset()
+        new_value = self._step + value * self._num_steps
+        if int(new_value) != int(self._step):
+            result = int(new_value)
+            self.reset()
         else:
-            new_value = self._step + value * self._num_steps
-            if int(new_value) != int(self._step):
-                result = int(new_value)
-                self.reset()
-            else:
-                self._step = new_value
+            self._step = new_value
         return result
 
     def reset(self):
@@ -167,7 +163,11 @@ class StepEncoderControl(EncoderControl):
 
         @property
         def num_steps(self):
-            return self._stepper._num_steps
+            return self._stepper.num_steps
+
+        @num_steps.setter
+        def num_steps(self, num_steps):
+            self._stepper.num_steps = num_steps
 
 
 class ListValueEncoderControl(StepEncoderControl):

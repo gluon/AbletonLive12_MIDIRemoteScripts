@@ -1,11 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/pushbase/drum_group_component.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 8146 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import object
 from functools import partial
 from ableton.v2.base import NamedTuple, find_if, listenable_property, listens, liveobj_valid, nop
 from ableton.v2.control_surface.components import DrumGroupComponent
@@ -51,9 +43,7 @@ class DrumPadCopyHandler(object):
         return self._show_notification(message)
 
     def duplicate_pad(self, drum_group_device, drum_pad):
-        if not self.is_copying:
-            return self._start_copying(drum_pad)
-        return self._finish_copying(drum_group_device, drum_pad)
+        return self._start_copying(drum_pad) if not self.is_copying else self._finish_copying(drum_group_device, drum_pad)
 
     def stop_copying(self):
         self.is_copying = False
@@ -64,7 +54,7 @@ class DrumGroupComponent(SlideableTouchStripComponent, DrumGroupComponent, Messe
     duplicate_button = ButtonControl()
 
     def __init__(self, quantizer=None, *a, **k):
-        (super(DrumGroupComponent, self).__init__)(a, touch_slideable=self, translation_channel=PAD_FEEDBACK_CHANNEL, dragging_enabled=True, **k)
+        (super(DrumGroupComponent, self).__init__)(*a, touch_slideable=self, translation_channel=PAD_FEEDBACK_CHANNEL, dragging_enabled=True, **k)
         self._copy_handler = self._make_copy_handler()
         self._notification_reference = partial(nop, None)
         self._quantizer = quantizer

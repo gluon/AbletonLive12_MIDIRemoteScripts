@@ -1,10 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/pushbase/grid_resolution.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 2502 bytes
-from __future__ import absolute_import, division, print_function, unicode_literals
 from past.utils import old_div
 import Live
 from ableton.v2.base import listenable_property, product
@@ -12,13 +5,13 @@ from ableton.v2.control_surface.control import ControlManager, RadioButtonContro
 GridQuantization = Live.Clip.GridQuantization
 QUANTIZATION_FACTOR = 24
 QUANTIZATION_LIST = [
- 2.0, 
- 3.0, 
- 4.0, 
- 6.0, 
- 8.0, 
- 12.0, 
- 16.0, 
+ 2.0,
+ 3.0,
+ 4.0,
+ 6.0,
+ 8.0,
+ 12.0,
+ 16.0,
  24.0]
 CLIP_VIEW_GRID_LIST = tuple(product([
  GridQuantization.g_thirtysecond,
@@ -27,13 +20,13 @@ CLIP_VIEW_GRID_LIST = tuple(product([
  GridQuantization.g_quarter], [
  True, False]))
 CLIP_LENGTH_LIST = [
- 2.0, 
- 4.0, 
- 4.0, 
- 8.0, 
- 8.0, 
- 16.0, 
- 16.0, 
+ 2.0,
+ 4.0,
+ 4.0,
+ 8.0,
+ 8.0,
+ 16.0,
+ 16.0,
  32.0]
 DEFAULT_INDEX = 3
 

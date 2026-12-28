@@ -1,10 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/ableton/v2/control_surface/components/session_ring.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 5725 bytes
-from __future__ import absolute_import, print_function, unicode_literals
 from ...base import const, depends, listens, nop
 from ..component import Component
 
@@ -70,7 +63,7 @@ class SessionRingComponent(Component):
 
     def move(self, tracks, scenes):
         if self._snap_offsets:
-            tracks, scenes = self._snapped_offsets(tracks, scenes)
+            (tracks, scenes) = self._snapped_offsets(tracks, scenes)
         self._session_ring.move(tracks, scenes)
         self._update_highlight()
         self.notify_offset(self._session_ring.track_offset, self._session_ring.scene_offset)
@@ -78,11 +71,12 @@ class SessionRingComponent(Component):
 
     def _snapped_offsets(self, track_offset, scene_offset):
         snapped_track_offset = track_offset - track_offset % self.num_tracks
-        return (snapped_track_offset, scene_offset)
+        return (
+         snapped_track_offset, scene_offset)
 
     def controlled_tracks(self):
         index = self.track_offset
-        return self.tracks_to_use()[index[:index + self.num_tracks]]
+        return self.tracks_to_use()[index:index + self.num_tracks]
 
     @property
     def track_offset(self):

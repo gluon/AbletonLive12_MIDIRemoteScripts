@@ -1,11 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/Akai_Force_MPC/channel_strip.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 16307 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range, str
 import re
 from itertools import count
 from ableton.v2.base import clamp, index_if, listens, listens_group, liveobj_valid
@@ -44,8 +36,9 @@ float_number_pattern = re.compile("-?\\d+\\.\\d+ ")
 def format_volume_value_string(s):
     float_number_match = re.match(float_number_pattern, s)
     if float_number_match:
-        return "{0:.1f} dB".format(float(float_number_match.group(0)))
-    return s
+        return '{0:.1f} dB'.format(float(float_number_match.group(0)))
+    else:
+        return s
 
 
 def force_to_live_crossfade_assign_value(value):
@@ -304,8 +297,8 @@ class ChannelStripComponent(ChannelStripComponentBase):
         mute_color_control_color = "Mixer.MuteOff"
         mute_button_color = "Mixer.MuteOn"
         track = self.track
-        if liveobj_valid(track):
-            mute_color_control_color = track == self.song.master_track or track.mute or "Mixer.MuteOn"
+        if liveobj_valid(track) and (track == self.song.master_track or not track.mute):
+            mute_color_control_color = "Mixer.MuteOn"
             mute_button_color = "Mixer.MuteOff"
         self.mute_color_control.color = mute_color_control_color
         self.mpc_mute_button.color = mute_color_control_color

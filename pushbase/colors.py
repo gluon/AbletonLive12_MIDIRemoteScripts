@@ -1,11 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/pushbase/colors.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 10482 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import object
 from past.utils import old_div
 from itertools import repeat
 from ableton.v2.control_surface.elements import Color, to_midi_value
@@ -25,7 +17,7 @@ class RgbColor(PushColor):
     _rgb_value = (0, 0, 0)
 
     def __init__(self, midi_value=None, rgb_value=None, *a, **k):
-        (super(RgbColor, self).__init__)(a, midi_value=midi_value, **k)
+        (super(RgbColor, self).__init__)(*a, midi_value=midi_value, **k)
         if rgb_value is not None:
             self._rgb_value = rgb_value
 
@@ -46,7 +38,7 @@ class RgbColor(PushColor):
 class FallbackColor(PushColor):
 
     def __init__(self, default_color=None, fallback_color=None, *a, **k):
-        (super(FallbackColor, self).__init__)(a, midi_value=to_midi_value(fallback_color), **k)
+        (super(FallbackColor, self).__init__)(*a, midi_value=to_midi_value(fallback_color), **k)
         self.default_color = default_color
 
     def draw(self, interface):
@@ -82,16 +74,16 @@ class AnimatedColor(PushColor):
 class Pulse(AnimatedColor):
 
     def __init__(self, color1=RgbColor(), color2=RgbColor(), speed=6, *a, **k):
-        channel2 = [4, 6, 12, 24, 48].index(speed) + 6
-        (super(Pulse, self).__init__)(a, color1=color1, color2=color2, channel2=channel2, **k)
+        channel2 = [4,6,12,24,48].index(speed) + 6
+        (super(Pulse, self).__init__)(*a, color1=color1, color2=color2, channel2=channel2, **k)
 
 
 class Blink(AnimatedColor):
 
     def __init__(self, color1=0, color2=0, speed=6, *a, **k):
         channel2 = [
-         4, 6, 12, 24, 48].index(speed) + 11
-        (super(Blink, self).__init__)(a, color1=color1, color2=color2, channel2=channel2, **k)
+         4,6,12,24,48].index(speed) + 11
+        (super(Blink, self).__init__)(*a, color1=color1, color2=color2, channel2=channel2, **k)
 
 
 class TransparentColor(object):

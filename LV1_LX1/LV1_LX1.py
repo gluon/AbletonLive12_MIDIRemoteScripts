@@ -1,15 +1,8 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/LV1_LX1/LV1_LX1.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 1184 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-import LV2_LX2_LC2_LD2.FaderfoxComponent as FaderfoxComponent
-import LV2_LX2_LC2_LD2.FaderfoxDeviceController as FaderfoxDeviceController
-import LV2_LX2_LC2_LD2.FaderfoxMixerController as FaderfoxMixerController
-import LV2_LX2_LC2_LD2.FaderfoxScript as FaderfoxScript
-import LV2_LX2_LC2_LD2.FaderfoxTransportController as FaderfoxTransportController
+from LV2_LX2_LC2_LD2.FaderfoxComponent import FaderfoxComponent as FaderfoxComponent
+from LV2_LX2_LC2_LD2.FaderfoxDeviceController import FaderfoxDeviceController as FaderfoxDeviceController
+from LV2_LX2_LC2_LD2.FaderfoxMixerController import FaderfoxMixerController as FaderfoxMixerController
+from LV2_LX2_LC2_LD2.FaderfoxScript import FaderfoxScript as FaderfoxScript
+from LV2_LX2_LC2_LD2.FaderfoxTransportController import FaderfoxTransportController as FaderfoxTransportController
 
 class LV1_LX1(FaderfoxScript):
     __module__ = __name__

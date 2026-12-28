@@ -1,12 +1,4 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/_Framework/MixerComponent.py
-# Compiled at: 2024-03-11 15:53:16
-# Size of source mod 2**32: 13747 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import map, range
-from future.moves.itertools import zip_longest
+from itertools import zip_longest
 from .ChannelStripComponent import ChannelStripComponent, release_control
 from .CompoundComponent import CompoundComponent
 from .SubjectSlot import subject_slot
@@ -87,8 +79,8 @@ class MixerComponent(CompoundComponent):
                 self._send_index = index
                 self.set_send_controls(self._send_controls)
                 self.on_send_index_changed()
-            else:
-                raise IndexError
+        else:
+            raise IndexError
 
     send_index = property(_get_send_index, _set_send_index)
 
@@ -122,35 +114,35 @@ class MixerComponent(CompoundComponent):
         self.update()
 
     def set_volume_controls(self, controls):
-        for strip, control in zip_longest(self._channel_strips, controls or []):
+        for (strip, control) in zip_longest(self._channel_strips, controls or []):
             strip.set_volume_control(control)
 
     def set_pan_controls(self, controls):
-        for strip, control in zip_longest(self._channel_strips, controls or []):
+        for (strip, control) in zip_longest(self._channel_strips, controls or []):
             strip.set_pan_control(control)
 
     def set_send_controls(self, controls):
         self._send_controls = controls
-        for strip, control in zip_longest(self._channel_strips, controls or []):
+        for (strip, control) in zip_longest(self._channel_strips, controls or []):
             if self._send_index is None:
                 strip.set_send_controls(None)
             else:
                 strip.set_send_controls((None, ) * self._send_index + (control,))
 
     def set_arm_buttons(self, buttons):
-        for strip, button in zip_longest(self._channel_strips, buttons or []):
+        for (strip, button) in zip_longest(self._channel_strips, buttons or []):
             strip.set_arm_button(button)
 
     def set_solo_buttons(self, buttons):
-        for strip, button in zip_longest(self._channel_strips, buttons or []):
+        for (strip, button) in zip_longest(self._channel_strips, buttons or []):
             strip.set_solo_button(button)
 
     def set_mute_buttons(self, buttons):
-        for strip, button in zip_longest(self._channel_strips, buttons or []):
+        for (strip, button) in zip_longest(self._channel_strips, buttons or []):
             strip.set_mute_button(button)
 
     def set_track_select_buttons(self, buttons):
-        for strip, button in zip_longest(self._channel_strips, buttons or []):
+        for (strip, button) in zip_longest(self._channel_strips, buttons or []):
             strip.set_select_button(button)
 
     def set_shift_button(self, button):
@@ -222,7 +214,25 @@ class MixerComponent(CompoundComponent):
     def tracks_to_use(self):
         return self.song().visible_tracks
 
-    def updateParse error at or near `STORE_ATTR' instruction at offset 160
+    def update(self):
+        super(MixerComponent, self).update()
+        if self._allow_updates:
+            master_track = self.song().master_track
+            if self.is_enabled():
+                if self._prehear_volume_control != None:
+                    self._prehear_volume_control.connect_to(master_track.mixer_device.cue_volume)
+                if self._crossfader_control != None:
+                    self._crossfader_control.connect_to(master_track.mixer_device.crossfader)
+            else:
+                release_control(self._prehear_volume_control)
+                release_control(self._crossfader_control)
+                list(map((lambda x: turn_button_on_off(x, on=False)), [
+                 self._bank_up_button,
+                 self._bank_down_button,
+                 self._next_track_button,
+                 self._prev_track_button]))
+        else:
+            self._update_requests += 1
 
     def _reassign_tracks(self):
         tracks = self.tracks_to_use()
@@ -248,18 +258,19 @@ class MixerComponent(CompoundComponent):
 
     def _bank_up_value(self, value):
         if self.is_enabled():
-            if not (value is not 0 or self._bank_up_button.is_momentary()):
+            if value != 0 or not self._bank_up_button.is_momentary():
                 new_offset = self._track_offset + len(self._channel_strips)
                 if len(self.tracks_to_use()) > new_offset:
                     self.set_track_offset(new_offset)
 
     def _bank_down_value(self, value):
         if self.is_enabled():
-            value is not 0 or self._bank_down_button.is_momentary() or self.set_track_offset(max(0, self._track_offset - len(self._channel_strips)))
+            if value != 0 or not self._bank_down_button.is_momentary():
+                self.set_track_offset(max(0, self._track_offset - len(self._channel_strips)))
 
     def _next_track_value(self, value):
         if self.is_enabled():
-            if not (value is not 0 or self._next_track_button.is_momentary()):
+            if value != 0 or not self._next_track_button.is_momentary():
                 selected_track = self.song().view.selected_track
                 all_tracks = tuple(self.song().visible_tracks) + tuple(self.song().return_tracks) + (self.song().master_track,)
                 if selected_track != all_tracks[-1]:
@@ -268,7 +279,7 @@ class MixerComponent(CompoundComponent):
 
     def _prev_track_value(self, value):
         if self.is_enabled():
-            if not (value is not 0 or self._prev_track_button.is_momentary()):
+            if value != 0 or not self._prev_track_button.is_momentary():
                 selected_track = self.song().view.selected_track
                 all_tracks = tuple(self.song().visible_tracks) + tuple(self.song().return_tracks) + (self.song().master_track,)
                 if selected_track != all_tracks[0]:
@@ -279,5 +290,5 @@ class MixerComponent(CompoundComponent):
         self.name = "Mixer"
         self.master_strip().name = "Master_Channel_Strip"
         self.selected_strip().name = "Selected_Channel_Strip"
-        for index, strip in enumerate(self._channel_strips):
+        for (index, strip) in enumerate(self._channel_strips):
             strip.name = "Channel_Strip_%d" % index

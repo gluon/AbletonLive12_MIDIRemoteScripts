@@ -1,11 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/_Framework/Task.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 12201 bytes
-from __future__ import absolute_import, division, print_function, unicode_literals
-from builtins import map, next, object, str
 from past.utils import old_div
 import functools, traceback
 from .Dependency import depends
@@ -146,9 +138,8 @@ class FuncTask(Task):
         action = self._func(timer)
         if not action or action == KILLED:
             self.kill()
-        else:
-            if action == PAUSED:
-                self.pause()
+        elif action == PAUSED:
+            self.pause()
 
     def _task_equivalent(self, other):
         return self == other or self._func == other or self._equivalent == other
@@ -184,9 +175,8 @@ class GeneratorTask(Task):
 
         if not action or action == KILLED:
             self.kill()
-        else:
-            if action == PAUSED:
-                self.pause()
+        elif action == PAUSED:
+            self.pause()
 
     def _task_equivalent(self, other):
         return self == other or self._orig == other or self._equivalent == other
@@ -235,10 +225,9 @@ class TaskGroup(Task):
         all_killed = len([t for t in self._tasks if t.is_killed]) == self.count
         if self.auto_kill and all_killed:
             self.kill()
-        else:
-            if self.loop:
-                if all_killed:
-                    self.restart()
+        elif self.loop:
+            if all_killed:
+                self.restart()
 
     def add(self, task):
         task = totask(task)
@@ -452,15 +441,11 @@ try:
 
 
 except ImportError as err:
-    try:
-        pass
-    finally:
-        err = None
-        del err
+    pass
+
 
 def run(func, *a, **k):
-    return FuncTask((lambda t:     if func(*a, **k):
-None # Avoid dead code: None))
+    return FuncTask((lambda t: None if func(*a, **k) else None))
 
 
 def repeat(task):

@@ -1,10 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/MackieControl/Transport.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 25148 bytes
-from __future__ import absolute_import, division, print_function, unicode_literals
 from past.utils import old_div
 from ableton.v2.base import move_current_song_time
 from .MackieControlComponent import *
@@ -99,13 +92,14 @@ class Transport(MackieControlComponent):
                 base_acceleration = self.song().signature_numerator
             if self.song().is_playing:
                 base_acceleration *= 4
-            elif self._Transport__forward_button_down:
-                if self._Transport____rewind_button_down or self._Transport__forward_button_down:
+            if not (self._Transport__forward_button_down and self._Transport____rewind_button_down):
+                if self._Transport__forward_button_down:
                     self._Transport____fast_forward_counter += 1
                     self._Transport__fast___rewind_counter -= 4
-                    self.alt_is_pressed() or self._Transport__fast_forward(base_acceleration + max(1, old_div(self._Transport____fast_forward_counter, 4)))
-                else:
-                    self._Transport__fast_forward(base_acceleration)
+                    if not self.alt_is_pressed():
+                        self._Transport__fast_forward(base_acceleration + max(1, old_div(self._Transport____fast_forward_counter, 4)))
+                    else:
+                        self._Transport__fast_forward(base_acceleration)
                 if self._Transport____rewind_button_down:
                     self._Transport__fast___rewind_counter += 1
                     self._Transport____fast_forward_counter -= 4
@@ -113,17 +107,17 @@ class Transport(MackieControlComponent):
                         self._Transport__rewind(base_acceleration + max(1, old_div(self._Transport__fast___rewind_counter, 4)))
                     else:
                         self._Transport__rewind(base_acceleration)
-            else:
-                self._Transport__transport_repeat_delay += 1
-            if self._Transport__cursor_repeat_delay > 2:
-                if self._Transport__cursor_left_is_down:
-                    self._Transport__on_cursor_left_pressed()
-                if self._Transport__cursor_right_is_down:
-                    self._Transport__on_cursor_right_pressed()
-                if self._Transport__cursor_up_is_down:
-                    self._Transport__on_cursor_up_pressed()
-                if self._Transport__cursor_down_is_down:
-                    self._Transport__on_cursor_down_pressed()
+        else:
+            self._Transport__transport_repeat_delay += 1
+        if self._Transport__cursor_repeat_delay > 2:
+            if self._Transport__cursor_left_is_down:
+                self._Transport__on_cursor_left_pressed()
+            if self._Transport__cursor_right_is_down:
+                self._Transport__on_cursor_right_pressed()
+            if self._Transport__cursor_up_is_down:
+                self._Transport__on_cursor_up_pressed()
+            if self._Transport__cursor_down_is_down:
+                self._Transport__on_cursor_down_pressed()
         else:
             self._Transport__cursor_repeat_delay += 1
         if self.session_is_visible():
@@ -163,31 +157,27 @@ class Transport(MackieControlComponent):
             if value == BUTTON_PRESSED:
                 self._Transport__rewind()
                 self._Transport____rewind_button_down = True
-            else:
-                if value == BUTTON_RELEASED:
-                    self._Transport____rewind_button_down = False
-                    self._Transport__fast___rewind_counter = 0
+            elif value == BUTTON_RELEASED:
+                self._Transport____rewind_button_down = False
+                self._Transport__fast___rewind_counter = 0
             self._Transport__update_forward_rewind_leds()
-        else:
-            if switch_id == SID_TRANSPORT_FAST_FORWARD:
-                if value == BUTTON_PRESSED:
-                    self._Transport__fast_forward()
-                    self._Transport__forward_button_down = True
-                else:
-                    if value == BUTTON_RELEASED:
-                        self._Transport__forward_button_down = False
-                        self._Transport____fast_forward_counter = 0
-                self._Transport__update_forward_rewind_leds()
-            else:
-                if switch_id == SID_TRANSPORT_STOP:
-                    if value == BUTTON_PRESSED:
-                        self._Transport__stop_song()
-                elif switch_id == SID_TRANSPORT_PLAY:
-                    if value == BUTTON_PRESSED:
-                        self._Transport__start_song()
-                elif switch_id == SID_TRANSPORT_RECORD:
-                    if value == BUTTON_PRESSED:
-                        self._Transport__toggle_record()
+        elif switch_id == SID_TRANSPORT_FAST_FORWARD:
+            if value == BUTTON_PRESSED:
+                self._Transport__fast_forward()
+                self._Transport__forward_button_down = True
+            elif value == BUTTON_RELEASED:
+                self._Transport__forward_button_down = False
+                self._Transport____fast_forward_counter = 0
+            self._Transport__update_forward_rewind_leds()
+        elif switch_id == SID_TRANSPORT_STOP:
+            if value == BUTTON_PRESSED:
+                self._Transport__stop_song()
+        elif switch_id == SID_TRANSPORT_PLAY:
+            if value == BUTTON_PRESSED:
+                self._Transport__start_song()
+        elif switch_id == SID_TRANSPORT_RECORD:
+            if value == BUTTON_PRESSED:
+                self._Transport__toggle_record()
 
     def handle_jog_wheel_rotation(self, value):
         backwards = value >= 64
@@ -202,38 +192,37 @@ class Transport(MackieControlComponent):
                 amount = value
             tempo = max(20, min(999, self.song().tempo + amount * step))
             self.song().tempo = tempo
-        else:
-            if self.session_is_visible():
-                num_steps_per_session_scroll = 4
-                if backwards:
-                    self._Transport__jog_step_count_backwards += 1
-                    if self._Transport__jog_step_count_backwards >= num_steps_per_session_scroll:
-                        self._Transport__jog_step_count_backwards = 0
-                        step = -1
-                    else:
-                        step = 0
+        elif self.session_is_visible():
+            num_steps_per_session_scroll = 4
+            if backwards:
+                self._Transport__jog_step_count_backwards += 1
+                if self._Transport__jog_step_count_backwards >= num_steps_per_session_scroll:
+                    self._Transport__jog_step_count_backwards = 0
+                    step = -1
                 else:
-                    self._Transport__jog_step_count_forward += 1
-                    if self._Transport__jog_step_count_forward >= num_steps_per_session_scroll:
-                        self._Transport__jog_step_count_forward = 0
-                        step = 1
-                    else:
-                        step = 0
-                if step:
-                    new_index = list(self.song().scenes).index(self.song().view.selected_scene) + step
-                    new_index = min(len(self.song().scenes) - 1, max(0, new_index))
-                    self.song().view.selected_scene = self.song().scenes[new_index]
+                    step = 0
             else:
-                if backwards:
-                    step = max(1.0, (value - 64) / 2.0)
+                self._Transport__jog_step_count_forward += 1
+                if self._Transport__jog_step_count_forward >= num_steps_per_session_scroll:
+                    self._Transport__jog_step_count_forward = 0
+                    step = 1
                 else:
-                    step = max(1.0, value / 2.0)
-                if self.song().is_playing:
-                    step *= 4.0
-                if self.alt_is_pressed():
-                    step /= 4.0
-                move_current_song_time((self.song()),
-                  (-step if backwards else step), truncate_to_beat=False)
+                    step = 0
+            if step:
+                new_index = list(self.song().scenes).index(self.song().view.selected_scene) + step
+                new_index = min(len(self.song().scenes) - 1, max(0, new_index))
+                self.song().view.selected_scene = self.song().scenes[new_index]
+        else:
+            if backwards:
+                step = max(1.0, (value - 64) / 2.0)
+            else:
+                step = max(1.0, value / 2.0)
+            if self.song().is_playing:
+                step *= 4.0
+            if self.alt_is_pressed():
+                step /= 4.0
+            move_current_song_time((self.song()),
+              (-step if backwards else step), truncate_to_beat=False)
 
     def handle_jog_wheel_switch_ids(self, switch_id, value):
         if switch_id == SID_JOG_CURSOR_UP:
@@ -241,62 +230,52 @@ class Transport(MackieControlComponent):
                 self._Transport__cursor_up_is_down = True
                 self._Transport__cursor_repeat_delay = 0
                 self._Transport__on_cursor_up_pressed()
-            else:
-                if value == BUTTON_RELEASED:
-                    self._Transport__cursor_up_is_down = False
-        else:
-            if switch_id == SID_JOG_CURSOR_DOWN:
-                if value == BUTTON_PRESSED:
-                    self._Transport__cursor_down_is_down = True
-                    self._Transport__cursor_repeat_delay = 0
-                    self._Transport__on_cursor_down_pressed()
-                else:
-                    if value == BUTTON_RELEASED:
-                        self._Transport__cursor_down_is_down = False
-            else:
-                if switch_id == SID_JOG_CURSOR_LEFT:
-                    if value == BUTTON_PRESSED:
-                        self._Transport__cursor_left_is_down = True
-                        self._Transport__cursor_repeat_delay = 0
-                        self._Transport__on_cursor_left_pressed()
-                    else:
-                        if value == BUTTON_RELEASED:
-                            self._Transport__cursor_left_is_down = False
-                else:
-                    if switch_id == SID_JOG_CURSOR_RIGHT:
-                        if value == BUTTON_PRESSED:
-                            self._Transport__cursor_right_is_down = True
-                            self._Transport__cursor_repeat_delay = 0
-                            self._Transport__on_cursor_right_pressed()
+            elif value == BUTTON_RELEASED:
+                self._Transport__cursor_up_is_down = False
+        elif switch_id == SID_JOG_CURSOR_DOWN:
+            if value == BUTTON_PRESSED:
+                self._Transport__cursor_down_is_down = True
+                self._Transport__cursor_repeat_delay = 0
+                self._Transport__on_cursor_down_pressed()
+            elif value == BUTTON_RELEASED:
+                self._Transport__cursor_down_is_down = False
+        elif switch_id == SID_JOG_CURSOR_LEFT:
+            if value == BUTTON_PRESSED:
+                self._Transport__cursor_left_is_down = True
+                self._Transport__cursor_repeat_delay = 0
+                self._Transport__on_cursor_left_pressed()
+            elif value == BUTTON_RELEASED:
+                self._Transport__cursor_left_is_down = False
+        elif switch_id == SID_JOG_CURSOR_RIGHT:
+            if value == BUTTON_PRESSED:
+                self._Transport__cursor_right_is_down = True
+                self._Transport__cursor_repeat_delay = 0
+                self._Transport__on_cursor_right_pressed()
+            elif value == BUTTON_RELEASED:
+                self._Transport__cursor_right_is_down = False
+        elif switch_id == SID_JOG_ZOOM:
+            if value == BUTTON_PRESSED:
+                if self.session_is_visible():
+                    if self.selected_clip_slot():
+                        if self.alt_is_pressed():
+                            self.selected_clip_slot().has_stop_button = not self.selected_clip_slot().has_stop_button
+                        elif self.option_is_pressed():
+                            self.selected_clip_slot().stop()
                         else:
-                            if value == BUTTON_RELEASED:
-                                self._Transport__cursor_right_is_down = False
+                            self.selected_clip_slot().fire()
+                else:
+                    self._Transport__zoom_button_down = not self._Transport__zoom_button_down
+                    self._Transport__update_zoom_button_led()
+        elif switch_id == SID_JOG_SCRUB:
+            if value == BUTTON_PRESSED:
+                if self.session_is_visible():
+                    if self.option_is_pressed():
+                        self.song().stop_all_clips()
                     else:
-                        if switch_id == SID_JOG_ZOOM:
-                            if value == BUTTON_PRESSED:
-                                if self.session_is_visible():
-                                    if self.selected_clip_slot():
-                                        if self.alt_is_pressed():
-                                            self.selected_clip_slot().has_stop_button = not self.selected_clip_slot().has_stop_button
-                                        else:
-                                            if self.option_is_pressed():
-                                                self.selected_clip_slot().stop()
-                                            else:
-                                                self.selected_clip_slot().fire()
-                                else:
-                                    self._Transport__zoom_button_down = not self._Transport__zoom_button_down
-                                    self._Transport__update_zoom_button_led()
-                        else:
-                            if switch_id == SID_JOG_SCRUB:
-                                if value == BUTTON_PRESSED:
-                                    if self.session_is_visible():
-                                        if self.option_is_pressed():
-                                            self.song().stop_all_clips()
-                                        else:
-                                            self.song().view.selected_scene.fire_as_selected()
-                                    else:
-                                        self._Transport__scrub_button_down = not self._Transport__scrub_button_down
-                                        self._Transport__update_scrub_button_led()
+                        self.song().view.selected_scene.fire_as_selected()
+                else:
+                    self._Transport__scrub_button_down = not self._Transport__scrub_button_down
+                    self._Transport__update_scrub_button_led()
 
     def __on_cursor_up_pressed(self):
         nav = Live.Application.Application.View.NavDirection
@@ -403,11 +382,10 @@ class Transport(MackieControlComponent):
                 self._Transport__last_focussed_clip_play_state = state
                 if state == CLIP_PLAYING:
                     self.send_midi((NOTE_ON_STATUS, SID_JOG_ZOOM, BUTTON_STATE_ON))
+                elif state == CLIP_TRIGGERED:
+                    self.send_midi((NOTE_ON_STATUS, SID_JOG_ZOOM, BUTTON_STATE_BLINKING))
                 else:
-                    if state == CLIP_TRIGGERED:
-                        self.send_midi((NOTE_ON_STATUS, SID_JOG_ZOOM, BUTTON_STATE_BLINKING))
-                    else:
-                        self.send_midi((NOTE_ON_STATUS, SID_JOG_ZOOM, BUTTON_STATE_OFF))
+                    self.send_midi((NOTE_ON_STATUS, SID_JOG_ZOOM, BUTTON_STATE_OFF))
 
     def __update_forward_rewind_leds(self):
         if self._Transport__forward_button_down:
@@ -424,15 +402,14 @@ class Transport(MackieControlComponent):
     def __update_zoom_button_led(self):
         if self.session_is_visible():
             self._Transport__update_zoom_led_in_session()
+        elif self._Transport__zoom_button_down:
+            self.send_midi((NOTE_ON_STATUS, SID_JOG_ZOOM, BUTTON_STATE_ON))
         else:
-            if self._Transport__zoom_button_down:
-                self.send_midi((NOTE_ON_STATUS, SID_JOG_ZOOM, BUTTON_STATE_ON))
-            else:
-                self.send_midi((NOTE_ON_STATUS, SID_JOG_ZOOM, BUTTON_STATE_OFF))
+            self.send_midi((NOTE_ON_STATUS, SID_JOG_ZOOM, BUTTON_STATE_OFF))
 
     def __update_scrub_button_led(self):
-        if self._Transport__scrub_button_down:
-            self.session_is_visible() or self.send_midi((NOTE_ON_STATUS, SID_JOG_SCRUB, BUTTON_STATE_ON))
+        if self._Transport__scrub_button_down and not self.session_is_visible():
+            self.send_midi((NOTE_ON_STATUS, SID_JOG_SCRUB, BUTTON_STATE_ON))
         else:
             self.send_midi((NOTE_ON_STATUS, SID_JOG_SCRUB, BUTTON_STATE_OFF))
 

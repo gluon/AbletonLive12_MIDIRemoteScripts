@@ -1,11 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/pushbase/loop_selector_component.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 21055 bytes
-from __future__ import absolute_import, division, print_function, unicode_literals
-from builtins import map, range
 from past.utils import old_div
 from contextlib import contextmanager
 from functools import partial
@@ -210,20 +202,20 @@ class LoopSelectorComponent(Component, Messenger):
         @contextmanager
         def replace_and_restore_tail_colors(page_colors, page):
             if clip_is_new_recording(self._sequencer_clip):
-                old_tail_values = page_colors[(page + 1)[:None]]
-                page_colors[(page + 1)[:None]] = ["LoopSelector.OutsideLoop"] * len(old_tail_values)
+                old_tail_values = page_colors[page + 1:]
+                page_colors[page + 1:] = ['LoopSelector.OutsideLoop'] * len(old_tail_values)
             yield
             if clip_is_new_recording(self._sequencer_clip):
-                page_colors[(page + 1)[:None]] = old_tail_values
+                page_colors[page + 1:] = old_tail_values
 
         if self.is_enabled() and self._has_running_clip():
             position = self._sequencer_clip.playing_position
             visible_page = int(old_div(position, self._page_length_in_beats)) - self.page_offset
             page_colors = self._page_colors
-            if 0 <= visible_page < len(page_colors):
+            if 0<= visible_page < len(page_colors):
                 with save_page_color(page_colors, visible_page):
                     if self.song.is_playing:
-                        page_colors[visible_page] = "LoopSelector.PlayheadRecord" if self.song.session_record else "LoopSelector.Playhead"
+                        page_colors[visible_page] = 'LoopSelector.PlayheadRecord' if self.song.session_record else 'LoopSelector.Playhead'
                     with replace_and_restore_tail_colors(page_colors, visible_page):
                         self._update_page_leds()
             else:
@@ -261,19 +253,16 @@ class LoopSelectorComponent(Component, Messenger):
 
             def color_for_page(absolute_page):
                 if l_start <= absolute_page < l_start + l_length:
-                    if absolute_page % pages_per_measure == 0:
-                        return "LoopSelector.InsideLoopStartBar"
-                    return "LoopSelector.InsideLoop"
-                return "LoopSelector.OutsideLoop"
-
+                    return 'LoopSelector.InsideLoopStartBar' if absolute_page % pages_per_measure == 0 else 'LoopSelector.InsideLoop'
+                else:
+                    return 'LoopSelector.OutsideLoop'
             return list(map(color_for_page, range(page_offset, page_offset + size)))
 
         def mark_selected_pages(page_colors):
             for page_index in range(*self._selected_pages_range()):
                 button_index = page_index - self.page_offset
-                if page_colors[button_index].startswith("LoopSelector.InsideLoop"):
-                    page_colors[button_index] = "LoopSelector.SelectedPage"
-
+                if page_colors[button_index].startswith('LoopSelector.InsideLoop'):
+                    page_colors[button_index] = 'LoopSelector.SelectedPage'
         page_colors = calculate_page_colors()
         mark_selected_pages(page_colors)
         self._page_colors = page_colors
@@ -398,8 +387,8 @@ class LoopSelectorComponent(Component, Messenger):
             buttons_pressed = len(self._pressed_pages)
             if buttons_pressed == 1 and page_in_loop:
                 self._try_select_page(page)
-            else:
-                buttons_pressed > 1 or page_in_loop or self._try_set_loop()
+            elif buttons_pressed > 1 or not page_in_loop:
+                self._try_set_loop()
             if self._step_duplicator.is_duplicating:
                 self._add_page_to_duplicator(page)
             if self.delete_button.is_pressed:
@@ -407,8 +396,8 @@ class LoopSelectorComponent(Component, Messenger):
 
         self._pressed_pages.append(page)
         absolute_page = page + self.page_offset
-        if not (self.select_button.is_pressed or liveobj_valid(self._sequencer_clip)):
-            if not self.song.view.highlighted_clip_slot.has_clip:
+        if not self.select_button.is_pressed:
+            if not liveobj_valid(self._sequencer_clip) and not self.song.view.highlighted_clip_slot.has_clip:
                 create_clip(absolute_page)
             elif liveobj_valid(self._sequencer_clip):
                 handle_page_press_on_clip(absolute_page)
@@ -453,12 +442,8 @@ class LoopSelectorComponent(Component, Messenger):
 
     @property
     def page_offset(self):
-
         def zero_if_none(n):
-            if n is None:
-                return 0
-            return n
-
+            return 0 if n is None else n
         width = zero_if_none(self.loop_selector_matrix.width)
         height = zero_if_none(self.loop_selector_matrix.height)
         size = max(width * height, 1)

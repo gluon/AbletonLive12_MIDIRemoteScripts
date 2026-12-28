@@ -1,11 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/Komplete_Kontrol_S_Mk2/komplete_kontrol_s_mk2.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 4434 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range
 from _Komplete_Kontrol.control_element_util import create_slider_element
 from _Komplete_Kontrol.komplete_kontrol_base import NUM_TRACKS, ButtonMatrixElement, KompleteKontrolBase, Layer, create_button, create_encoder, create_sysex_element, sysex
 from .channel_strip_component import ChannelStripComponent

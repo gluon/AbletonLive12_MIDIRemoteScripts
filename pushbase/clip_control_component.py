@@ -1,11 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/pushbase/clip_control_component.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 29787 bytes
-from __future__ import absolute_import, division, print_function, unicode_literals
-from builtins import range, str
 from past.utils import old_div
 import Live
 from ableton.v2.base import EventObject, clamp, forward_property, listenable_property, listens, liveobj_valid, nop
@@ -178,9 +170,7 @@ class LoopSettingsModel(EventObject):
          self.clip.signature_numerator, self.clip.signature_denominator))
 
     def _encoder_factor(self, fine_grained):
-        if fine_grained:
-            return old_div(1.0, one_bar_in_note_values((self.clip.signature_numerator, self.clip.signature_denominator), 16.0))
-        return 1.0
+        return old_div(1.0, one_bar_in_note_values((self.clip.signature_numerator, self.clip.signature_denominator), 16.0)) if fine_grained else 1.0
 
 
 class LoopSettingsControllerComponent(Component):
@@ -268,10 +258,8 @@ class LoopSettingsControllerComponent(Component):
     def _on_clip_looping_value(self, value):
         if self._loop_model.can_loop:
             currently_looping = self._loop_model.looping
-            if not value >= 0 or currently_looping:
-                if value < 0:
-                    if currently_looping:
-                        self._loop_model.looping = not currently_looping
+            if value >= 0 and (not currently_looping) or (value < 0 and currently_looping):
+                self._loop_model.looping = not currently_looping
 
     def _on_clip_start_marker_touched(self):
         pass
@@ -381,8 +369,8 @@ class LoopSettingsComponent(LoopSettingsControllerComponent):
         self._value_sources[0].set_display_string(self.convert_beat_time_to_bars_beats_sixteenths(self.clip, self._loop_model.loop_start) if self.clip else "-")
 
     def _update_loop_end_source(self):
-        if liveobj_valid(self.clip):
-            looping = is_new_recording(self.clip) or self._loop_model.looping
+        if liveobj_valid(self.clip) and not is_new_recording(self.clip):
+            looping = self._loop_model.looping
             self._value_sources[1].set_display_string(self.convert_beat_length_to_bars_beats_sixteenths(self.clip, self._loop_model.loop_length) if looping else self.convert_beat_time_to_bars_beats_sixteenths(self.clip, self._loop_model.loop_end))
             self._value_sources[3].set_display_string("On" if looping else "Off")
         else:
@@ -450,9 +438,7 @@ class AudioClipSettingsModel(EventObject):
         self.clip.pitch_fine = int(self.clip.pitch_fine + value * 100.0 * self._encoder_factor(fine_grained))
 
     def _encoder_factor(self, fine_grained):
-        if fine_grained:
-            return 0.1
-        return 1.0
+        return 0.1 if fine_grained else 1.0
 
     @listens("pitch_fine")
     def __on_pitch_fine_changed(self):
@@ -476,9 +462,7 @@ class AudioClipSettingsModel(EventObject):
 
     @property
     def available_warp_modes(self):
-        if liveobj_valid(self.clip):
-            return list(self.clip.available_warp_modes)
-        return []
+        return list(self.clip.available_warp_modes) if liveobj_valid(self.clip) else []
 
 
 class AudioClipSettingsControllerComponent(Component):
@@ -643,10 +627,9 @@ class ClipNameComponent(Component):
 
     def _name_for_clip(self, clip):
         if clip:
-            if clip.name:
-                return clip.name
-            return "[unnamed]"
-        return "[none]"
+            return clip.name if clip.name else '[unnamed]'
+        else:
+            return '[none]'
 
     def _update_clip_name(self):
         self._name_data_sources[1].set_display_string(self._name_for_clip(self._clip))

@@ -1,11 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/ableton/v2/control_surface/control_element.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 6871 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-from future.utils import iteritems, string_types
 import logging, re, traceback
 from ..base import Disconnectable, Event, EventObject, const, depends, lazy_attribute, nop, second, task
 from .resource import StackingResource
@@ -42,7 +34,7 @@ class OptimizedOwnershipHandler(ElementOwnershipHandler):
     def commit_ownership_changes(self, traceback=None):
         notify = super(OptimizedOwnershipHandler, self).handle_ownership_change
         while self._ownership_changes:
-            notifications = sorted((iteritems(self._ownership_changes)), key=second)
+            notifications = sorted((self._ownership_changes.items()), key=second)
             self._ownership_changes.clear()
             for (control, client, status), _ in notifications:
                 try:
@@ -59,17 +51,16 @@ _element_list_access_expr = re.compile("(\\w+)\\[([+-]?\\d+)\\]")
 
 @depends(element_container=(const(None)))
 def get_element(obj, element_container=None):
-    if isinstance(obj, string_types):
+    if isinstance(obj, str):
         if element_container is None:
             raise RuntimeError("Control elements can only be accessed by name, if an element container is available")
+        match = _element_list_access_expr.match(obj)
+        if match:
+            name = match.group(1)
+            index = int(match.group(2))
+            obj = getattr(element_container, name)[index]
         else:
-            match = _element_list_access_expr.match(obj)
-            if match:
-                name = match.group(1)
-                index = int(match.group(2))
-                obj = getattr(element_container, name)[index]
-            else:
-                obj = getattr(element_container, obj)
+            obj = getattr(element_container, obj)
     return obj
 
 

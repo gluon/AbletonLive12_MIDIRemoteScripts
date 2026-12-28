@@ -1,11 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/Push/handshake_component.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 7084 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range
 from functools import partial
 import Live
 from ableton.v2.base import NamedTuple, listens, task
@@ -58,7 +50,7 @@ class HandshakeComponent(Component):
         (super(HandshakeComponent, self).__init__)(*a, **k)
         self._identity_control = identity_control
         self._presentation_control = presentation_control
-        self._dongle_one, self._dongle_two = dongle
+        (self._dongle_one, self._dongle_two) = dongle
         self._on_identity_value.subject = identity_control
         self._on_dongle_value.subject = dongle_control
         self._delay_dongle_task = self._tasks.add(task.sequence(task.wait(DONGLE_DELAY), task.run(dongle_control.enquire_value)))
@@ -85,7 +77,7 @@ class HandshakeComponent(Component):
     def has_version_requirements(self, major_version, minor_version):
         if self._hardware_identity is None:
             return False
-        return self._hardware_identity.major_version > major_version or self._hardware_identity.major_version == major_version and self._hardware_identity.minor_version >= minor_version
+        return (self._hardware_identity.major_version > major_version) or ((self._hardware_identity.major_version == major_version) and (self._hardware_identity.minor_version >= minor_version))
 
     def on_enabled_changed(self):
         super(HandshakeComponent, self).on_enabled_changed()
@@ -100,12 +92,12 @@ class HandshakeComponent(Component):
     @listens("value")
     def _on_identity_value(self, value):
         if len(value) == 25:
-            if value[9[:None]] == tuple(range(1, 17)):
+            if value[9:] == tuple(range(1, 17)):
                 self._do_fail(bootloader_mode=True)
             else:
-                self._hardware_identity = HardwareIdentity(firmware=(value[None[:4]]),
-                  serial=(value[4[:8]]),
-                  manufacturing=(value[8[:25]]))
+                self._hardware_identity = HardwareIdentity(firmware=(value[:4]),
+                  serial=(value[4:8]),
+                  manufacturing=(value[8:25]))
                 self._presentation_control.enquire_value()
                 self._delay_dongle_task.restart()
         else:
@@ -116,10 +108,10 @@ class HandshakeComponent(Component):
         success = False
         if len(value) >= 18:
             result = (
-             to_integral(value[2[:10]]), to_integral(value[10[:18]]))
+             to_integral(value[2:10]), to_integral(value[10:18]))
             expected = self.encryptor(self._dongle_one, self._dongle_two)
             success = tuple(expected) == tuple(result)
-        elif success:
+        if success:
             self._do_succeed()
         else:
             self._do_fail()
@@ -142,7 +134,7 @@ class HandshakeComponent(Component):
 class MinimumFirmwareVersionElement(ToggleElement):
 
     def __init__(self, major_version=0, minor_version=0, wrapped_element=None, handshake_component=None, *a, **k):
-        (super(MinimumFirmwareVersionElement, self).__init__)(a, on_control=wrapped_element, off_control=None, wrapped_control=wrapped_element, **k)
+        (super(MinimumFirmwareVersionElement, self).__init__)(*a, on_control=wrapped_element, off_control=None, wrapped_control=wrapped_element, **k)
         self._major_version = major_version
         self._minor_version = minor_version
         self._handshake_component = handshake_component

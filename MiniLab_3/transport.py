@@ -1,10 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/MiniLab_3/transport.py
-# Compiled at: 2024-03-11 15:53:16
-# Size of source mod 2**32: 1664 bytes
-from __future__ import absolute_import, print_function, unicode_literals
 import Live
 from ableton.v3.base import sign
 from ableton.v3.control_surface.components import TransportComponent as TransportComponentBase
@@ -26,10 +19,10 @@ class TransportComponent(TransportComponentBase):
 
     @tap_tempo_button.pressed
     def tap_tempo_button(self, _):
-        if not self._end_undo_step_task.is_running:
-            self.song.begin_undo_step()
-        self._end_undo_step_task.restart()
-        self.song.tap_tempo()
+        self._trigger_tap_tempo()
+
+    @tap_tempo_button.released
+    def tap_tempo_button(self, _):
         self.notify_transport_event("Tap Tempo", "{} BPM".format(int(self.song.tempo)))
 
     @loop_button.released

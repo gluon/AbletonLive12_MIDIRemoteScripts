@@ -1,10 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/ableton/v2/control_surface/elements/button.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 4323 bytes
-from __future__ import absolute_import, print_function, unicode_literals
 from past.builtins import long
 import Live
 from ...base import BooleanContext, const, has_event, in_range, listens, old_hasattr
@@ -71,14 +64,12 @@ class ButtonElement(InputControlElement, ButtonElementMixin):
     def set_light(self, value):
         if old_hasattr(value, "draw"):
             value.draw(self)
+        elif type(value) in (int, long) and in_range(value, 0, 128):
+            self.send_value(value)
+        elif isinstance(value, bool):
+            self._set_skin_light("DefaultButton.On" if value else "DefaultButton.Off")
         else:
-            if type(value) in (int, long) and in_range(value, 0, 128):
-                self.send_value(value)
-            else:
-                if isinstance(value, bool):
-                    self._set_skin_light("DefaultButton.On" if value else "DefaultButton.Off")
-                else:
-                    self._set_skin_light(value)
+            self._set_skin_light(value)
 
     def _set_skin_light(self, value):
         color = None

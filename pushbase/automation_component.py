@@ -1,11 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/pushbase/automation_component.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 7109 bytes
-from __future__ import absolute_import, division, print_function, unicode_literals
-from builtins import map
 from past.utils import old_div
 import Live
 from ableton.v2.base import clamp, liveobj_valid, task
@@ -58,8 +50,7 @@ class AutomationComponent(DeviceParameterComponent):
         return self._parameter_infos_to_use()
 
     def _parameter_infos_to_use(self):
-        return list(map((lambda info:         if self.parameter_is_automateable(info.parameter if info else None):
-info # Avoid dead code: None), self._parameter_provider.parameters))
+        return list(map((lambda info: info if self.parameter_is_automateable(info.parameter if info else None) else None), self._parameter_provider.parameters))
 
     @property
     def can_automate_parameters(self):
@@ -117,7 +108,7 @@ info # Avoid dead code: None), self._parameter_provider.parameters))
             if liveobj_valid(envelope):
                 if param.automation_state == AutomationState.overridden:
                     param.re_enable_automation()
-                for time_index, time_range in enumerate(self.selected_time):
+                for (time_index, time_range) in enumerate(self.selected_time):
                     self._insert_step(time_range, time_index, index, envelope, value)
 
             self._update_parameter_values()
@@ -137,7 +128,7 @@ info # Avoid dead code: None), self._parameter_provider.parameters))
                 parameters = self.parameters
                 for step in self.selected_time:
                     step_parameter_floats = []
-                    for index, param in enumerate(parameters):
+                    for (index, param) in enumerate(parameters):
                         if param is None:
                             value = 0.0
                         else:

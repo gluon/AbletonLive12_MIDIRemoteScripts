@@ -1,10 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/Launchpad_MK2/ChannelStripComponent.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 7016 bytes
-from __future__ import absolute_import, print_function, unicode_literals
 from itertools import chain
 from _Framework.ChannelStripComponent import ChannelStripComponent as ChannelstripComponentBase
 from _Framework.Control import ButtonControl
@@ -55,29 +48,28 @@ class ChannelStripComponent(ChannelstripComponentBase):
 
     def _mute_color_value(self):
         if self._track != None or self.empty_color is None:
-            if self._track in chain(self.song().tracks, self.song().return_tracks):
-                if self._track.mute != self._invert_mute_feedback:
-                    return self._mute_on_value
-            return self._mute_off_value
+            if self._track in chain(self.song().tracks, self.song().return_tracks) and self._track.mute != self._invert_mute_feedback:
+                return self._mute_on_value
+            else:
+                return self._mute_off_value
         else:
             return self.empty_color
 
     def _solo_color_value(self):
         if self._track != None or self.empty_color is None:
-            if self._track in chain(self.song().tracks, self.song().return_tracks):
-                if self._track.solo:
-                    return self._solo_on_value
-            return self._solo_off_value
+            if self._track in chain(self.song().tracks, self.song().return_tracks) and self._track.solo:
+                return self._solo_on_value
+            else:
+                return self._solo_off_value
         else:
             return self.empty_color
 
     def _arm_color_value(self):
         if self._track != None or self.empty_color is None:
-            if self._track in self.song().tracks:
-                if self._track.can_be_armed:
-                    if self._track.arm:
-                        return self._arm_on_value
-            return self._arm_off_value
+            if self._track in self.song().tracks and self._track.can_be_armed and self._track.arm:
+                return self._arm_on_value
+            else:
+                return self._arm_off_value
         else:
             return self.empty_color
 

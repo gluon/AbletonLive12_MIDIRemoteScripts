@@ -1,33 +1,26 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/ableton/v2/control_surface/parameter_slot_description.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 6428 bytes
-from __future__ import absolute_import, print_function, unicode_literals
 from ableton.v2.base import const
 from ..base import EventObject, find_if, listenable_property, listens_group, liveobj_valid
-RESULTING_NAME_KEY = "ResultingName"
-DISPLAY_NAME_TRANSFORMER_KEY = "DisplayNameTransformer"
-CONDITION_NAME_KEY = "ConditionName"
-CONDITIONS_LIST_NAME_KEY = "ConditionsListName"
-PREDICATE_KEY = "Predicate"
-OPERAND_NAME_KEY = "Operand"
-AND = "and"
-OR = "or"
+RESULTING_NAME_KEY = 'ResultingName'
+DISPLAY_NAME_TRANSFORMER_KEY = 'DisplayNameTransformer'
+CONDITION_NAME_KEY = 'ConditionName'
+CONDITIONS_LIST_NAME_KEY = 'ConditionsListName'
+PREDICATE_KEY = 'Predicate'
+OPERAND_NAME_KEY = 'Operand'
+AND = 'and'
+OR = 'or'
 
 def find_parameter(name, host):
     parameters = host.parameters if liveobj_valid(host) else []
-    return find_if((lambda p: p.original_name == name), parameters)
-
+    return find_if(lambda p: p.original_name == name, parameters)
 
 class ParameterSlotDescription(EventObject):
-    __events__ = ('content', )
+    pass
+    __events__ = ('content',)
 
     def __init__(self, *a, **k):
-        (super(ParameterSlotDescription, self).__init__)(*a, **k)
+        super(ParameterSlotDescription, self).__init__(*a, **k)
         self._parameter_host = None
-        self._default_parameter_name = ""
+        self._default_parameter_name = ''
         self._display_name_transformer = None
         self._conditions = []
         self._cached_content = (None, None)
@@ -38,22 +31,21 @@ class ParameterSlotDescription(EventObject):
         for condition in self._conditions:
             result = True
             for subcond in condition[CONDITIONS_LIST_NAME_KEY]:
-                result = eval("%s %s %s" % (
-                 result,
-                 subcond[OPERAND_NAME_KEY],
-                 subcond[PREDICATE_KEY](find_parameter(subcond[CONDITION_NAME_KEY], self._parameter_host))))
+                result = eval('%s %s %s' % (result, subcond[OPERAND_NAME_KEY], subcond[PREDICATE_KEY](find_parameter(subcond[CONDITION_NAME_KEY], self._parameter_host))))
                 if not result:
+                    pass
                     continue
-
+                else:
+                    continue
             if result:
                 parameter_name = condition[RESULTING_NAME_KEY]
                 display_name_transformer = condition[DISPLAY_NAME_TRANSFORMER_KEY]
                 break
+            else:
+                continue
+        return (parameter_name, display_name_transformer)
 
-        return (
-         parameter_name, display_name_transformer)
-
-    @listens_group("value")
+    @listens_group('value')
     def __on_condition_value_changed(self, _parameter):
         new_content = self._calc_content()
         if new_content != self._cached_content:
@@ -66,15 +58,11 @@ class ParameterSlotDescription(EventObject):
         params_names = set()
         for c in self._conditions:
             params_names.update([cond[CONDITION_NAME_KEY] for cond in c[CONDITIONS_LIST_NAME_KEY]])
-
-        self._ParameterSlotDescription__on_condition_value_changed.replace_subjects([find_parameter(name, self._parameter_host) for name in params_names])
+        self.__on_condition_value_changed.replace_subjects([find_parameter(name, self._parameter_host) for name in params_names])
 
     def if_parameter(self, parameter_name):
-        self._conditions.append({RESULTING_NAME_KEY: (self._default_parameter_name), 
-         DISPLAY_NAME_TRANSFORMER_KEY: (self._display_name_transformer), 
-         CONDITIONS_LIST_NAME_KEY: [
-                                    {CONDITION_NAME_KEY: parameter_name, OPERAND_NAME_KEY: AND}]})
-        self._default_parameter_name = ""
+        self._conditions.append({RESULTING_NAME_KEY: self._default_parameter_name, DISPLAY_NAME_TRANSFORMER_KEY: self._display_name_transformer, CONDITIONS_LIST_NAME_KEY: [{CONDITION_NAME_KEY: parameter_name, OPERAND_NAME_KEY: AND}]})
+        self._default_parameter_name = ''
         self._display_name_transformer = None
         return self
 
@@ -126,7 +114,6 @@ class ParameterSlotDescription(EventObject):
 
     def __str__(self):
         return self._cached_content[0]
-
 
 def use(parameter_name):
     return ParameterSlotDescription().else_use(parameter_name)

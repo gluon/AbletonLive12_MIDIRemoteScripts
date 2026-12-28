@@ -1,10 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/MiniLab_3/mappings.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 3112 bytes
-from __future__ import absolute_import, print_function, unicode_literals
 from ableton.v3.control_surface.mode import select_mode_for_main_view
 from .midi import PAD_TRANSLATION_CHANNEL
 
@@ -41,7 +34,7 @@ def create_mappings(cs):
      'Display_Modes':dict(session=(dict(modes=[
       dict(component="View_Control", scene_encoder="display_encoder"),
       dict(component="Session",
-        scene_0_launch_button="display_encoder_button")],
+        selected_scene_launch_button="display_encoder_button")],
        selector=(select_mode_for_main_view("Session")))),
        arrangement=(dict(modes=[
       dict(component="Transport",

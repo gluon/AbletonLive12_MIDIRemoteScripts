@@ -1,11 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/ableton/v2/control_surface/mode.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 21350 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-from future.utils import iteritems
 from ..base import NamedTuple, depends, infinite_context_manager, is_contextmanager, is_iterable, lazy_attribute, listenable_property, listens, old_hasattr, task
 from . import defaults
 from .component import Component
@@ -16,11 +8,11 @@ from .resource import StackingResource
 def tomode(thing):
     if thing is None:
         return Mode()
-        if isinstance(thing, Mode):
-            return thing
-        if old_hasattr(thing, "set_enabled"):
-            return EnablingMode(thing)
-    elif isinstance(thing, tuple):
+    if isinstance(thing, Mode):
+        return thing
+    if old_hasattr(thing, 'set_enabled'):
+        return EnablingMode(thing)
+    if isinstance(thing, tuple):
         if len(thing) == 2:
             if isinstance(thing[0], Component):
                 if isinstance(thing[1], (Layer, CompoundLayer)):
@@ -124,9 +116,7 @@ class LayerModeBase(Mode):
         self._layer = layer
 
     def _get_component(self):
-        if callable(self._component):
-            return self._component()
-        return self._component
+        return self._component() if callable(self._component) else self._component
 
 
 class LayerMode(LayerModeBase):
@@ -172,9 +162,7 @@ class SetAttributeMode(Mode):
         self._value = value
 
     def _get_object(self):
-        if callable(self._obj):
-            return self._obj()
-        return self._obj
+        return self._obj() if callable(self._obj) else self._obj
 
     def enter_mode(self):
         self._old_value = getattr(self._get_object(), self._attribute, None)
@@ -243,11 +231,10 @@ class ModeButtonControl(ButtonControlBase):
             selected_groups = self._modes_component.get_mode_groups(selected_mode)
             if selected_mode == self._mode_name:
                 self._control_element.set_light(self.mode_selected_color)
+            elif bool(groups & selected_groups):
+                self._control_element.set_light(self.mode_group_active_color)
             else:
-                if bool(groups & selected_groups):
-                    self._control_element.set_light(self.mode_group_active_color)
-                else:
-                    self._control_element.set_light(self.mode_unselected_color)
+                self._control_element.set_light(self.mode_unselected_color)
 
 
 class ModeButtonBehaviour(object):
@@ -381,9 +368,7 @@ class ModesComponent(Component):
     @property
     def selected_groups(self):
         entry = self._mode_map.get(self.selected_mode, None)
-        if entry:
-            return entry.groups
-        return set()
+        return entry.groups if entry else set()
 
     @property
     def active_modes(self):
@@ -423,9 +408,7 @@ class ModesComponent(Component):
 
     def get_mode_groups(self, name):
         entry = self._mode_map.get(name, None)
-        if entry:
-            return entry.groups
-        return set()
+        return entry.groups if entry else set()
 
     def add_mode_button_control(self, mode_name, behaviour):
         colors = {}
@@ -440,9 +423,7 @@ class ModesComponent(Component):
 
     def _get_mode_behaviour(self, name):
         entry = self._mode_map.get(name, None)
-        if entry is not None:
-            return entry.behaviour
-        return self.default_behaviour
+        return entry.behaviour if entry is not None else self.default_behaviour
 
     def get_mode(self, name):
         entry = self._mode_map.get(name, None)
@@ -453,7 +434,7 @@ class ModesComponent(Component):
 
     def _update_mode_buttons(self, selected):
         if self.is_enabled():
-            for name, entry in iteritems(self._mode_map):
+            for (name, entry) in self._mode_map.items():
                 self._get_mode_behaviour(name).update_button(self, name, selected)
 
     @cycle_mode_button.pressed
@@ -498,9 +479,8 @@ class ModesComponent(Component):
         if not self.is_enabled():
             self._last_selected_mode = self.selected_mode
             self._mode_stack.release_all()
-        else:
-            if self._last_selected_mode:
-                self.push_mode(self._last_selected_mode)
+        elif self._last_selected_mode:
+            self.push_mode(self._last_selected_mode)
 
 
 class EnablingModesComponent(ModesComponent):

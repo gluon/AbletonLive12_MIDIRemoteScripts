@@ -1,19 +1,12 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/ableton/v3/control_surface/components/view_control.py
-# Compiled at: 2024-03-11 15:53:16
-# Size of source mod 2**32: 7308 bytes
-from __future__ import absolute_import, print_function, unicode_literals
 from functools import partial
 from typing import cast
 from ...base import EventObject, ObservablePropertyAlias, clamp, depends
-from ...live import all_visible_tracks, scene_index, track_index
+from ...live import action, all_visible_tracks, scene_index, track_index
 from .. import Component
 from ..display import Renderable
 from . import Scrollable, ScrollComponent
 
-class NotifyingViewScroller(Scrollable, EventObject):
+class ViewScroller(Scrollable, EventObject):
     __events__ = ('scrolled', )
 
     def __init__(self, song, scroll_scenes=False, page_size=1, *a, **k):
@@ -44,14 +37,14 @@ class NotifyingViewScroller(Scrollable, EventObject):
     def _scroll_tracks(self, delta):
         tracks = all_visible_tracks()
         new_index = track_index(track_list=tracks) + delta
-        self.song.view.selected_track = tracks[clamp(new_index, 0, len(tracks) - 1)]
-        self.notify_scrolled()
+        if action.select(tracks[clamp(new_index, 0, len(tracks) - 1)]):
+            self.notify_scrolled()
 
     def _scroll_scenes(self, delta):
         scenes = list(self.song.scenes)
         new_index = scene_index() + delta
-        self.song.view.selected_scene = scenes[clamp(new_index, 0, len(scenes) - 1)]
-        self.notify_scrolled()
+        if action.select(scenes[clamp(new_index, 0, len(scenes) - 1)]):
+            self.notify_scrolled()
 
 
 class ViewControlComponent(Component, Renderable):
@@ -59,12 +52,12 @@ class ViewControlComponent(Component, Renderable):
 
     @depends(session_ring=None)
     def __init__(self, name='View_Control', session_ring=None, *a, **k):
-        (super().__init__)(a, name=name, **k)
+        (super().__init__)(*a, name=name, **k)
         self._session_ring = session_ring
 
         def scroller_factory(scroll_scenes=False, **k):
             scroller_type = "Scene" if scroll_scenes else "Track"
-            scroller = NotifyingViewScroller(self.song, scroll_scenes=scroll_scenes, **k)
+            scroller = ViewScroller(self.song, scroll_scenes=scroll_scenes, **k)
             self.register_disconnectable(ObservablePropertyAlias(self,
               property_host=scroller,
               property_name="scrolled",

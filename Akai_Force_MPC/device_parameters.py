@@ -1,14 +1,5 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/Akai_Force_MPC/device_parameters.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 7759 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import map
-from future.moves.itertools import zip_longest
 from past.utils import old_div
-from itertools import chain
+from itertools import chain, zip_longest
 from ableton.v2.base import clamp, is_parameter_bipolar, listens, liveobj_valid
 from ableton.v2.control_surface.components import DisplayingDeviceParameterComponent as DeviceParameterComponentBase
 from ableton.v2.control_surface.control import ButtonControl, ConfigurableTextDisplayControl, SendValueControl, control_list, is_internal_parameter
@@ -58,8 +49,7 @@ class DeviceParameterComponent(DeviceParameterComponentBase):
     @property
     def device_on_off_parameter(self):
         device = self.parameter_provider.device()
-        if liveobj_valid(device):
-            return device.parameters[0]
+        return device.parameters[0] if liveobj_valid(device) else None
 
     def set_name_display_line(self, line):
         super(DeviceParameterComponent, self).set_name_display_line(line)
@@ -98,12 +88,12 @@ class DeviceParameterComponent(DeviceParameterComponentBase):
 
     def _update_parameter_names(self):
         super(DeviceParameterComponent, self)._update_parameter_names()
-        for info, name_data_source in zip_longest(self.parameter_provider.parameters, self._physical_display_parameter_name_data_sources):
+        for (info, name_data_source) in zip_longest(self.parameter_provider.parameters, self._physical_display_parameter_name_data_sources):
             name_data_source.set_display_string(self.info_to_name(info))
 
     def _update_parameter_values(self):
         super(DeviceParameterComponent, self)._update_parameter_values()
-        for parameter, data_source, control, absolute_control in zip_longest(self.parameters, self._physical_display_parameter_value_data_sources, self.controls, self.absolute_controls):
+        for (parameter, data_source, control, absolute_control) in zip_longest(self.parameters, self._physical_display_parameter_value_data_sources, self.controls, self.absolute_controls):
             data_source.set_display_string(self.parameter_to_string(parameter))
             if is_internal_parameter(parameter):
                 value_to_send = convert_parameter_value_to_midi_value(parameter)
@@ -111,7 +101,7 @@ class DeviceParameterComponent(DeviceParameterComponentBase):
                 absolute_control.value = value_to_send
 
     def _connect_parameters(self):
-        for control, absolute_control, display_style_control, parameter_info in zip_longest(self.controls, self.absolute_controls, self.display_style_controls, self._parameter_provider.parameters[None[:NUM_PARAM_CONTROLS]]):
+        for (control, absolute_control, display_style_control, parameter_info) in zip_longest(self.controls, self.absolute_controls, self.display_style_controls, self._parameter_provider.parameters[:NUM_PARAM_CONTROLS]):
             parameter = parameter_info.parameter if parameter_info else None
             control.mapped_parameter = parameter
             absolute_control.mapped_parameter = parameter
@@ -136,13 +126,13 @@ class DeviceParameterComponent(DeviceParameterComponentBase):
 
     def _update_device_enable_button(self):
         on_off = self.device_on_off_parameter
-        self.device_enable_button.color = "DefaultButton.On" if (liveobj_valid(on_off) and on_off.value) else "DefaultButton.Off"
+        self.device_enable_button.color = "DefaultButton.On" if (liveobj_valid(on_off)) and (on_off.value) else "DefaultButton.Off"
 
     def _update_parameter_enable_controls(self):
-        for control, parameter_info in zip_longest(self.parameter_enable_controls, self._parameter_provider.parameters[None[:self.controls.control_count]]):
-            control.value = ON_VALUE if (parameter_info and parameter_info.parameter) else OFF_VALUE
+        for (control, parameter_info) in zip_longest(self.parameter_enable_controls, self._parameter_provider.parameters[:self.controls.control_count]):
+            control.value = ON_VALUE if parameter_info and parameter_info.parameter else OFF_VALUE
 
     def _update_parameter_name_or_value_displays(self):
-        for display, control, name_data_source, value_data_source in zip(self.parameter_name_or_value_displays, self.touch_controls, self._physical_display_parameter_name_data_sources, self._physical_display_parameter_value_data_sources):
+        for (display, control, name_data_source, value_data_source) in zip(self.parameter_name_or_value_displays, self.touch_controls, self._physical_display_parameter_name_data_sources, self._physical_display_parameter_value_data_sources):
             display.set_data_sources([
              value_data_source if control.is_pressed else name_data_source])

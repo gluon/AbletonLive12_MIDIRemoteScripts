@@ -1,24 +1,16 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/Push2/chorus2.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 4178 bytes
-from __future__ import absolute_import, print_function, unicode_literals
+
 from ableton.v2.base import EventObject
 from ableton.v2.control_surface import LiveObjectDecorator, get_parameter_by_name
 from .device_component import ButtonRange, DeviceComponentWithTrackColorViewData
 from .device_options import DeviceOnOffOption
 from .visualisation_settings import VisualisationGuides
 
-class Chorus2DeviceDecorator(LiveObjectDecorator, EventObject):
 
+class Chorus2DeviceDecorator(LiveObjectDecorator, EventObject):
     def __init__(self, *a, **k):
-        (super(Chorus2DeviceDecorator, self).__init__)(*a, **k)
-        self.fb_inv_option = DeviceOnOffOption(name="FB Inv",
-          property_host=(get_parameter_by_name(self, "FB Inv")))
-        self.hpf_enabled_option = DeviceOnOffOption(name="High Pass",
-          property_host=(get_parameter_by_name(self, "HPF Enabled")))
+        super(Chorus2DeviceDecorator, self).__init__(*a, **k)
+        self.fb_inv_option = DeviceOnOffOption(name='FB Invert', property_host=get_parameter_by_name(self, 'FB Invert'))
+        self.hpf_enabled_option = DeviceOnOffOption(name='High Pass', property_host=get_parameter_by_name(self, 'HP Enabled'))
         self.register_disconnectables(self.options)
 
     @property
@@ -31,7 +23,7 @@ class Chorus2DeviceDecorator(LiveObjectDecorator, EventObject):
 
 
 class Chorus2DeviceComponent(DeviceComponentWithTrackColorViewData):
-    LFO_VISUALISATION_CONFIGURATION_IN_BANKS = {0: (ButtonRange(1, 4))}
+    LFO_VISUALISATION_CONFIGURATION_IN_BANKS = {0: ButtonRange(1, 4)}
 
     def _parameter_touched(self, parameter):
         self._update_visualisation_view_data(self._adjustment_view_data)
@@ -44,11 +36,12 @@ class Chorus2DeviceComponent(DeviceComponentWithTrackColorViewData):
         adjusting_lfo = adjusting_lfo_phase = False
         touched_parameters = [self.parameters[button.index] for button in self.parameter_touch_buttons if button.is_pressed]
         for parameter in touched_parameters:
-            if parameter.name == "Offset":
+            if parameter.name == 'Offset':
                 adjusting_lfo_phase = True
-
-        return {'AdjustingLfo':adjusting_lfo, 
-         'AdjustingLfoPhase':adjusting_lfo_phase}
+            else:
+                if parameter.name in ['Rate', 'Amount', 'Shape']:
+                    adjusting_lfo = True
+        return {'AdjustingLfo': adjusting_lfo, 'AdjustingLfoPhase': adjusting_lfo_phase}
 
     def _set_bank_index(self, bank):
         super(Chorus2DeviceComponent, self)._set_bank_index(bank)
@@ -63,20 +56,17 @@ class Chorus2DeviceComponent(DeviceComponentWithTrackColorViewData):
 
     @property
     def _shrink_parameters(self):
-        result = [
-         False] * 8
+        result = [False] * 8
         if self._visualisation_visible:
-            lfo_config = self.LFO_VISUALISATION_CONFIGURATION_IN_BANKS.get(self._bank.index, ButtonRange(-1, -1))
+            lfo_config = self.LFO_VISUALISATION_CONFIGURATION_IN_BANKS.get(self._bank.index, ButtonRange((-1), (-1)))
             for x in range(lfo_config.left_index, lfo_config.right_index + 1):
                 result[x] = True
-
         return result
 
     @property
     def _configuration_view_data(self):
         lfo_left, lfo_right = self._calculate_view_size(self.LFO_VISUALISATION_CONFIGURATION_IN_BANKS)
-        return {'LfoLeft':lfo_left, 
-         'LfoRight':lfo_right}
+        return {'LfoLeft': lfo_left, 'LfoRight': lfo_right}
 
     def _initial_visualisation_view_data(self):
         view_data = super(Chorus2DeviceComponent, self)._initial_visualisation_view_data()
@@ -87,7 +77,6 @@ class Chorus2DeviceComponent(DeviceComponentWithTrackColorViewData):
     def _calculate_view_size(self, configuration):
         if self._bank.index not in configuration:
             return (0, 0)
-        config = configuration[self._bank.index]
-        return (
-         VisualisationGuides.light_left_x(config.left_index),
-         VisualisationGuides.light_right_x(config.right_index))
+        else:
+            config = configuration[self._bank.index]
+            return (VisualisationGuides.light_left_x(config.left_index), VisualisationGuides.light_right_x(config.right_index))

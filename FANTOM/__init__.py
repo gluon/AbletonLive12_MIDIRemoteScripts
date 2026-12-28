@@ -1,12 +1,5 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/FANTOM/__init__.py
-# Compiled at: 2024-03-11 15:53:16
-# Size of source mod 2**32: 2406 bytes
-from __future__ import absolute_import, print_function, unicode_literals
 from ableton.v3.control_surface import ControlSurface, ControlSurfaceSpecification, create_skin
-from ableton.v3.control_surface.capabilities import CONTROLLER_ID_KEY, NOTES_CC, PORTS_KEY, REMOTE, SCRIPT, controller_id, inport, outport
+from ableton.v3.control_surface.capabilities import AUTO_LOAD_KEY, CONTROLLER_ID_KEY, NOTES_CC, PORTS_KEY, REMOTE, SCRIPT, controller_id, inport, outport
 from ableton.v3.control_surface.components import DEFAULT_DRUM_TRANSLATION_CHANNEL
 from ableton.v3.control_surface.legacy_bank_definitions import best_of_banks
 from . import sysex
@@ -28,11 +21,13 @@ def get_capabilities():
                  inport(props=[NOTES_CC]),
                  inport(props=[NOTES_CC, SCRIPT, REMOTE]),
                  outport(props=[NOTES_CC]),
-                 outport(props=[NOTES_CC, SCRIPT, REMOTE])]}
+                 outport(props=[NOTES_CC, SCRIPT, REMOTE])], 
+     
+     AUTO_LOAD_KEY: True}
 
 
 def create_instance(c_instance):
-    return FANTOM(c_instance=c_instance)
+    return FANTOM(specification=Specification, c_instance=c_instance)
 
 
 class Specification(ControlSurfaceSpecification):
@@ -56,9 +51,6 @@ class Specification(ControlSurfaceSpecification):
 
 
 class FANTOM(ControlSurface):
-
-    def __init__(self, *a, **k):
-        (super().__init__)(a, specification=Specification, **k)
 
     def setup(self):
         super().setup()

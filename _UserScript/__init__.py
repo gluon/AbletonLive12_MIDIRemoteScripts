@@ -1,10 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/_UserScript/__init__.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 13024 bytes
-from __future__ import absolute_import, division, print_function, unicode_literals
 import logging, os
 from ast import parse
 from configparser import ConfigParser
@@ -12,7 +5,7 @@ from functools import partial
 from _Generic.GenericScript import TRANSPORT_BUTTON_SPECIFICATIONS, GenericScript
 from ableton.v3.control_surface import MapMode
 from .DeviceComponent import DeviceComponent
-map_modes = {k: v for k, v in vars(MapMode).items() if not callable(v)}
+map_modes = {k: v for k, v in vars(MapMode).items() if k[:1] != "_" if not callable(v)}
 logger = logging.getLogger(__name__)
 HIDE_SCRIPT = True
 
@@ -41,11 +34,7 @@ def parse_int(config_parser, integer_range, section_name, option_name):
             if option_value in range(integer_range):
                 integer = option_value
         except ValueError as e:
-            try:
-                logger.error("Error while parsing integer value %s", str(e))
-            finally:
-                e = None
-                del e
+            logger.error("Error while parsing integer value %s", str(e))
 
     return integer
 
@@ -70,18 +59,18 @@ def create_instance(c_instance, user_path=''):
             trackarm_controls = [
              -1] * 8
             bank_controls = {
-             'ONOFF': -1, 
-             'TOGGLELOCK': -1, 
-             'NEXTBANK': -1, 
-             'PREVBANK': -1, 
-             'BANK1': -1, 
-             'BANK2': -1, 
-             'BANK3': -1, 
-             'BANK4': -1, 
-             'BANK5': -1, 
-             'BANK6': -1, 
-             'BANK7': -1, 
-             'BANK8': -1}
+              'ONOFF': -1,
+              'TOGGLELOCK': -1,
+              'NEXTBANK': -1,
+              'PREVBANK': -1,
+              'BANK1': -1,
+              'BANK2': -1,
+              'BANK3': -1,
+              'BANK4': -1,
+              'BANK5': -1,
+              'BANK6': -1,
+              'BANK7': -1,
+              'BANK8': -1}
             controller_descriptions = {"CHANNEL": (-1)}
             mixer_options = {'NUMSENDS':2, 
              'INVERTMUTELEDS':True, 
@@ -128,15 +117,14 @@ def create_instance(c_instance, user_path=''):
                             option_name = "Pad{}Channel".format(pad + 1)
                             if config_parser.has_option("Globals", option_name):
                                 channel = config_parser.getint("Globals", option_name)
-                    if channel == -1:
-                        if controller_descriptions["CHANNEL"] != -1:
-                            channel = controller_descriptions["CHANNEL"]
-                        if channel in range(16):
-                            pad_info.append(pad % 4)
-                            pad_info.append(pad // 4)
-                            pad_info.append(note)
-                            pad_info.append(channel)
-                            pad_translation.append(tuple(pad_info))
+                            if channel == -1 and controller_descriptions["CHANNEL"] != -1:
+                                channel = controller_descriptions["CHANNEL"]
+                            if channel in range(16):
+                                pad_info.append(pad % 4)
+                                pad_info.append(pad // 4)
+                                pad_info.append(note)
+                                pad_info.append(channel)
+                                pad_translation.append(tuple(pad_info))
 
                 if len(pad_translation) > 0:
                     controller_descriptions["PAD_TRANSLATION"] = tuple(pad_translation)
@@ -150,9 +138,8 @@ def create_instance(c_instance, user_path=''):
                 volume_map_mode = parse_map_mode(config_parser, "MixerControls", "VolumeMapMode")
                 mixer_options["SENDMAPMODE"] = parse_map_mode(config_parser, "MixerControls", "SendsMapMode")
                 mixer_options["CROSSFADERMAPMODE"] = parse_map_mode(config_parser, "MixerControls", "CrossfaderMapMode")
-                if config_parser.has_option("MixerControls", "MixerButtonsToggle"):
-                    if not config_parser.getboolean("MixerControls", "MixerButtonsToggle"):
-                        mixer_options["NOTOGGLE"] = True
+                if config_parser.has_option("MixerControls", "MixerButtonsToggle") and not config_parser.getboolean("MixerControls", "MixerButtonsToggle"):
+                    mixer_options["NOTOGGLE"] = True
                 if config_parser.has_option("MixerControls", "InvertMuteButtonFeedback"):
                     mixer_options["INVERTMUTELEDS"] = config_parser.getboolean("MixerControls", "InvertMuteButtonFeedback")
                 mixer_options["NEXTBANK"] = parse_identifier("MixerControls", "NextBankButton")
@@ -175,14 +162,15 @@ def create_instance(c_instance, user_path=''):
         else:
             pass
     else:
-        return type(get_name_for_script(user_path), (GenericScript,), {})(c_instance,
-          device_map_mode,
-          volume_map_mode,
-          (tuple(device_controls)),
-          transport_controls,
-          (tuple(volume_controls)),
-          (tuple(trackarm_controls)),
-          bank_controls,
-          controller_descriptions,
-          mixer_options,
-          device_component_class=DeviceComponent)
+        pass
+    return type(get_name_for_script(user_path), (GenericScript,), {})(c_instance,
+      device_map_mode,
+      volume_map_mode,
+      (tuple(device_controls)),
+      transport_controls,
+      (tuple(volume_controls)),
+      (tuple(trackarm_controls)),
+      bank_controls,
+      controller_descriptions,
+      mixer_options,
+      device_component_class=DeviceComponent)

@@ -1,11 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/Push2/drum_group_component.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 10295 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import filter, object
 from ableton.v2.base import EventObject, flatten, listenable_property, listens, listens_group, liveobj_valid, old_hasattr
 from ableton.v2.control_surface import find_instrument_devices
 from ableton.v2.control_surface.control import ButtonControl
@@ -107,24 +99,19 @@ class DrumPadColorNotifier(EventObject):
 
     @listenable_property
     def note_colors(self):
-
         def get_track_color_index():
             parent_track = find_parent_track(self._drum_group)
-            if liveobj_valid(parent_track):
-                return parent_track.color_index
-            return -1
-
-        colors = [
-         -1] * 128
+            return parent_track.color_index if liveobj_valid(parent_track) else -1
+        colors = [-1] * 128
         if self.has_drum_group:
             track_color_index = None
             for pad in self._drum_group.drum_pads:
                 if pad.chains and liveobj_valid(pad.chains[0]):
                     colors[pad.note] = pad.chains[0].color_index
-                elif track_color_index is None:
-                    track_color_index = get_track_color_index()
-                colors[pad.note] = track_color_index
-
+                else:
+                    if track_color_index is None:
+                        track_color_index = get_track_color_index()
+                    colors[pad.note] = track_color_index
         return colors
 
     def _update_drum_group_listeners(self):
@@ -171,11 +158,10 @@ class DrumGroupComponent(DrumGroupComponentBase):
                 self._tracks_provider.scroll_into_view(drum_pad.chains[0])
 
     def _on_matrix_pressed(self, button):
-        if self.select_color_button.is_pressed:
-            if self._color_chooser is not None:
-                pad = self._pad_for_button(button)
-                if liveobj_valid(pad) and pad.chains and liveobj_valid(pad.chains[0]):
-                    self._color_chooser.object = DrumPadColorAdapter(pad)
+        if self.select_color_button.is_pressed and self._color_chooser is not None:
+            pad = self._pad_for_button(button)
+            if liveobj_valid(pad) and pad.chains and liveobj_valid(pad.chains[0]):
+                self._color_chooser.object = DrumPadColorAdapter(pad)
             else:
                 self.show_notification("Cannot color an empty drum pad")
         else:

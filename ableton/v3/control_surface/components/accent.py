@@ -1,10 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/ableton/v3/control_surface/components/accent.py
-# Compiled at: 2024-03-11 15:53:16
-# Size of source mod 2**32: 1513 bytes
-from __future__ import absolute_import, print_function, unicode_literals
 from ...base import depends, listenable_property
 from .. import Component
 from ..controls import ToggleButtonControl
@@ -15,9 +8,9 @@ class AccentComponent(Component, Renderable):
 
     @depends(full_velocity=None)
     def __init__(self, name='Accent', full_velocity=None, *a, **k):
-        (super().__init__)(a, name=name, **k)
+        (super().__init__)(*a, name=name, **k)
         self._full_velocity = full_velocity
-        self.accent_button.connect_property(self, "activated")
+        self.accent_button.connect_property(self, 'activated')
 
     @listenable_property
     def activated(self):
@@ -33,3 +26,8 @@ class AccentComponent(Component, Renderable):
     @accent_button.released_delayed
     def accent_button(self, _):
         self.activated = False
+
+    def update(self):
+        super().update()
+        if self._full_velocity.enabled != self.accent_button.is_on:
+            self._full_velocity.enabled = self.accent_button.is_on

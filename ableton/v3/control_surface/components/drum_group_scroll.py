@@ -1,10 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/ableton/v3/control_surface/components/drum_group_scroll.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 2582 bytes
-from __future__ import absolute_import, print_function, unicode_literals
 from ...live import liveobj_valid
 from ..display import Renderable
 from .page import Pageable, PageComponent
@@ -17,7 +10,7 @@ class DrumGroupScrollComponent(PageComponent, Pageable, Renderable):
 
     def __init__(self, name='Drum_Group_Scroll', *a, **k):
         self._drum_group_device = None
-        (super().__init__)(a, name=name, scroll_skin_name="DrumGroup.Scroll", **k)
+        (super().__init__)(*a, name=name, scroll_skin_name="DrumGroup.Scroll", **k)
 
     def set_scroll_encoder(self, encoder):
         self._position_scroll.set_scroll_encoder(encoder)

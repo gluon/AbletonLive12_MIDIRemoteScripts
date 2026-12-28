@@ -1,12 +1,5 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/ableton/v3/control_surface/components/auto_arm.py
-# Compiled at: 2024-03-11 15:53:16
-# Size of source mod 2**32: 3482 bytes
-from __future__ import absolute_import, print_function, unicode_literals
 from ...base import depends, listens, listens_group, task
-from ...live import any_track_armed, liveobj_changed, liveobj_valid
+from ...live import liveobj_changed, liveobj_valid
 from .. import Component
 
 def track_can_be_auto_armed(track):
@@ -17,10 +10,12 @@ class AutoArmComponent(Component):
 
     @depends(target_track=None)
     def __init__(self, name='Auto_Arm', target_track=None, *a, **k):
-        (super().__init__)(a, name=name, **k)
+        (super().__init__)(*a, name=name, **k)
         self._target_track = target_track
         self._auto_arm_target = None
         self._update_auto_arm_task = self._tasks.add(task.run(self._update_auto_arm))
+        self.register_slot(self.application, self.update, "control_surfaces")
+        self.register_slot(self.song, self.update, "exclusive_arm")
         self.register_slot(self._target_track, self.update, "target_track")
         self._AutoArmComponent__on_tracks_changed.subject = self.song
         self._AutoArmComponent__on_tracks_changed()
@@ -33,8 +28,15 @@ class AutoArmComponent(Component):
         super().update()
         self._update_auto_arm()
 
+    @property
+    def needs_restore_auto_arm(self):
+        song = self.song
+        exclusive_arm = song.exclusive_arm
+        target_track = self._target_track.target_track
+        return self.is_enabled() and track_can_be_auto_armed(target_track) and not target_track.arm and any(filter((lambda track: (exclusive_arm or track_can_be_auto_armed(track)) and track.can_be_armed and track.arm), song.tracks))
+
     def _can_auto_arm(self):
-        return self.is_enabled() and not any_track_armed()
+        return self.is_enabled() and self.application.number_of_push_apps_running == 0 and not self.needs_restore_auto_arm
 
     def _auto_arm_target_changed(self, target_track):
         return liveobj_changed(target_track, self._auto_arm_target) or not track_can_be_auto_armed(self._auto_arm_target)

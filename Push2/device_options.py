@@ -1,10 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/Push2/device_options.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 4983 bytes
-from __future__ import absolute_import, print_function, unicode_literals
 from Live import DeviceParameter
 from ableton.v2.base import EventObject, Slot, clamp, const, listenable_property, listens, liveobj_valid
 
@@ -42,7 +35,7 @@ class DeviceTriggerOption(EventObject):
 class DeviceSwitchOption(DeviceTriggerOption):
 
     def __init__(self, labels=None, parameter=None, *a, **k):
-        (super(DeviceSwitchOption, self).__init__)(a, callback=self.cycle_index, **k)
+        (super(DeviceSwitchOption, self).__init__)(*a, callback=self.cycle_index, **k)
         self._custom_labels = labels
         self.set_parameter(parameter)
 
@@ -63,9 +56,7 @@ class DeviceSwitchOption(DeviceTriggerOption):
 
     @listenable_property
     def active_index(self):
-        if liveobj_valid(self._parameter):
-            return clamp(int(self._parameter.value), 0, self._num_items - 1)
-        return 0
+        return clamp(int(self._parameter.value), 0, self._num_items - 1) if liveobj_valid(self._parameter) else 0
 
     @listens("value")
     def __on_value_changed(self):
@@ -73,9 +64,7 @@ class DeviceSwitchOption(DeviceTriggerOption):
 
     @property
     def labels(self):
-        if self._custom_labels is not None:
-            return self._custom_labels
-        return self._parameter_labels
+        return self._custom_labels if self._custom_labels is not None else self._parameter_labels
 
     def cycle_index(self):
         if liveobj_valid(self._parameter):
@@ -87,7 +76,7 @@ class DeviceOnOffOption(DeviceTriggerOption):
     OFF_LABEL = "Off"
 
     def __init__(self, name=None, property_host=None, value_property_name='value', state_property_name='state', *a, **k):
-        (super(DeviceOnOffOption, self).__init__)(a, callback=self.cycle_index, name=name, **k)
+        (super(DeviceOnOffOption, self).__init__)(*a, callback=self.cycle_index, name=name, **k)
         self._value_property_name = value_property_name
         self._state_property_name = state_property_name
         self.set_property_host(property_host)
@@ -104,9 +93,7 @@ class DeviceOnOffOption(DeviceTriggerOption):
           listener=notify_index_and_default_label))
 
     def _property_value(self):
-        if liveobj_valid(self._property_host):
-            return getattr(self._property_host, self._value_property_name, False)
-        return False
+        return getattr(self._property_host, self._value_property_name, False) if liveobj_valid(self._property_host) else False
 
     def _is_active(self):
         return super(DeviceOnOffOption, self)._is_active() and liveobj_valid(self._property_host) and getattr(self._property_host, self._state_property_name, 0) == DeviceParameter.ParameterState.enabled

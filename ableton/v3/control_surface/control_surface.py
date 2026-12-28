@@ -1,10 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/ableton/v3/control_surface/control_surface.py
-# Compiled at: 2024-03-11 15:53:16
-# Size of source mod 2**32: 20413 bytes
-from __future__ import absolute_import, print_function, unicode_literals
 from contextlib import contextmanager, nullcontext
 from ableton.v2.control_surface import SimpleControlSurface
 from ..base import const, find_if, inject, lazy_attribute, listens
@@ -13,12 +6,11 @@ from . import CompoundElement, DeviceBankRegistry, NotifyingControlElement
 from .components import BackgroundComponent, DrumGroupComponent, SessionComponent, SlicedSimplerComponent, ViewControlComponent
 from .consts import M4L_PRIORITY
 from .control_surface_mapping import ControlSurfaceMappingMixin
-from .display import Display, Renderable
-from display.view.util import suppress_notifications
+from .display import Display, Renderable, State
+from .display.view.util import suppress_notifications
 from .identification import IdentificationComponent
 from .instrument_finder import InstrumentFinderComponent
 from .layer import Layer
-from .session_ring_selection_linking import SessionRingSelectionLinking
 
 def create_control_surface(name=None, specification=None, c_instance=None):
     return type(name, (ControlSurface,), {})(specification, c_instance=c_instance)
@@ -27,7 +19,7 @@ def create_control_surface(name=None, specification=None, c_instance=None):
 class ControlSurface(SimpleControlSurface, ControlSurfaceMappingMixin):
 
     def __init__(self, specification=None, *a, **k):
-        (super().__init__)(a, specification=specification, **k)
+        (super().__init__)(*a, specification=specification, **k)
         is_identifiable = specification.identity_response_id_bytes is not None or specification.custom_identity_response is not None
         self.specification = specification
         self.device_provider = None
@@ -40,7 +32,9 @@ class ControlSurface(SimpleControlSurface, ControlSurfaceMappingMixin):
         self._deferring_render_and_update_display = nullcontext
         self._drum_group_component = None
         self._sliced_simpler_component = None
+        self.display_state = State()
         self._control_surface_injector.update(react=(const(self.react)),
+          display_state=(const(self.display_state)),
           notifications=(const(specification.display_specification.notifications)),
           suppress_notifications=(lambda: self._suppress_notifications))
         with inject(skin=(const(specification.control_surface_skin))).everywhere():
@@ -124,6 +118,9 @@ class ControlSurface(SimpleControlSurface, ControlSurfaceMappingMixin):
                 with self.component_guard():
                     self.device_bank_registry.set_device_bank(device, bank_index)
 
+    def identification_state_changed(self, state):
+        pass
+
     def target_track_changed(self, target_track):
         pass
 
@@ -192,7 +189,12 @@ class ControlSurface(SimpleControlSurface, ControlSurfaceMappingMixin):
     def _create_elements(specification):
         return specification.elements_type()
 
-    def _create_backgroundParse error at or near `LOAD_DICTCOMP' instruction at offset 4
+    def _create_background(self, priority):
+        layer_dict = {c.name: c for c in self._controls if isinstance(c, NotifyingControlElement) and not isinstance(c, CompoundElement) and self._should_include_element_in_background(c)}
+        layer_dict["priority"] = priority
+        background = BackgroundComponent(is_enabled=False, layer=Layer(**layer_dict))
+        background.set_enabled(True)
+        return background
 
     def _create_identification(self, specification):
         identification = IdentificationComponent(identity_request=(specification.identity_request),
@@ -233,9 +235,9 @@ class ControlSurface(SimpleControlSurface, ControlSurfaceMappingMixin):
     def _create_extended_injector(self):
         inject_dict = {'full_velocity':const(self._c_instance.full_velocity), 
          'target_track':const(self._target_track), 
-         'session_ring':lambda: self._create_session_ring, 
-         'device_provider':lambda: self._create_device_provider, 
-         'device_bank_registry':lambda: self._create_device_bank_registry, 
+         'session_ring':lambda: (self._create_session_ring), 
+         'device_provider':lambda: (self._create_device_provider), 
+         'device_bank_registry':lambda: (self._create_device_bank_registry), 
          'toggle_lock':const(self._c_instance.toggle_lock), 
          'playhead':const(self._c_instance.playhead)}
         inject_dict.update(self._get_additional_dependencies() or {})
@@ -257,7 +259,7 @@ class ControlSurface(SimpleControlSurface, ControlSurfaceMappingMixin):
             link_to_tracks = self.specification.link_session_ring_to_track_selection
             link_to_scenes = self.specification.link_session_ring_to_scene_selection
             if link_to_tracks or link_to_scenes:
-                self.session_ring_selection_linking = self.register_disconnectable(SessionRingSelectionLinking(selection_changed_notifier=component,
+                self.session_ring_selection_linking = self.register_disconnectable(self.specification.session_ring_selection_linking_type(selection_changed_notifier=component,
                   link_to_track_selection=link_to_tracks,
                   link_to_scene_selection=link_to_scenes))
 
@@ -318,3 +320,4 @@ class ControlSurface(SimpleControlSurface, ControlSurfaceMappingMixin):
         if self._can_enable_session_ring:
             self._session_ring.set_enabled(is_identified)
         self._update_auto_arm()
+        self.identification_state_changed(self._identification.is_identified)

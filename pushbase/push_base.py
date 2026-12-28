@@ -1,11 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/pushbase/push_base.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 76504 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range
 from past.utils import old_div
 from contextlib import contextmanager
 from functools import partial
@@ -267,7 +259,7 @@ class PushBase(ControlSurface):
 
     def _create_alternating_layout_modes_for_levels_and_loop(self, mode='drum', add_touch_strip=False, default_mode=None, alternative_mode=None):
         base_component = getattr(self, "_%s_component" % mode)
-        base_layer = Layer(matrix=(self.elements.matrix.submatrix[(None[:4], 4[:8])]), page_strip="touch_strip_control", scroll_strip=(self._with_shift("touch_strip_control")), accent_button="accent_button", full_velocity="full_velocity_element") if add_touch_strip else Layer(matrix=(self.elements.matrix.submatrix[(None[:4], 4[:8])]))
+        base_layer = Layer(matrix=(self.elements.matrix.submatrix[:4, 4:8]), page_strip="touch_strip_control", scroll_strip=(self._with_shift("touch_strip_control")), accent_button="accent_button", full_velocity="full_velocity_element") if add_touch_strip else Layer(matrix=(self.elements.matrix.submatrix[:4, 4:8]))
         sequencer = getattr(self, "_%s_step_sequencer" % mode)
         velocity_levels = getattr(self, "_%s_velocity_levels" % mode)
         alternating_layouts = MessengerModesComponent(muted=True, is_enabled=False)
@@ -275,10 +267,10 @@ class PushBase(ControlSurface):
           [
          sequencer,
          self._note_editor_settings_component,
-         AddLayerMode(sequencer, Layer(loop_selector_matrix=(self.elements.double_press_matrix.submatrix[(
-          4[:8], 4[:8])]),
-           short_loop_selector_matrix=(self.elements.double_press_event_matrix.submatrix[(
-          4[:8], 4[:8])]))),
+         AddLayerMode(sequencer, Layer(loop_selector_matrix=(self.elements.double_press_matrix.submatrix[
+          4:8, 4:8]),
+           short_loop_selector_matrix=(self.elements.double_press_event_matrix.submatrix[
+          4:8, 4:8]))),
          AddLayerMode(base_component, base_layer)],
           message=(consts.MessageBoxText.ALTERNATE_LOOP_SELECTOR),
           default_mode=default_mode,
@@ -289,7 +281,7 @@ class PushBase(ControlSurface):
          self._note_editor_settings_component,
          velocity_levels,
          AddLayerMode(base_component, base_layer),
-         AddLayerMode(velocity_levels, Layer(matrix=(self.elements.matrix.submatrix[(4[:8], 4[:8])])))],
+         AddLayerMode(velocity_levels, Layer(matrix=(self.elements.matrix.submatrix[4:8, 4:8])))],
           message=(consts.MessageBoxText.ALTERNATE_16_VELOCITIES),
           default_mode=default_mode,
           alternative_mode=alternative_mode)
@@ -302,9 +294,9 @@ class PushBase(ControlSurface):
           clip_creator=(self._clip_creator),
           name=(mode.title() + "_Pad_Loop_Selector"),
           is_enabled=False,
-          layer=Layer(loop_selector_matrix=(self.elements.double_press_matrix.submatrix[(None[:None], 0)]),
-          short_loop_selector_matrix=(self.elements.double_press_event_matrix.submatrix[(None[:None],
-         0)])),
+          layer=Layer(loop_selector_matrix=(self.elements.double_press_matrix.submatrix[:, 0]),
+          short_loop_selector_matrix=(self.elements.double_press_event_matrix.submatrix[:,
+         0])),
           default_size=8)
         alternating_layouts = MessengerModesComponent(muted=True, is_enabled=False)
         alternating_layouts.add_mode("64pads",
@@ -315,7 +307,7 @@ class PushBase(ControlSurface):
         alternating_layouts.add_mode("56pads_loop",
           ([
          loop_selector,
-         AddLayerMode(base_component, Layer(matrix=(self.elements.matrix.submatrix[(None[:None], 1[:None])])))] + touch_strip_modes),
+         AddLayerMode(base_component, Layer(matrix=(self.elements.matrix.submatrix[:, 1:])))] + touch_strip_modes),
           message=(consts.MessageBoxText.ALTERNATE_56_PADS),
           default_mode=default_mode,
           alternative_mode=alternative_mode)
@@ -462,16 +454,14 @@ class PushBase(ControlSurface):
         if note_mode == "instrument":
             mode = {'play':(self._instrument).play_modes,  'sequence':(self._instrument).sequence_modes, 
              'split_melodic_sequencer':self._split_sequencer_mode}.get(self._instrument.selected_mode, None)
+        elif note_mode == "drums":
+            mode = {'64pads':self._drum_64pads_modes,  'sequencer_loop':self._drum_loop_modes, 
+             'sequencer_velocity_levels':self._drum_velocity_levels_modes}.get(self._drum_modes.selected_mode, None)
+        elif note_mode == "slicing":
+            mode = {'64pads':self._slicing_64pads_modes,  'sequencer_loop':self._slicing_loop_modes, 
+             'sequencer_velocity_levels':self._slicing_velocity_levels_modes}.get(self._slicing_modes.selected_mode, None)
         else:
-            if note_mode == "drums":
-                mode = {'64pads':self._drum_64pads_modes,  'sequencer_loop':self._drum_loop_modes, 
-                 'sequencer_velocity_levels':self._drum_velocity_levels_modes}.get(self._drum_modes.selected_mode, None)
-            else:
-                if note_mode == "slicing":
-                    mode = {'64pads':self._slicing_64pads_modes,  'sequencer_loop':self._slicing_loop_modes, 
-                     'sequencer_velocity_levels':self._slicing_velocity_levels_modes}.get(self._slicing_modes.selected_mode, None)
-                else:
-                    mode = None
+            mode = None
         return mode
 
     def _create_note_mode(self):
@@ -690,7 +680,7 @@ class PushBase(ControlSurface):
         self._PushBase__on_fixed_length_legato_launch_changed.subject = self._fixed_length_setting
         self._fixed_length = FixedLengthComponent(fixed_length_setting=(self._fixed_length_setting))
         self._fixed_length.layer = Layer(fixed_length_toggle_button="fixed_length_button")
-        length, _ = self._fixed_length_setting.get_selected_length(self.song)
+        (length, _) = self._fixed_length_setting.get_selected_length(self.song)
         self._clip_creator.fixed_length = length
 
     def _create_session_recording(self):
@@ -746,7 +736,7 @@ class PushBase(ControlSurface):
           is_enabled=False)
 
     def _create_clip_loop_layer(self):
-        return Layer(encoders=(self.elements.global_param_controls.submatrix[(None[:4], None[:None])]),
+        return Layer(encoders=(self.elements.global_param_controls.submatrix[:4, :]),
           shift_button="shift_button")
 
     def _create_clip_audio_layer(self):
@@ -784,9 +774,8 @@ class PushBase(ControlSurface):
         editor_setting = None
         if mode == "clip":
             editor_setting = "note_settings"
-        else:
-            if mode in self._automateable_main_modes():
-                editor_setting = "automation"
+        elif mode in self._automateable_main_modes():
+            editor_setting = "automation"
         self._note_editor_settings_component.selected_setting = editor_setting
         self._note_editor_settings_component.update_view_state_based_on_selected_setting(editor_setting)
 
@@ -811,7 +800,7 @@ class PushBase(ControlSurface):
           mute_button="global_mute_button",
           quantization_buttons="side_buttons",
           note_editor_matrices=(ButtonMatrixElement([
-         [self.elements.matrix.submatrix[(None[:None], 7 - row)] for row in range(8)]])),
+         [self.elements.matrix.submatrix[:, 7 - row] for row in range(8)]])),
           duplicate_button="duplicate_button",
           delete_button="delete_button")
 
@@ -819,11 +808,11 @@ class PushBase(ControlSurface):
         return Layer(playhead="playhead_element",
           mute_button="global_mute_button",
           quantization_buttons="side_buttons",
-          loop_selector_matrix=(self.elements.double_press_matrix.submatrix[(None[:None], 0)]),
-          short_loop_selector_matrix=(self.elements.double_press_event_matrix.submatrix[(None[:None],
-         0)]),
+          loop_selector_matrix=(self.elements.double_press_matrix.submatrix[:, 0]),
+          short_loop_selector_matrix=(self.elements.double_press_event_matrix.submatrix[:,
+         0]),
           note_editor_matrices=(ButtonMatrixElement([
-         [self.elements.matrix.submatrix[(None[:None], 7 - row)] for row in range(7)]])),
+         [self.elements.matrix.submatrix[:, 7 - row] for row in range(7)]])),
           duplicate_button="duplicate_button",
           delete_button="delete_button")
 
@@ -831,9 +820,9 @@ class PushBase(ControlSurface):
         return Layer(playhead="playhead_element",
           mute_button="global_mute_button",
           quantization_buttons="side_buttons",
-          loop_selector_matrix=(self.elements.double_press_matrix.submatrix[(None[:None], 0)]),
-          short_loop_selector_matrix=(self.elements.double_press_event_matrix.submatrix[(None[:None],
-         0)]),
+          loop_selector_matrix=(self.elements.double_press_matrix.submatrix[:, 0]),
+          short_loop_selector_matrix=(self.elements.double_press_event_matrix.submatrix[:,
+         0]),
           duplicate_button="duplicate_button",
           delete_button="delete_button")
 
@@ -883,7 +872,7 @@ class PushBase(ControlSurface):
         return Layer(playhead="playhead_element",
           full_velocity="full_velocity_element",
           accent_button="accent_button",
-          button_matrix=(self.elements.matrix.submatrix[(None[:8], None[:4])]),
+          button_matrix=(self.elements.matrix.submatrix[:8, :4]),
           quantization_buttons="side_buttons",
           solo_button="global_solo_button",
           select_button="select_button",
@@ -895,7 +884,7 @@ class PushBase(ControlSurface):
         return Layer(playhead="playhead_element",
           full_velocity="full_velocity_element",
           accent_button="accent_button",
-          button_matrix=(self.elements.matrix.submatrix[(None[:8], None[:4])]),
+          button_matrix=(self.elements.matrix.submatrix[:8, :4]),
           quantization_buttons="side_buttons",
           delete_button="delete_button",
           mute_button="global_mute_button",
@@ -917,7 +906,7 @@ class PushBase(ControlSurface):
           octave_down_button="octave_down_button",
           scale_up_button=(self._with_shift("octave_up_button")),
           scale_down_button=(self._with_shift("octave_down_button")),
-          matrix=(self.elements.matrix.submatrix[(None[:8], 4[:8])]),
+          matrix=(self.elements.matrix.submatrix[:8, 4:8]),
           aftertouch_control="aftertouch_control",
           delete_button="delete_button",
           select_button="select_button"))
@@ -937,10 +926,10 @@ class PushBase(ControlSurface):
         self._split_sequencer_mode.add_mode("alternative",
           [
          self._split_melodic_sequencer,
-         AddLayerMode(self._split_melodic_sequencer, Layer(loop_selector_matrix=(self.elements.double_press_matrix.submatrix[(None[:None],
-          4)]),
-           short_loop_selector_matrix=(self.elements.double_press_event_matrix.submatrix[(None[:None],
-          4)])))],
+         AddLayerMode(self._split_melodic_sequencer, Layer(loop_selector_matrix=(self.elements.double_press_matrix.submatrix[:,
+          4]),
+           short_loop_selector_matrix=(self.elements.double_press_event_matrix.submatrix[:,
+          4])))],
           message=(consts.MessageBoxText.LAYOUT_MELODIC_32_PADS_LOOP_SELECTOR),
           default_mode="default",
           alternative_mode="alternative")
@@ -988,7 +977,7 @@ class PushBase(ControlSurface):
         return Layer(playhead="playhead_element",
           full_velocity="full_velocity_element",
           accent_button="accent_button",
-          button_matrix=(self.elements.matrix.submatrix[(None[:8], None[:4])]),
+          button_matrix=(self.elements.matrix.submatrix[:8, :4]),
           quantization_buttons="side_buttons",
           select_button="select_button",
           duplicate_button="duplicate_button",
@@ -1224,17 +1213,15 @@ class PushBase(ControlSurface):
     def _save_default_note_layout(self, track):
         if self._note_modes.selected_mode == "drums":
             track.set_data("push-selected-note-mode", "sequencer_loop")
-        else:
-            if self._note_modes.selected_mode == "slicing":
-                track.set_data("push-selected-note-mode", "64pads")
-            else:
-                if self._note_modes.selected_mode == "instrument":
-                    track.set_data("push-selected-note-mode", "play")
+        elif self._note_modes.selected_mode == "slicing":
+            track.set_data("push-selected-note-mode", "64pads")
+        elif self._note_modes.selected_mode == "instrument":
+            track.set_data("push-selected-note-mode", "play")
 
     def _load_alternative_note_layout(self):
         current_alternative_mode = self._get_current_alternative_layout_mode()
         if current_alternative_mode:
-            default_mode, alternative_mode = current_alternative_mode.get_default_mode_and_alternative_mode()
+            (default_mode, alternative_mode) = current_alternative_mode.get_default_mode_and_alternative_mode()
             if self.song.view.selected_track.get_data("alternative_mode_locked", False) and alternative_mode:
                 current_alternative_mode.selected_mode = alternative_mode
                 self._note_layout_switcher.cycle_button.color = "DefaultButton.Alert"
@@ -1245,17 +1232,15 @@ class PushBase(ControlSurface):
             self._note_layout_switcher.cycle_button.color = "DefaultButton.On"
 
     def _load_saved_note_layout(self, track, saved_mode):
-        drum_device, sliced_simpler = self._percussion_instruments_for_track(track)
+        (drum_device, sliced_simpler) = self._percussion_instruments_for_track(track)
         self._drum_component.set_drum_group_device(drum_device)
         self._slicing_component.set_simpler(sliced_simpler)
         if liveobj_valid(drum_device) and saved_mode in self._drum_modes.modes:
             self._drum_modes.selected_mode = saved_mode
-        else:
-            if liveobj_valid(sliced_simpler) and saved_mode in self._slicing_modes.modes:
-                self._slicing_modes.selected_mode = saved_mode
-            else:
-                if saved_mode in self._instrument.modes:
-                    self._instrument.selected_mode = saved_mode
+        elif liveobj_valid(sliced_simpler) and saved_mode in self._slicing_modes.modes:
+            self._slicing_modes.selected_mode = saved_mode
+        elif saved_mode in self._instrument.modes:
+            self._instrument.selected_mode = saved_mode
         self._load_alternative_note_layout()
 
     def recall_or_save_note_layout(self, mode=None):
@@ -1282,7 +1267,8 @@ class PushBase(ControlSurface):
         self._select_note_mode()
 
     def _send_midi(self, midi_event_bytes, optimized=True):
-        return self._suppress_sysex and midi.is_sysex(midi_event_bytes) or super(PushBase, self)._send_midi(midi_event_bytes, optimized)
+        if not (self._suppress_sysex and midi.is_sysex(midi_event_bytes)):
+            return super(PushBase, self)._send_midi(midi_event_bytes, optimized)
 
     def _update_playhead_color(self, color):
         self._instrument.playhead_color = color
@@ -1339,13 +1325,30 @@ class PushBase(ControlSurface):
     def __on_percussion_instrument_changed(self):
         self._select_note_mode()
 
-    def _select_note_modeParse error at or near `JUMP_FORWARD' instruction at offset 100
+    def _select_note_mode(self):
+        track = self.song.view.selected_track
+        (drum_device, sliced_simpler) = self._percussion_instruments_for_track(track)
+        self._drum_component.set_drum_group_device(drum_device)
+        self._slicing_component.set_simpler(sliced_simpler)
+        if track == None or track.is_foldable or track in self.song.return_tracks or track == self.song.master_track or track.is_frozen:
+            self._note_modes.selected_mode = "disabled"
+        elif track and track.has_audio_input:
+            self._note_modes.selected_mode = "looper"
+        elif drum_device:
+            self._note_modes.selected_mode = "drums"
+        elif sliced_simpler:
+            self._note_modes.selected_mode = "slicing"
+        else:
+            self._note_modes.selected_mode = "instrument"
+        self.recall_or_save_note_layout()
+        self.reset_controlled_track()
 
     def _percussion_instruments_for_track(self, track):
         self._percussion_instrument_finder.device_parent = track
         drum_device = self._percussion_instrument_finder.drum_group
         sliced_simpler = self._percussion_instrument_finder.sliced_simpler
-        return (drum_device, sliced_simpler)
+        return (
+         drum_device, sliced_simpler)
 
     def _setup_accidental_touch_prevention(self):
         self._accidental_touch_prevention_layer = BackgroundLayer("tempo_control_tap",

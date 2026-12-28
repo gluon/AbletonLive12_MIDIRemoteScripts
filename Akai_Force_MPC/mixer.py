@@ -1,12 +1,5 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/Akai_Force_MPC/mixer.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 4174 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-from future.moves.itertools import zip_longest
 from functools import partial
+from itertools import zip_longest
 from ableton.v2.base import clamp, forward_property, listens, liveobj_valid
 from ableton.v2.control_surface.components import MixerComponent as MixerComponentBase
 from ableton.v2.control_surface.control import ButtonControl, SendValueControl
@@ -24,9 +17,9 @@ class MixerComponent(MixerComponentBase):
         self._MixerComponent__on_offsets_changed(self._provider.track_offset, self._provider.scene_offset)
 
     def __getattr__(self, name):
-        if name.startswith("set_"):
-            if name.endswith("s"):
-                return partial(self._set_channel_strip_controls, name[4[:-1]])
+        if name.startswith('set_'):
+            if name.endswith('s'):
+                return partial(self._set_channel_strip_controls, name[4:-1])
         raise AttributeError
 
     def on_num_sends_changed(self):
@@ -52,11 +45,11 @@ class MixerComponent(MixerComponentBase):
 
     def set_send_controls(self, controls):
         self._send_controls = controls
-        for strip, row in zip_longest(self._channel_strips, controls.rows() if controls else []):
+        for (strip, row) in zip_longest(self._channel_strips, controls.rows() if controls else []):
             strip.set_send_controls(row)
 
     def set_send_value_displays(self, displays):
-        for strip, row in zip_longest(self._channel_strips, displays.rows() if displays else []):
+        for (strip, row) in zip_longest(self._channel_strips, displays.rows() if displays else []):
             strip.set_send_value_displays(row)
 
     def set_selected_track_mute_button(self, button):
@@ -66,18 +59,18 @@ class MixerComponent(MixerComponentBase):
     set_selected_track_solo_button = forward_property("_selected_strip")("set_solo_button")
 
     def set_track_type_controls(self, controls):
-        for strip, control in zip_longest(self._channel_strips, controls or []):
+        for (strip, control) in zip_longest(self._channel_strips, controls or []):
             strip.track_type_control.set_control_element(control)
 
     def _set_channel_strip_controls(self, name, controls):
-        for strip, control in zip_longest(self._channel_strips, controls or []):
+        for (strip, control) in zip_longest(self._channel_strips, controls or []):
             set_method = getattr(strip, "set_{}".format(name), None)
             if not set_method:
                 set_method = getattr(strip, name, None).set_control_element
             set_method(control)
 
     def set_solo_mute_buttons(self, buttons):
-        for strip, button in zip_longest(self._channel_strips, buttons or []):
+        for (strip, button) in zip_longest(self._channel_strips, buttons or []):
             strip.solo_mute_button.set_control_element(button)
 
     @master_button.pressed

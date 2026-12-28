@@ -1,11 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/_Framework/SlideComponent.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 4192 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range
 from .CompoundComponent import CompoundComponent
 from .ScrollComponent import Scrollable, ScrollComponent
 from .SubjectSlot import Subject, subject_slot
@@ -47,7 +39,7 @@ class SlideComponent(CompoundComponent, Scrollable):
         (super(SlideComponent, self).__init__)(*a, **k)
         slideable = slideable or self
         self._slideable = slideable
-        self._position_scroll, self._page_scroll = self.register_components(ScrollComponent(), ScrollComponent())
+        (self._position_scroll, self._page_scroll) = self.register_components(ScrollComponent(), ScrollComponent())
         self._position_scroll.scrollable = self
         self._page_scroll.can_scroll_up = self.can_scroll_page_up
         self._page_scroll.can_scroll_down = self.can_scroll_page_down
@@ -103,11 +95,10 @@ class SlideComponent(CompoundComponent, Scrollable):
             remainder = (model.position - model.page_offset) % model.page_length
             if sign > 0:
                 delta = model.page_length - remainder
+            elif remainder == 0:
+                delta = -model.page_length
             else:
-                if remainder == 0:
-                    delta = -model.page_length
-                else:
-                    delta = -remainder
+                delta = -remainder
             self._scroll_position(delta)
 
     def update(self):

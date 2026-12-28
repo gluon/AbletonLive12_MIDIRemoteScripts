@@ -1,11 +1,4 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/Axiom_AIR_25_49_61/SpecialSessionComponent.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 4500 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-import _Framework.SessionComponent as SessionComponent
+from _Framework.SessionComponent import SessionComponent as SessionComponent
 
 class SpecialSessionComponent(SessionComponent):
 
@@ -53,11 +46,10 @@ class SpecialSessionComponent(SessionComponent):
         list_of_tracks = None
         if self._mixer != None:
             list_of_tracks = self._mixer.tracks_to_use()
+        elif self._alt_mixer != None:
+            list_of_tracks = self._alt_mixer.tracks_to_use()
         else:
-            if self._alt_mixer != None:
-                list_of_tracks = self._alt_mixer.tracks_to_use()
-            else:
-                list_of_tracks = self.song().visible_tracks
+            list_of_tracks = self.song().visible_tracks
         return list_of_tracks
 
     def _change_offsets(self, track_increment, scene_increment):
@@ -78,19 +70,17 @@ class SpecialSessionComponent(SessionComponent):
                     self._do_show_highlight()
 
     def _next_track_value(self, value):
-        if self.is_enabled():
-            if not (value != 0 or self._next_track_button.is_momentary()):
-                selected_track = self.song().view.selected_track
-                all_tracks = self.song().visible_tracks + self.song().return_tracks + (self.song().master_track,)
-                if selected_track != all_tracks[-1]:
-                    index = list(all_tracks).index(selected_track)
-                    self.song().view.selected_track = all_tracks[index + 1]
+        if (self.is_enabled() and ((value != 0) or (not self._next_track_button.is_momentary()))):
+            selected_track = self.song().view.selected_track
+            all_tracks = ((self.song().visible_tracks + self.song().return_tracks) + (self.song().master_track,))
+            if (selected_track != all_tracks[(- 1)]):
+                index = list(all_tracks).index(selected_track)
+                self.song().view.selected_track = all_tracks[(index + 1)]
 
     def _prev_track_value(self, value):
-        if self.is_enabled():
-            if not (value != 0 or self._prev_track_button.is_momentary()):
-                selected_track = self.song().view.selected_track
-                all_tracks = self.song().visible_tracks + self.song().return_tracks + (self.song().master_track,)
-                if selected_track != all_tracks[0]:
-                    index = list(all_tracks).index(selected_track)
-                    self.song().view.selected_track = all_tracks[index - 1]
+        if (self.is_enabled() and ((value != 0) or (not self._prev_track_button.is_momentary()))):
+            selected_track = self.song().view.selected_track
+            all_tracks = ((self.song().visible_tracks + self.song().return_tracks) + (self.song().master_track,))
+            if (selected_track != all_tracks[0]):
+                index = list(all_tracks).index(selected_track)
+                self.song().view.selected_track = all_tracks[(index - 1)]

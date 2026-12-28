@@ -1,10 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/Launchpad_MK2/MixerComponent.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 6134 bytes
-from __future__ import absolute_import, print_function, unicode_literals
 from _Framework.Control import ButtonControl
 from _Framework.MixerComponent import MixerComponent as MixerComponentBase
 from . import consts
@@ -54,7 +47,7 @@ class MixerComponent(MixerComponentBase):
 
         super(MixerComponent, self).set_volume_controls(controls)
         if controls is not None:
-            for index, control in enumerate(controls):
+            for (index, control) in enumerate(controls):
                 control.index = index
                 control.type = consts.FADER_STANDARD_TYPE
                 control.color = self._volume_on_value
@@ -67,7 +60,7 @@ class MixerComponent(MixerComponentBase):
 
         super(MixerComponent, self).set_pan_controls(controls)
         if controls is not None:
-            for index, control in enumerate(controls):
+            for (index, control) in enumerate(controls):
                 control.index = index
                 control.type = consts.FADER_BIPOLAR_TYPE
                 control.color = self._pan_on_value
@@ -82,11 +75,10 @@ class MixerComponent(MixerComponentBase):
         translation_channel = 0
         if send_index == 0:
             translation_channel = consts.SEND_A_MODE_CHANNEL
-        else:
-            if send_index == 1:
-                translation_channel = consts.SEND_B_MODE_CHANNEL
+        elif send_index == 1:
+            translation_channel = consts.SEND_B_MODE_CHANNEL
         if controls is not None:
-            for index, control in enumerate(controls):
+            for (index, control) in enumerate(controls):
                 if control is not None:
                     self.channel_strip(index).set_send_controls((None, ) * send_index + (control,))
                     control.set_channel(translation_channel)
@@ -100,7 +92,7 @@ class MixerComponent(MixerComponentBase):
 
     def set_volume_reset_buttons(self, buttons):
         if buttons is not None:
-            for index, strip in enumerate(self._channel_strips):
+            for (index, strip) in enumerate(self._channel_strips):
                 strip.volume_reset_button.set_control_element(buttons.get_button(index, 0))
 
         else:
@@ -109,7 +101,7 @@ class MixerComponent(MixerComponentBase):
 
     def set_pan_reset_buttons(self, buttons):
         if buttons is not None:
-            for index, strip in enumerate(self._channel_strips):
+            for (index, strip) in enumerate(self._channel_strips):
                 strip.pan_reset_button.set_control_element(buttons.get_button(index, 0))
 
         else:
@@ -118,7 +110,7 @@ class MixerComponent(MixerComponentBase):
 
     def set_send_a_reset_buttons(self, buttons):
         if buttons is not None:
-            for index, strip in enumerate(self._channel_strips):
+            for (index, strip) in enumerate(self._channel_strips):
                 strip.send_a_reset_button.set_control_element(buttons.get_button(index, 0))
 
         else:
@@ -127,7 +119,7 @@ class MixerComponent(MixerComponentBase):
 
     def set_send_b_reset_buttons(self, buttons):
         if buttons is not None:
-            for index, strip in enumerate(self._channel_strips):
+            for (index, strip) in enumerate(self._channel_strips):
                 strip.send_b_reset_button.set_control_element(buttons.get_button(index, 0))
 
         else:

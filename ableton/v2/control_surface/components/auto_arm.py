@@ -1,11 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/ableton/v2/control_surface/components/auto_arm.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 4893 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import filter
 from ...base import listens, listens_group, task
 from ...control_surface import Component
 
@@ -51,8 +43,7 @@ class AutoArmComponent(AutoArmBase):
         song = self.song
         exclusive_arm = song.exclusive_arm
         selected_track = song.view.selected_track
-        return self.can_auto_arm_track(selected_track) and not selected_track.arm and any(filter((Parse error at or near `RETURN_VALUE_LAMBDA' instruction at offset 24
-), song.tracks))
+        return self.can_auto_arm_track(selected_track) and not selected_track.arm and any(filter((lambda track: (exclusive_arm or self.can_auto_arm_track(track)) and track.can_be_armed and track.arm), song.tracks))
 
     def track_can_be_armed(self, track):
         return track.can_be_armed and track.has_midi_input
