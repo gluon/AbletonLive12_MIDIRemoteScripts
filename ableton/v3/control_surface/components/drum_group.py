@@ -1,14 +1,6 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/ableton/v3/control_surface/components/drum_group.py
-# Compiled at: 2024-03-11 15:53:16
-# Size of source mod 2**32: 16628 bytes
-from __future__ import absolute_import, print_function, unicode_literals
 from typing import cast
 from ...base import clamp, depends, first, listenable_property, listens, listens_group
 from ...live import action, liveobj_changed, liveobj_valid
-from ..controls import ButtonControl
 from ..display import Renderable
 from ..skin import LiveObjSkinEntry
 from .clipboard import ClipboardComponent
@@ -19,15 +11,10 @@ DEFAULT_DRUM_TRANSLATION_CHANNEL = 15
 BASE_DRUM_GROUP_NOTE = 36
 
 class DrumGroupComponent(PlayableComponent, PitchProvider, Renderable):
-    mute_button = ButtonControl(color=None)
-    solo_button = ButtonControl(color=None)
-    delete_button = ButtonControl(color=None)
-    quantize_button = ButtonControl(color=None)
-    copy_button = ButtonControl(color=None)
 
     @depends(set_pad_translations=None, target_track=None)
     def __init__(self, name="Drum_Group", translation_channel=DEFAULT_DRUM_TRANSLATION_CHANNEL, set_pad_translations=None, target_track=None, scroll_component_type=None, clipboard_component_type=None, *a, **k):
-        (super().__init__)(a, name=name, **k)
+        (super().__init__)(*a, name=name, **k)
         self._target_track = target_track
         self._translation_channel = translation_channel
         self._set_pad_translations = set_pad_translations
@@ -35,11 +22,12 @@ class DrumGroupComponent(PlayableComponent, PitchProvider, Renderable):
         self._drum_group_scroller = scroll_component_type(parent=self)
         clipboard_component_type = clipboard_component_type or DrumPadClipboardComponent
         self._clipboard = clipboard_component_type(parent=self)
-        self.register_slot(self._clipboard, lambda _: self._set_control_pads_from_script(self._is_copying()), "has_content")
+        self.register_slot(self._clipboard, lambda _: self._set_control_pads_from_script(self._clipboard.is_copying), "is_copying")
         self._drum_group_device = None
         self._selected_drum_pad = None
         self._all_drum_pads = []
         self._assigned_drum_pads = []
+        self.create_modifier_buttons("mute_button", "solo_button", "delete_button", "quantize_button")
 
     @listenable_property
     def clipboard(self):
@@ -57,8 +45,11 @@ class DrumGroupComponent(PlayableComponent, PitchProvider, Renderable):
         super().set_matrix(matrix)
         self._update_assigned_drum_pads()
         self._create_and_set_pad_translations()
-        if self._any_modifier_pressed() or self._is_copying():
+        if self._any_modifier_pressed() or self._clipboard.is_copying:
             self._set_control_pads_from_script(True)
+
+    def set_copy_button(self, button):
+        self._clipboard.set_copy_button(button)
 
     def __getattr__(self, name):
         if name.startswith("set_"):
@@ -84,10 +75,6 @@ class DrumGroupComponent(PlayableComponent, PitchProvider, Renderable):
             self._update_assigned_drum_pads()
             self._update_led_feedback()
 
-    def set_copy_button(self, button):
-        self.copy_button.set_control_element(button)
-        self._clipboard.set_copy_button(button)
-
     def quantize_pitch(self, note):
         pass
 
@@ -99,17 +86,17 @@ class DrumGroupComponent(PlayableComponent, PitchProvider, Renderable):
 
     def _on_matrix_pressed(self, button):
         pad = self._pad_for_button(button)
-        return liveobj_valid(self._drum_group_device) and liveobj_valid(pad) or None
+        if not (liveobj_valid(self._drum_group_device) and liveobj_valid(pad)):
+            return
         pad_name = cast(str, pad.name)
         if self.mute_button.is_pressed:
-            pad.mute = not pad.mute
-            self.notify(self.notifications.DrumGroup.Pad.mute, pad_name, pad.mute)
+            self._do_mute_pad(pad, pad_name)
         if self.solo_button.is_pressed:
-            pad.solo = not pad.solo
+            self._do_solo_pad(pad, pad_name)
         if self.quantize_button.is_pressed:
             button.color = "DrumGroup.PadAction"
             self.quantize_pitch(pad.note)
-        if self._is_copying():
+        if self._clipboard.is_copying:
             button.color = "DrumGroup.PadAction"
             self._clipboard.copy_or_paste(pad)
         if self.delete_button.is_pressed:
@@ -120,6 +107,20 @@ class DrumGroupComponent(PlayableComponent, PitchProvider, Renderable):
             super()._on_matrix_pressed(button)
         if self.mute_button.is_pressed or self.solo_button.is_pressed:
             self._update_led_feedback()
+
+    def _do_mute_pad(self, pad, pad_name):
+        pad.mute = not pad.mute
+        self.notify(self.notifications.DrumGroup.Pad.mute, pad_name, pad.mute)
+
+    def _do_solo_pad(self, pad, pad_name):
+        new_value = (not pad.solo)
+        for p in self._drum_group_device.drum_pads:
+            if (p == pad):
+                p.solo = new_value
+            elif self.song.exclusive_solo:
+                if p.solo:
+                    p.solo = False
+        self.notify(self.notifications.DrumGroup.Pad.solo, pad_name, pad.solo)
 
     def _do_delete_pad(self, pad, pad_name):
         if action.delete_notes_with_pitch(self._target_track.target_clip, pad.note):
@@ -135,41 +136,8 @@ class DrumGroupComponent(PlayableComponent, PitchProvider, Renderable):
             self.notify(self.notifications.DrumGroup.Pad.select, pad_name)
             self.select_drum_pad(pad)
 
-    @mute_button.value
-    def mute_button(self, _, button):
-        self._set_control_pads_from_script(button.is_pressed)
-
-    @solo_button.value
-    def solo_button(self, _, button):
-        self._set_control_pads_from_script(button.is_pressed)
-
-    @delete_button.value
-    def delete_button(self, _, button):
-        self._set_control_pads_from_script(button.is_pressed)
-
-    @copy_button.value
-    def copy_button(self, *_):
-        self._set_control_pads_from_script(self._is_copying())
-
-    @quantize_button.value
-    def quantize_button(self, _, button):
-        self._set_control_pads_from_script(button.is_pressed)
-
     def _get_selected_drum_pad(self):
-        if liveobj_valid(self._drum_group_device):
-            return self._drum_group_device.view.selected_drum_pad
-
-    def _is_copying(self):
-        return self.copy_button.is_pressed or self._clipboard.has_content
-
-    def _any_modifier_pressed(self):
-        return any([
-         self.select_button.is_pressed,
-         self.mute_button.is_pressed,
-         self.solo_button.is_pressed,
-         self.delete_button.is_pressed,
-         self.copy_button.is_pressed,
-         self.quantize_button.is_pressed])
+        return self._drum_group_device.view.selected_drum_pad if liveobj_valid(self._drum_group_device) else None
 
     def update(self):
         super().update()
@@ -189,20 +157,18 @@ class DrumGroupComponent(PlayableComponent, PitchProvider, Renderable):
         button.color = self._color_for_pad(pad) if pad else "DrumGroup.PadEmpty"
 
     def _color_for_pad(self, pad):
-        button_color = "DrumGroup.PadEmpty"
-        is_selected = pad == self._selected_drum_pad
+        button_color = 'DrumGroup.PadEmpty'
+        is_selected = (pad == self._selected_drum_pad)
         if is_selected:
-            button_color = "DrumGroup.PadSelected"
-        elif pad.chains:
-            format_str = "Selected" if is_selected else ""
-            if pad.mute:
-                button_color = "DrumGroup.PadMuted{}".format(format_str)
-            else:
-                if pad.solo:
-                    button_color = "DrumGroup.PadSoloed{}".format(format_str)
-                else:
-                    if not is_selected:
-                        button_color = self._filled_color(pad)
+            button_color = 'DrumGroup.PadSelected'
+        if pad.chains:
+            format_str = ('Selected' if is_selected else '')
+            if (pad.mute or pad.chains[0].muted_via_solo):
+                button_color = 'DrumGroup.PadMuted{}'.format(format_str)
+            elif pad.solo:
+                button_color = 'DrumGroup.PadSoloed{}'.format(format_str)
+            elif (not is_selected):
+                button_color = self._filled_color(pad)
         return button_color
 
     @staticmethod
@@ -221,16 +187,18 @@ class DrumGroupComponent(PlayableComponent, PitchProvider, Renderable):
                     if first_note > 128 - size:
                         size = 128 - first_note
                     offset = clamp(first_note, 0, 128 - len(visible_drum_pads))
-                    assigned_drum_pads = self._all_drum_pads[offset[:offset + size]]
+                    assigned_drum_pads = self._all_drum_pads[offset:offset + size]
         self._assigned_drum_pads = assigned_drum_pads
 
     def _update_drum_pad_listeners(self):
         if liveobj_valid(self._drum_group_device):
             self._all_drum_pads = self._drum_group_device.drum_pads
             visible_drum_pads = self._drum_group_device.visible_drum_pads
+            pad_chains = [pad.chains[0] for pad in visible_drum_pads if pad.chains]
             self._DrumGroupComponent__on_solo_changed.replace_subjects(visible_drum_pads)
             self._DrumGroupComponent__on_mute_changed.replace_subjects(visible_drum_pads)
-            self._DrumGroupComponent__on_color_changed.replace_subjects([pad.chains[0] for pad in visible_drum_pads if pad.chains])
+            self._DrumGroupComponent__on_muted_via_solo_changed.replace_subjects(pad_chains)
+            self._DrumGroupComponent__on_color_changed.replace_subjects(pad_chains)
             self._update_assigned_drum_pads()
             self._update_note_translations()
 
@@ -248,9 +216,7 @@ class DrumGroupComponent(PlayableComponent, PitchProvider, Renderable):
     def _pad_for_button(self, button):
         if self.has_assigned_drum_pads:
             index = self._button_coordinates_to_pad_index(first(self._assigned_drum_pads).note, button.coordinate)
-            if index < 128:
-                return self._all_drum_pads[index]
-            return
+            return self._all_drum_pads[index] if index < 128 else None
 
     def _note_translation_for_button(self, button):
         identifier = None
@@ -258,10 +224,11 @@ class DrumGroupComponent(PlayableComponent, PitchProvider, Renderable):
         if self.has_assigned_drum_pads:
             identifier = self._button_coordinates_to_pad_index(first(self._assigned_drum_pads).note, button.coordinate)
             channel = self._translation_channel
-        return (identifier, channel)
+        return (
+         identifier, channel)
 
     def _button_coordinates_to_pad_index(self, first_note, coordinates):
-        y, x = coordinates
+        (y, x) = coordinates
         inverted_y = self.height - y - 1
         index = first_note + 4 * inverted_y + x
         if x >= 4:
@@ -274,8 +241,9 @@ class DrumGroupComponent(PlayableComponent, PitchProvider, Renderable):
     def _create_and_set_pad_translations(self):
 
         def create_translation_entry(button):
-            row, col = button.coordinate
-            return (col, row, button.identifier, button.channel)
+            (row, col) = button.coordinate
+            return (
+             col, row, button.identifier, button.channel)
 
         if self._can_set_pad_translations():
             translations = []
@@ -296,6 +264,10 @@ class DrumGroupComponent(PlayableComponent, PitchProvider, Renderable):
 
     @listens_group("mute")
     def __on_mute_changed(self, _):
+        self._update_led_feedback()
+
+    @listens_group("muted_via_solo")
+    def __on_muted_via_solo_changed(self, _):
         self._update_led_feedback()
 
     @listens_group("color")
@@ -351,4 +323,4 @@ class DrumPadClipboardComponent(ClipboardComponent):
         return False
 
     def _is_source_valid(self):
-        return liveobj_valid(self._drum_group_device) and liveobj_valid(self._source_obj) and self._source_obj.chains
+        return liveobj_valid(self._drum_group_device) and liveobj_valid(self._source_obj) and bool(self._source_obj.chains)

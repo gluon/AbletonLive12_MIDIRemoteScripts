@@ -1,11 +1,4 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/novation/simple_device.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 6020 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-from future.moves.itertools import zip_longest
+from itertools import zip_longest
 from _Generic.Devices import best_of_parameter_bank, parameter_banks
 from ableton.v2.base import EventObject, clamp, depends, listens, liveobj_valid, nop
 from ableton.v2.control_surface import Component
@@ -66,9 +59,7 @@ class SimpleDeviceParameterComponent(Component):
 
     @property
     def bank_index(self):
-        if self._use_parameter_banks:
-            return self._bank_index
-        return 0
+        return self._bank_index if self._use_parameter_banks else 0
 
     @bank_index.setter
     def bank_index(self, value):
@@ -82,9 +73,7 @@ class SimpleDeviceParameterComponent(Component):
 
     @property
     def selected_bank(self):
-        if self.num_banks:
-            return self._banks[self._bank_index or 0]
-        return []
+        return self._banks[self._bank_index or 0] if self.num_banks else []
 
     @property
     def num_banks(self):
@@ -138,7 +127,7 @@ class SimpleDeviceParameterComponent(Component):
             self._empty_control_slots.register_slot(control, nop, "value")
 
     def _connect_parameters(self):
-        for control, parameter in zip_longest(self._parameter_controls or [], self.selected_bank):
+        for (control, parameter) in zip_longest(self._parameter_controls or [], self.selected_bank):
             if liveobj_valid(control):
                 if liveobj_valid(parameter):
                     control.connect_to(parameter)

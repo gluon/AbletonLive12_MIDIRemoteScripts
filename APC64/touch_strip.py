@@ -1,10 +1,4 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/APC64/touch_strip.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 5642 bytes
-from __future__ import absolute_import, print_function, unicode_literals
+
 from enum import Enum
 from ableton.v3.base import clamp, listens, nop
 from ableton.v3.control_surface.elements import EncoderElement, TouchElement
@@ -13,7 +7,9 @@ from ableton.v3.live import find_parent_track, is_parameter_bipolar, is_paramete
 from .colors import make_color_for_liveobj
 FINE_TUNE_FACTOR = 65536
 
+
 class TouchStripTouchElement(TouchElement):
+    pass
 
     def receive_value(self, value):
         super().receive_value(value)
@@ -21,31 +17,37 @@ class TouchStripTouchElement(TouchElement):
 
 
 class LedStyle(Enum):
+    pass
     off = 0
     default = 1
     bipolar = 3
 
 
 class TouchStripElement(EncoderElement):
+    pass
 
     def __init__(self, *a, **k):
-        (super().__init__)(a, feedback_delay=-1, send_should_depend_on_forwarding=False, **k)
+        super().__init__(*a, feedback_delay=(-1), send_should_depend_on_forwarding=False, **k)
         self._track = None
         self._led_style_cc = self.message_channel() + 104
         self._led_color_cc = self.message_channel() + 112
         self._is_touched = False
 
+    @property
+    def _can_fine_tune_parameter(self):
+        return liveobj_valid(self.mapped_object) and (not self.mapped_object.is_quantized)
+
     def reset(self):
         self._send_led_style_value(LedStyle.off.value)
 
     def script_wants_forwarding(self):
-        return super().script_wants_forwarding() or self._parameter_can_be_fine_tuned() and (self._sensitivity_modifier.is_pressed or self._is_touched)
+        return super().script_wants_forwarding() or (self._can_fine_tune_parameter and (self._sensitivity_modifier.is_pressed or self._is_touched))
 
     def install_connections(self, *a, **k):
-        if self._parameter_can_be_fine_tuned() and self._sensitivity_modifier.is_pressed:
-            super().install_connections(nop, nop, a[-1])
+        if self._can_fine_tune_parameter and self._sensitivity_modifier.is_pressed:
+            super().install_connections(nop, nop, a[(-1)])
         else:
-            (super().install_connections)(*a, **k)
+            super().install_connections(*a, **k)
         self._last_received_value = None
 
     def on_touch_strip_touched_or_released(self, is_touched):
@@ -54,11 +56,10 @@ class TouchStripElement(EncoderElement):
 
     def receive_value(self, value):
         parameter = self.mapped_object
-        if self._last_received_value is not None:
-            if liveobj_valid(parameter):
-                diff = value - self._last_received_value
-                step_size = (parameter.max - parameter.min) / FINE_TUNE_FACTOR
-                parameter.value = clamp(parameter.value + diff * step_size, parameter.min, parameter.max)
+        if self._last_received_value is not None and liveobj_valid(parameter) and parameter.is_enabled and (not is_parameter_quantized(parameter, parameter.canonical_parent)):
+                        diff = value - self._last_received_value
+                        step_size = (parameter.max - parameter.min) / FINE_TUNE_FACTOR
+                        parameter.value = clamp(parameter.value + diff * step_size, parameter.min, parameter.max)
         self._last_received_value = value
         self.notify_value(value)
 
@@ -66,18 +67,14 @@ class TouchStripElement(EncoderElement):
         self._track = None
         if self.is_mapped_to_parameter():
             self._track = find_parent_track(self.mapped_object)
-        self._TouchStripElement__on_automation_state_changed.subject = self.mapped_object
-        self._TouchStripElement__on_track_color_index_changed.subject = self._track
-        self._TouchStripElement__on_automation_state_changed()
-        self._TouchStripElement__on_track_color_index_changed()
+        self.__on_automation_state_changed.subject = self.mapped_object
+        self.__on_track_color_index_changed.subject = self._track
+        self.__on_automation_state_changed()
+        self.__on_track_color_index_changed()
         super()._update_parameter_listeners()
 
     def _parameter_value_changed(self):
-        self.send_value(parameter_value_to_midi_value((self.mapped_object), max_value=(self._max_value)))
-
-    def _parameter_can_be_fine_tuned(self):
-        parameter = self.mapped_object
-        return liveobj_valid(parameter) and not is_parameter_quantized(parameter, parameter.canonical_parent)
+        self.send_value(parameter_value_to_midi_value(self.mapped_object, max_value=self._max_value))
 
     def _send_led_style_value(self, style_value):
         self.send_midi((CC_STATUS, self._led_style_cc, style_value))
@@ -90,13 +87,10 @@ class TouchStripElement(EncoderElement):
                 style_value += 1
         return style_value
 
-    @listens("color_index")
+    @listens('color_index')
     def __on_track_color_index_changed(self):
-        self.send_midi((
-         CC_STATUS,
-         self._led_color_cc,
-         make_color_for_liveobj(self._track).midi_value))
+        self.send_midi((CC_STATUS, self._led_color_cc, make_color_for_liveobj(self._track).midi_value))
 
-    @listens("automation_state")
+    @listens('automation_state')
     def __on_automation_state_changed(self):
         self._send_led_style_value(self._get_led_style_value())

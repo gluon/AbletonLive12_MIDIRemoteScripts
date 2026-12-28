@@ -1,40 +1,22 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/ableton/v3/live/util.py
-# Compiled at: 2024-03-11 15:53:16
-# Size of source mod 2**32: 12478 bytes
-from __future__ import absolute_import, print_function, unicode_literals
+
+global _current_song
 from functools import singledispatch
 from typing import Any, Union
 import Live
-import Live.Clip as Clip
-import Live.ClipSlot as ClipSlot
-import Live.DeviceParameter as DeviceParameter
-import Live.MixerDevice as MixerDevice
-import Live.Scene as Scene
+from Live.Clip import Clip
+from Live.ClipSlot import ClipSlot
+from Live.DeviceParameter import DeviceParameter
+from Live.MixerDevice import MixerDevice
+from Live.Scene import Scene
+from _Generic.device_parameters import AutoFilter, AutoPan, BeatRepeat, Corpus, Flanger, FrequencyShifter, GlueCompressor, MidiArpeggiator, MidiNoteLength, MidiScale, MultiSampler, Operator, OriginalSimpler, Phaser
 from ableton.v2.base import liveobj_valid
 from ableton.v2.control_surface.components import find_nearest_color
 from ableton.v2.control_surface.internal_parameter import InternalParameterBase
 from ..base import clamp, find_if, hex_to_rgb
-TRANSLATED_MIXER_PARAMETER_NAMES = {'Track Volume':"Volume", 
- 'Track Panning':"Pan"}
-UNDECLARED_QUANTIZED_PARAMETERS = {
- 'AutoFilter': ('LFO Sync Rate',), 
- 'AutoPan': ('Sync Rate',), 
- 'BeatRepeat': ('Gate', 'Grid', 'Interval', 'Offset', 'Variation'), 
- 'Corpus': ('LFO Sync Rate',), 
- 'Flanger': ('Sync Rate',), 
- 'FrequencyShifter': ('Sync Rate',), 
- 'GlueCompressor': ('Ratio', 'Attack', 'Release'), 
- 'MidiArpeggiator': ('Offset', 'Synced Rate', 'Repeats', 'Ret. Interval', 'Transp. Steps'), 
- 'MidiNoteLength': ('Synced Length',), 
- 'MidiScale': ('Base',), 
- 'MultiSampler': ('L 1 Sync Rate', 'L 2 Sync Rate', 'L 3 Sync Rate'), 
- 'Operator': ('LFO Sync',), 
- 'OriginalSimpler': ('L Sync Rate',), 
- 'Phaser': ('LFO Sync Rate',)}
+TRANSLATED_MIXER_PARAMETER_NAMES = {'Track Volume': 'Volume', 'Track Panning': 'Pan'}
+UNDECLARED_QUANTIZED_PARAMETERS = {'AutoFilter': (AutoFilter.lfo_sync_rate,), 'AutoPan': (AutoPan.sync_rate,), 'BeatRepeat': (BeatRepeat.gate, BeatRepeat.grid, BeatRepeat.interval, BeatRepeat.offset, BeatRepeat.variation), 'Corpus': (Corpus.lfo_synced,), 'Flanger': (Flanger.sync_rate,), 'FrequencyShifter': (FrequencyShifter.sync_rate,), 'GlueCompressor': (GlueCompressor.ratio, GlueCompressor.attack, GlueCompressor.release), 'MidiArpeggiator': (MidiArpeggiator.offset, MidiArpeggiator.synced_rate, MidiArpeggiator.repeats, MidiArpeggiator.ret_interval, MidiArpeggiator.transp_steps), 'MidiNoteLength': (MidiNoteLength.synced_length,), 'MidiScale': (MidiScale.base,), 'MultiSampler': (MultiSampler.l_1_sync_rate, MultiSampler.l_2_sync_rate, MultiSampler.l_3_sync_rate), 'Operator': (Operator.lfo_sync,), 'OriginalSimpler': (OriginalSimpler.l_sync_rate,), 'Phaser': (Phaser.lfo_sync_rate,)}
 _current_song = None
+
 
 class LiveObjectTypeError(Exception):
     pass
@@ -52,8 +34,9 @@ def song():
     global _current_song
     if liveobj_valid(_current_song):
         return _current_song
-    _current_song = application().get_document()
-    return _current_song
+    else:
+        _current_song = application().get_document()
+        return _current_song
 
 
 def set_song(song_obj, from_test=False):
@@ -67,7 +50,7 @@ def get_bar_length(clip=None):
 
 
 def is_arrangement_view_active():
-    return application().view.focused_document_view == "Arranger"
+    return application().view.focused_document_view == 'Arranger'
 
 
 def is_song_recording():
@@ -80,7 +63,11 @@ def is_track_recording(track):
 
 
 def is_clip_new_recording(clip):
-    return clip.is_recording and not clip.is_overdubbing
+    return clip.is_recording and (not clip.is_overdubbing)
+
+
+def is_clip_playing(clip):
+    return song().is_playing and (clip.is_playing or clip.is_triggered)
 
 
 def playing_clip_slot(track):
@@ -88,6 +75,22 @@ def playing_clip_slot(track):
         index = track.playing_slot_index
         if index >= 0:
             return track.clip_slots[index]
+    return None
+
+
+def playing_clips(tracks):
+    clips = []
+    for track in tracks:
+        slot = playing_clip_slot(track)
+        if not slot:
+            continue
+        else:
+            clips.append(slot.clip)
+    return clips
+
+
+def selected_clip_slot(track):
+    return track.clip_slots[scene_index()] if track.clip_slots else None
 
 
 def prepare_new_clip_slot(track, stop=False):
@@ -101,7 +104,6 @@ def prepare_new_clip_slot(track, stop=False):
                 track.stop_all_clips(False)
         except Live.Base.LimitationError:
             pass
-
     return slot
 
 
@@ -112,7 +114,6 @@ def _next_empty_clip_slot_index(track):
         current_index += 1
         if current_index == scene_count:
             song().create_scene(scene_count)
-
     return current_index
 
 
@@ -128,45 +129,53 @@ def find_parent_track(liveobj):
     parent = liveobj.canonical_parent
     if isinstance(parent, Live.Track.Track):
         return parent
-    return find_parent_track(parent)
+    else:
+        return find_parent_track(parent)
 
 
 def all_visible_tracks():
     return list(tuple(song().visible_tracks) + tuple(song().return_tracks) + (song().master_track,))
 
 
+def simple_track_name(track):
+    if track == song().master_track:
+        return 'Main'
+    else:
+        if track in song().return_tracks:
+            return chr(track_index(track, track_list=list(song().return_tracks)) + ord('A'))
+        else:
+            return str(track_index(track) + 1)
+
+
 def track_index(track=None, track_list=None):
     track = track or song().view.selected_track
     track_list = track_list or list(song().tracks)
-    if track in track_list:
-        return track_list.index(track)
+    return track_list.index(track) if track in track_list else (-1)
 
 
 def scene_index(scene=None):
     scene = scene or song().view.selected_scene
-    return list(song().scenes).index(scene)
+    return list(song().scenes).index(scene) if scene in song().scenes else (-1)
 
 
 @singledispatch
-def display_name(obj: Union[(Scene, Clip, ClipSlot, DeviceParameter)], strip_space=True):
-    return raise_type_error_for_liveobj(obj, return_value="")
+def display_name(obj: Union[Scene, Clip, ClipSlot, DeviceParameter], strip_space=True):
+    return raise_type_error_for_liveobj(obj, return_value='')
 
 
 @display_name.register
 def _(scene: Scene, strip_space=True):
-    return liveobj_name(scene, strip_space) or "Scene {}".format(scene_index(scene) + 1)
+    return liveobj_name(scene, strip_space) or 'Scene {}'.format(scene_index(scene) + 1)
 
 
 @display_name.register
 def _(clip: Clip, strip_space=True):
-    return liveobj_name(clip, strip_space) or "Clip"
+    return liveobj_name(clip, strip_space) or 'Clip'
 
 
 @display_name.register
 def _(clip_slot: ClipSlot, strip_space=True):
-    if liveobj_valid(clip_slot.clip):
-        return display_name(clip_slot.clip, strip_space)
-    return "Slot {}".format(list(clip_slot.canonical_parent.clip_slots).index(clip_slot) + 1)
+    return display_name(clip_slot.clip, strip_space) if liveobj_valid(clip_slot.clip) else 'Slot {}'.format(list(clip_slot.canonical_parent.clip_slots).index(clip_slot) + 1)
 
 
 @display_name.register
@@ -176,30 +185,56 @@ def _(parameter: DeviceParameter, **_):
             return parameter.display_name
         except AttributeError:
             return TRANSLATED_MIXER_PARAMETER_NAMES.get(parameter.name, parameter.name)
-
-    return ""
+    else:
+        return ''
 
 
 @display_name.register
 def _(parameter: InternalParameterBase, **_):
-    return parameter.name
+    if liveobj_valid(parameter):
+        try:
+            return parameter.display_name
+        except AttributeError:
+            return parameter.name
+    else:
+        return ''
 
 
 def liveobj_name(obj, strip_space=True):
     if liveobj_valid(obj):
-        if strip_space:
-            return obj.name.strip()
-        return obj.name
-    return ""
+        return obj.name.strip() if strip_space else obj.name
+    else:
+        return ''
 
 
 def is_device_rack(device):
     return liveobj_valid(device) and device.can_have_chains
 
 
+def is_instrument_rack(device):
+    return is_device_rack(device) and device.type == Live.Device.DeviceType.instrument
+
+
+def is_plugin(device):
+    return liveobj_valid(device) and isinstance(device, Live.PluginDevice.PluginDevice)
+
+
+def selected_chain(device):
+    return device.view.selected_chain if is_device_rack(device) and device.view.is_showing_chain_devices and (not device.view.is_collapsed) else None
+
+
+def flatten_device_chain(track_or_chain):
+    devices = []
+    chain_devices = track_or_chain.devices if liveobj_valid(track_or_chain) else []
+    for device in chain_devices:
+        devices.append(device)
+        devices.extend(flatten_device_chain(selected_chain(device)))
+    return devices
+
+
 def get_parameter_by_name(name, device):
     if liveobj_valid(device):
-        return find_if((lambda p: p.original_name == name and liveobj_valid(p) and p.is_enabled), device.parameters)
+        return find_if(lambda p: p.original_name == name and liveobj_valid(p) and p.is_enabled, device.parameters)
 
 
 def normalized_parameter_value(parameter, value=None):
@@ -216,23 +251,33 @@ def parameter_value_to_midi_value(parameter, max_value=128):
 
 
 def parameter_owner(parameter):
-    if isinstance(parameter.canonical_parent, MixerDevice):
-        return parameter.canonical_parent.canonical_parent
-    return parameter.canonical_parent
+    return parameter.canonical_parent.canonical_parent if isinstance(parameter.canonical_parent, MixerDevice) else parameter.canonical_parent
+
+
+def find_parent_device(device):
+    if not liveobj_valid(device):
+        return
+    else:
+        parent = device.canonical_parent
+        if isinstance(parent, Live.Track.Track):
+            return device
+        else:
+            return find_parent_device(parent)
 
 
 def is_parameter_quantized(parameter, device):
     is_quantized = False
     if liveobj_valid(parameter):
-        device_class = getattr(device, "class_name", None)
-        is_quantized = parameter.is_quantized or device_class in UNDECLARED_QUANTIZED_PARAMETERS and parameter.name in UNDECLARED_QUANTIZED_PARAMETERS[device_class]
+        device_class = getattr(device, 'class_name', None)
+        is_quantized = parameter.is_quantized or (device_class in UNDECLARED_QUANTIZED_PARAMETERS and parameter.name in UNDECLARED_QUANTIZED_PARAMETERS[device_class])
     return is_quantized
 
 
 def liveobj_color_to_midi_rgb_values(obj, default_values=(0, 0, 0)):
     if liveobj_valid(obj):
         return tuple((i // 2 for i in hex_to_rgb(obj.color)))
-    return default_values
+    else:
+        return default_values
 
 
 def liveobj_color_to_value_from_palette(obj, palette=None, fallback_table=None, default_value=0):
@@ -241,20 +286,18 @@ def liveobj_color_to_value_from_palette(obj, palette=None, fallback_table=None, 
             return palette[obj.color]
         except (KeyError, IndexError):
             return find_nearest_color(fallback_table, obj.color)
-
-    return default_value
+    else:
+        return default_value
 
 
 def deduplicate_parameters(parameters):
     param_names = set()
-    to_remove = object()
-    for i, parameter in enumerate(parameters):
-        if getattr(parameter, "original_name", None) in param_names:
-            parameters[i] = to_remove
-
-    without_duplicates = [param for param in parameters if param is not to_remove]
-    padding_length = len(parameters) - len(without_duplicates)
-    return without_duplicates + [None] * padding_length
+    without_duplicates = []
+    for param in parameters:
+        name = getattr(param, 'original_name', None)
+        without_duplicates.append(None if name and name in param_names else param)
+        param_names.add(name)
+    return without_duplicates
 
 
 def major_version():

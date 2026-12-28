@@ -1,11 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/ableton/v2/control_surface/component.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 5392 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import map
 import Live
 from ..base import BooleanContext, depends, is_iterable, lazy_attribute, task
 from .control import ControlManager
@@ -51,9 +43,7 @@ class Component(ControlManager):
 
     def add_children(self, *a):
         components = list(map(self._add_child, a))
-        if len(components) == 1:
-            return components[0]
-        return components
+        return components[0] if len(components) == 1 else components
 
     def set_enabled(self, enable):
         self._explicit_is_enabled = bool(enable)
@@ -62,9 +52,7 @@ class Component(ControlManager):
             component._set_enabled_recursive(self.is_enabled())
 
     def is_enabled(self, explicit=False):
-        if not explicit:
-            return self._is_enabled
-        return self._explicit_is_enabled
+        return self._is_enabled if not explicit else self._explicit_is_enabled
 
     def on_enabled_changed(self):
         self.update()
@@ -143,6 +131,4 @@ class Component(ControlManager):
     def _get_layer_iterable(self):
         if self._layer is None:
             return tuple()
-        if is_iterable(self._layer):
-            return self._layer
-        return (self._layer,)
+        return self._layer if is_iterable(self._layer) else (self._layer,)

@@ -1,10 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/ableton/v3/control_surface/components/active_parameter.py
-# Compiled at: 2024-03-11 15:53:16
-# Size of source mod 2**32: 4055 bytes
-from __future__ import absolute_import, print_function, unicode_literals
 from functools import partial
 from ...base import find_if, listenable_property, listens_group, task
 from ...live import liveobj_valid
@@ -15,8 +8,8 @@ from ..display import Renderable
 class ActiveParameterComponent(Component, Renderable):
     touch_controls = control_matrix(TouchControl)
 
-    def __init__(self, timeout=ACTIVE_PARAMETER_TIMEOUT, *a, **k):
-        (super().__init__)(a, name="Active_Parameter", **k)
+    def __init__(self, name="Active_Parameter", timeout=ACTIVE_PARAMETER_TIMEOUT, *a, **k):
+        (super().__init__)(*a, name=name, **k)
         self._pressed_touch_elements = {}
         self._release_tasks = {}
         self._timeout = timeout
@@ -65,7 +58,7 @@ class ActiveParameterComponent(Component, Renderable):
     @listens_group("assignment")
     def __on_touch_control_parameter_assignment_changed(self, element):
         if not element.is_pressed:
-            for index, pressed_element in self._pressed_touch_elements.items():
+            for (index, pressed_element) in self._pressed_touch_elements.items():
                 if element == pressed_element:
                     if index in self._release_tasks:
                         self._cancel_release_task(index)

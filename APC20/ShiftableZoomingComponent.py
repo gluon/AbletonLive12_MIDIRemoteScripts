@@ -1,13 +1,5 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/APC20/ShiftableZoomingComponent.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 3851 bytes
-from __future__ import absolute_import, division, print_function, unicode_literals
-from builtins import range
 from past.utils import old_div
-import _Framework.ButtonElement as ButtonElement
+from _Framework.ButtonElement import ButtonElement as ButtonElement
 from _Framework.SessionZoomingComponent import DeprecatedSessionZoomingComponent
 
 class ShiftableZoomingComponent(DeprecatedSessionZoomingComponent):
@@ -34,17 +26,15 @@ class ShiftableZoomingComponent(DeprecatedSessionZoomingComponent):
     def update(self):
         if not self._ignore_buttons:
             super(ShiftableZoomingComponent, self).update()
-        else:
-            if self.is_enabled():
-                if self._scene_bank_buttons != None:
-                    for button in self._scene_bank_buttons:
-                        button.turn_off()
+        elif self.is_enabled():
+            if self._scene_bank_buttons != None:
+                for button in self._scene_bank_buttons:
+                    button.turn_off()
 
     def _stop_value(self, value, sender):
         if self.is_enabled():
-            if not self._ignore_buttons:
-                if self._is_zoomed_out:
-                    value != 0 or sender.is_momentary() or self.song().stop_all_clips()
+            if not self._ignore_buttons and self._is_zoomed_out and (value != 0 or not sender.is_momentary()):
+                self.song().stop_all_clips()
 
     def _zoom_value(self, value):
         if self.is_enabled():

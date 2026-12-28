@@ -1,10 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/ableton/v2/control_surface/internal_parameter.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 14408 bytes
-from __future__ import absolute_import, print_function, unicode_literals
 from past.builtins import unicode
 from Live import DeviceParameter
 from ..base import EventError, EventObject, Slot, clamp, listenable_property, liveobj_valid, nop, old_hasattr
@@ -111,9 +104,7 @@ class InternalParameter(InternalParameterBase):
         return self._parent
 
     def _get_value(self):
-        if self._has_valid_parent():
-            return self._from_internal(self.linear_value, self._parent)
-        return self.min
+        return self._from_internal(self.linear_value, self._parent) if self._has_valid_parent() else self.min
 
     def _set_value(self, new_value):
         self.linear_value = self._to_internal(new_value, self._parent)
@@ -152,7 +143,7 @@ class PropertyHostMixin(object):
 class WrappingParameter(InternalParameter, PropertyHostMixin):
 
     def __init__(self, property_host=None, source_property=None, from_property_value=None, to_property_value=None, display_value_conversion=nop, value_items=[], *a, **k):
-        (super(WrappingParameter, self).__init__)(a, display_value_conversion=display_value_conversion, **k)
+        (super(WrappingParameter, self).__init__)(*a, display_value_conversion=display_value_conversion, **k)
         self._property_host = property_host
         self._source_property = source_property
         self._value_items = value_items
@@ -166,15 +157,11 @@ class WrappingParameter(InternalParameter, PropertyHostMixin):
         self._property_slot.subject = self._property_host
 
     def _get_property_value(self):
-        if liveobj_valid(self._property_host):
-            return getattr(self._property_host, self._source_property)
-        return self.min
+        return getattr(self._property_host, self._source_property) if liveobj_valid(self._property_host) else self.min
 
     def _get_value(self):
         try:
-            if liveobj_valid(self._property_host):
-                return self._from_internal(self._get_property_value(), self._property_host)
-            return self.min
+            return self._from_internal(self._get_property_value(), self._property_host) if liveobj_valid(self._property_host) else self.min
         except RuntimeError:
             return self.min
 
@@ -237,9 +224,10 @@ class EnumWrappingParameter(InternalParameterBase, PropertyHostMixin):
     def display_value(self):
         index = self._get_index()
         values = self._get_values()
-        if index < len(values):
+        if (index < len(values)):
             return unicode(values[index])
-        return unicode()
+        else:
+            return unicode()
 
     @listenable_property
     def value_items(self):
@@ -260,9 +248,7 @@ class EnumWrappingParameter(InternalParameterBase, PropertyHostMixin):
         self._set_index(new_value)
 
     def _get_values(self):
-        if liveobj_valid(self._values_host):
-            return getattr(self._values_host, self._values_property)
-        return []
+        return getattr(self._values_host, self._values_property) if liveobj_valid(self._values_host) else []
 
     def _get_index(self):
         return self._from_index(int(getattr(self._index_property_host, self._index_property)) if liveobj_valid(self._index_property_host) else 0)
@@ -324,9 +310,7 @@ class IntegerParameter(InternalParameter):
 
     def _get_value(self):
         value = self._get_integer_value()
-        if self._show_as_quantized:
-            return self._index_from_value(value)
-        return value
+        return self._index_from_value(value) if self._show_as_quantized else value
 
     def _set_value(self, new_value):
         if new_value != self._value:
@@ -348,9 +332,7 @@ class IntegerParameter(InternalParameter):
     linear_value = property(_get_linear_value, _set_linear_value)
 
     def _get_integer_value(self):
-        if liveobj_valid(self._integer_value_host):
-            return getattr(self._integer_value_host, self._integer_value_property_name)
-        return self._min_value
+        return getattr(self._integer_value_host, self._integer_value_property_name) if liveobj_valid(self._integer_value_host) else self._min_value
 
     def _set_integer_value(self, new_value):
         setattr(self._integer_value_host, self._integer_value_property_name, int(new_value))
@@ -371,15 +353,11 @@ class IntegerParameter(InternalParameter):
 
     @property
     def min(self):
-        if self._show_as_quantized:
-            return self._min_index
-        return self._min_value
+        return self._min_index if self._show_as_quantized else self._min_value
 
     @property
     def max(self):
-        if self._show_as_quantized:
-            return self._max_index
-        return self._max_value
+        return self._max_index if self._show_as_quantized else self._max_value
 
     @property
     def is_quantized(self):

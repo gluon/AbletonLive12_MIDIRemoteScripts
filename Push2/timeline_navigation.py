@@ -1,11 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/Push2/timeline_navigation.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 51467 bytes
-from __future__ import absolute_import, division, print_function, unicode_literals
-from builtins import filter, map, object, range
 from past.utils import old_div
 import logging, math
 from collections import OrderedDict, namedtuple
@@ -21,9 +13,7 @@ def ease_out(t, degree):
 
 
 def inverse_ease_out(t, degree):
-    if t < 1.0:
-        return 1.0 - (1.0 - t) ** (1.0 / degree)
-    return 1.0
+    return 1.0 - (1.0 - t) ** (1.0 / degree) if t < 1.0 else 1.0
 
 
 def interpolate(from_value, to_value, t, ease_out_degree):
@@ -67,7 +57,12 @@ class Region(namedtuple("Region", ["start", "end"])):
     def length(self):
         return self.end - self.start
 
-    def insideParse error at or near `COME_FROM' instruction at offset 58_1
+    def inside(self, outer):
+        return (
+            (isclose(self.start, outer.start) or self.start > outer.start)
+            and (isclose(self.end, outer.end) or self.end < outer.end)
+            and outer != self
+        )
 
     def clamp_position(self, position):
         return clamp(position, self.start, self.end)
@@ -116,7 +111,7 @@ class ObjectDescription(object):
 
 
 class MarginType(object):
-    NONE, START, END = list(range(3))
+    (NONE, START, END) = list(range(3))
 
 
 class TimelineNavigation(EventObject):
@@ -199,9 +194,9 @@ class TimelineNavigation(EventObject):
         return {}
 
     def get_name_for_roi(self, roi):
-        item = find_if((lambda i: i[1] == roi), iter(self.regions_of_interest.items()))
-        if item is not None:
-            return item[0]
+        pass
+        item = find_if(lambda i: i[1] == roi, iter(self.regions_of_interest.items()))
+        return item[0] if item is not None else None
 
     @lazy_attribute
     def focusable_object_descriptions(self):
@@ -239,7 +234,7 @@ class TimelineNavigation(EventObject):
         source = self._source_roi.region_with_margin
         target = self._target_roi.region_with_margin
         easing_degree = calc_easing_degree_for_proportion(float(target.length) / float(source.length))
-        focused_region, focus_marker, margin_type = self._get_zoom_info_for_focused_object()
+        (focused_region, focus_marker, margin_type) = self._get_zoom_info_for_focused_object()
         t = inverse_interpolate_region(source,
           target,
           (self.visible_region),
@@ -273,13 +268,14 @@ class TimelineNavigation(EventObject):
             obj_description = self.focusable_object_descriptions.get(identifier, None)
             if obj_description is not None:
                 focus_marker = FocusMarker(obj_description.focus_name, region.end if roi.end_identifier == identifier else region.start)
-        return (region, focus_marker, margin_type)
+        return (
+         region, focus_marker, margin_type)
 
     def _add_margin_to_zoomed_region(self, zoom_region, focused_region, margin_type):
         if focused_region is not None:
             if margin_type != MarginType.NONE:
                 position = focused_region.start if margin_type == MarginType.START else focused_region.end
-                if zoom_region.start <= position <= zoom_region.end:
+                if zoom_region.start<= position <= zoom_region.end:
                     if margin_type == MarginType.START:
                         zoom_region = self._add_margin_to_zoomed_region_start(zoom_region, position)
                     else:
@@ -328,14 +324,12 @@ class TimelineNavigation(EventObject):
     def _try_lock_region(self):
         if self.visible_region == self._timeline_region:
             self._locked_roi = None
+        elif self.visible_region == self._target_roi.region_with_margin:
+            self._locked_roi = self._target_roi
+        elif self.visible_region == self._source_roi.region_with_margin:
+            self._locked_roi = self._source_roi
         else:
-            if self.visible_region == self._target_roi.region_with_margin:
-                self._locked_roi = self._target_roi
-            else:
-                if self.visible_region == self._source_roi.region_with_margin:
-                    self._locked_roi = self._source_roi
-                else:
-                    self._locked_roi = None
+            self._locked_roi = None
 
     @property
     def is_snapped(self):
@@ -349,11 +343,11 @@ class TimelineNavigation(EventObject):
             objects_to_show = self._changed_identifiers & touched_identifiers
             if identifier in self.focusable_object_descriptions:
                 if len(objects_to_show) > 1:
-                    logger.debug("Focus all objects %r" % objects_to_show)
+                    logger.debug('Focus all objects %r' % objects_to_show)
                     self._focused_identifier = identifier
                     self._show_all_objects(objects_to_show)
                 else:
-                    logger.debug("Focus object %r" % identifier)
+                    logger.debug('Focus object %r' % identifier)
                     animate = len(touched_identifiers) <= 1 and self.object_changed(self._focused_identifier, identifier)
                     self._focused_identifier = identifier
                     self._focus_object_by_identifier(identifier, animate=animate)
@@ -369,20 +363,16 @@ class TimelineNavigation(EventObject):
     def _get_position_for_identifier(self, identifier):
         roi = self._get_roi_for_object_identifier(identifier)
         if roi is not None:
-            if roi.start_identifier == identifier:
-                return roi.region.start
-            return roi.region.end
+            return roi.region.start if roi.start_identifier == identifier else roi.region.end
 
     def _zoom_out_or_move_region(self, source_region, target_region):
         new_region = None
         if source_region.inside(target_region):
             new_region = target_region
-        else:
-            if target_region.start < source_region.start:
-                new_region = Region(target_region.start, max(target_region.start + source_region.length, target_region.end))
-            else:
-                if target_region.end > source_region.end:
-                    new_region = Region(min(target_region.end - source_region.length, target_region.start), target_region.end)
+        elif target_region.start < source_region.start:
+            new_region = Region(target_region.start, max(target_region.start + source_region.length, target_region.end))
+        elif target_region.end > source_region.end:
+            new_region = Region(min(target_region.end - source_region.length, target_region.start), target_region.end)
         return new_region
 
     def _show_all_objects(self, identifiers):
@@ -411,17 +401,16 @@ class TimelineNavigation(EventObject):
             if region.start < self.timeline_region.start:
                 start = self.timeline_region.start
                 new_visible_region = Region(start, start + self.visible_region.length)
+            elif region.end > self.timeline_region.end:
+                end = self.timeline_region.end
+                new_visible_region = Region(end - self.visible_region.length, end)
             else:
-                if region.end > self.timeline_region.end:
-                    end = self.timeline_region.end
-                    new_visible_region = Region(end - self.visible_region.length, end)
-                else:
-                    new_visible_region = self._add_margin_to_region(region)
+                new_visible_region = self._add_margin_to_region(region)
             self.set_visible_region(new_visible_region, force_animate=animate)
         else:
             visible_length = self.visible_region.length
             visible_margin = visible_length * self.RELATIVE_FOCUS_MARGIN
-            timeline_start, timeline_end = self._timeline_region
+            (timeline_start, timeline_end) = self._timeline_region
             if roi.end_identifier == identifier:
                 start = min(region.start - visible_margin, self.visible_region.start)
                 right = max(region.end + visible_margin, start + visible_length)
@@ -521,7 +510,7 @@ class TimelineNavigation(EventObject):
             return tasks.add(task.sequence(task.wait(EncoderControl.TOUCH_TIME), task.run(self.try_hide_focus)))
 
     def _add_margin_to_region(self, region):
-        start, end = region
+        (start, end) = region
         margin = self.RELATIVE_FOCUS_MARGIN
         start1 = old_div(margin * start + end * margin - start, 2 * margin - 1)
         start1 = self._timeline_region.clamp_position(start1)
@@ -547,9 +536,7 @@ class TimelineNavigation(EventObject):
         return Region(left, right)
 
     def _make_region_for_focused_object(self):
-        if self._focused_identifier is not None:
-            return self._make_region_from_position_identifier(self._focused_identifier)
-        return Region(0, 0)
+        return self._make_region_from_position_identifier(self._focused_identifier) if self._focused_identifier is not None else Region(0, 0)
 
     def _get_roi_for_focused_identifier(self):
         if self._focused_identifier is not None:
@@ -566,7 +553,7 @@ class TimelineNavigation(EventObject):
 
     def _select_region_around_visible_region(self):
         regions_of_interest = self._get_unique_regions_of_interest()
-        source_roi = find_if((lambda roi: self.visible_region.inside(roi.region_with_margin)), reversed(regions_of_interest[None[:-1]]))
+        source_roi = find_if((lambda roi: self.visible_region.inside(roi.region_with_margin)), reversed(regions_of_interest[:-1]))
         if source_roi is not None:
             self._set_source_and_target_roi(source_roi, regions_of_interest[regions_of_interest.index(source_roi) + 1])
 
@@ -595,12 +582,13 @@ class TimelineNavigation(EventObject):
             self._report_current_source_and_target_roi()
 
     def _report_current_source_and_target_roi(self):
-        source_roi_name = ""
-        target_roi_name = ""
+        source_roi_name = ''
+        target_roi_name = ''
         for name, roi in self.regions_of_interest.items():
             if roi == self._source_roi:
                 source_roi_name = name
-
+            elif roi == self._target_roi:
+                target_roi_name = name
         logger.debug('Zooming between roi "%s" and "%s"' % (source_roi_name, target_roi_name))
 
 
@@ -636,10 +624,7 @@ class SimplerWaveformNavigation(TimelineNavigation, WaveformNavigation):
 
     def get_region_in_samples(self, region):
         sample = self._simpler.sample
-        if liveobj_valid(sample):
-            if sample.warping:
-                return Region(sample.beat_to_sample_time(region.start), sample.beat_to_sample_time(region.end))
-        return region
+        return Region(sample.beat_to_sample_time(region.start), sample.beat_to_sample_time(region.end)) if liveobj_valid(sample) and sample.warping else region
 
     def get_min_visible_length(self):
         sample = self._simpler.sample
@@ -696,17 +681,16 @@ class SimplerWaveformNavigation(TimelineNavigation, WaveformNavigation):
         min_visible_length = self.get_min_visible_length()
         if slice_index == -1:
             next_pos = positions.selected_slice.time + min_visible_length
+        elif slice_index + 1 < len(positions.slices):
+            next_pos = max(positions.slices[slice_index + 1].time, positions.selected_slice.time + min_visible_length)
         else:
-            if slice_index + 1 < len(positions.slices):
-                next_pos = max(positions.slices[slice_index + 1].time, positions.selected_slice.time + min_visible_length)
-            else:
-                next_pos = max(positions.end_marker, positions.selected_slice.time + min_visible_length)
+            next_pos = max(positions.end_marker, positions.selected_slice.time + min_visible_length)
         return next_pos
 
     def object_changed(self, identifier1, identifier2):
         if self.selected_slice_focus in (identifier1, identifier2):
             if self._get_selected_slice_index() == 0:
-                if "Start" in (identifier1, identifier2):
+                if 'Start' in (identifier1, identifier2):
                     return False
         return identifier1 != identifier2
 
@@ -825,8 +809,8 @@ class ClipTimelineNavigation(TimelineNavigation):
     def additional_focusable_object_descriptions(self):
         return {(self.start_marker_focus): (ObjectDescription(('start_end', 'start_end_marker'), "start_marker")), 
          
-         (self.loop_start_focus): (ObjectDescription(('start_end', 'loop'), (lambda:                                   if self._clip.looping:
-"position" # Avoid dead code: "start_marker"))), 
+         (self.loop_start_focus): (ObjectDescription(('start_end', 'loop'), (lambda: "position" if self._clip.looping else "start_marker"))), 
+         
          (self.loop_end_focus): (ObjectDescription(('start_end', ), "end_marker"))}
 
     def get_object_identifier(self, obj):
@@ -851,9 +835,7 @@ class ClipTimelineNavigation(TimelineNavigation):
             super(ClipTimelineNavigation, self).change_object(obj)
 
     def get_region_in_samples(self, region):
-        if self._clip.warping:
-            return Region(self._clip.beat_to_sample_time(region.start), self._clip.beat_to_sample_time(region.end))
-        return region
+        return Region(self._clip.beat_to_sample_time(region.start), self._clip.beat_to_sample_time(region.end)) if self._clip.warping else region
 
     def get_min_visible_length(self):
         return self.MIN_VISIBLE_BEATS
@@ -890,7 +872,7 @@ class ClipTimelineNavigation(TimelineNavigation):
 class MidiClipTimelineNavigation(ClipTimelineNavigation):
 
     def __init__(self, clip=None, *a, **k):
-        (super(MidiClipTimelineNavigation, self).__init__)(a, clip=clip, **k)
+        (super(MidiClipTimelineNavigation, self).__init__)(*a, clip=clip, **k)
         self._MidiClipTimelineNavigation__on_clip_end_changed.subject = self._clip.positions
 
     @listens("end")

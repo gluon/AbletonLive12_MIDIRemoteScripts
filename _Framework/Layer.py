@@ -1,12 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/_Framework/Layer.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 6736 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import object, str
-from future.utils import raise_
 from itertools import repeat
 from .ControlElement import ControlElementClient
 from .Disconnectable import Disconnectable
@@ -53,7 +44,7 @@ class LayerClient(ControlElementClient):
                     handler = control.set_control_element
                 except AttributeError:
                     if name[0] != "_":
-                        raise_(UnhandledControlError, "Component %s has no handler for control_element %s" % (
+                        raise UnhandledControlError("Component %s has no handler for control_element %s" % (
                          str(owner), name))
                     else:
                         handler = nop
@@ -92,7 +83,7 @@ class Layer(LayerBase, ExclusiveResource):
         self._name_to_controls = dict(zip(iter(controls.keys()), repeat(None)))
         self._control_to_names = dict()
         self._control_clients = dict()
-        for name, control in controls.items():
+        for (name, control) in controls.items():
             self._control_to_names.setdefault(control, []).append(name)
 
     def __add__(self, other):

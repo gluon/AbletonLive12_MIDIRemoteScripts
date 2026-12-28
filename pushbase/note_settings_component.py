@@ -1,11 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/pushbase/note_settings_component.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 24089 bytes
-from __future__ import absolute_import, division, print_function, unicode_literals
-from builtins import filter, map, range, round, str
 from past.utils import old_div
 import math
 from functools import partial
@@ -33,9 +25,7 @@ class NoteSettingBase(ControlManager):
 
     @property
     def step_length(self):
-        if self._grid_resolution:
-            return self._grid_resolution.step_length
-        return 1.0
+        return self._grid_resolution.step_length if self._grid_resolution else 1.0
 
     def set_min_max(self, min_max_value):
         self._min_max_value = min_max_value
@@ -77,9 +67,7 @@ def step_offset_percentage(step_length, value):
 def step_offset_min_max_to_string(step_length, min_value, max_value):
     min_value = step_offset_percentage(step_length, min_value)
     max_value = step_offset_percentage(step_length, max_value)
-    if min_value == max_value:
-        return "%d%%" % min_value
-    return (RANGE_STRING_INT + "%%") % (min_value, max_value)
+    return '%d%%' % min_value if min_value == max_value else (RANGE_STRING_INT + '%%') % (min_value, max_value)
 
 
 def convert_value_to_graphic(value, value_range):
@@ -116,12 +104,9 @@ class NoteLengthCoarseSetting(NoteSetting):
 
         def format_string(value):
             num_non_decimal_figures = int(math.log10(value)) if value > 0 else 0
-            return "%%.%dg" % (num_non_decimal_figures + 2,)
+            return '%%.%dg' % (num_non_decimal_figures + 2,)
 
-        if min_value == max_value:
-            return (format_string(min_value) + " stp") % min_value
-        return (format_string(min_value) + CHAR_ELLIPSIS + format_string(max_value)) % (
-         min_value, max_value)
+        return (format_string(min_value) + ' stp') % min_value if min_value == max_value else (format_string(min_value) + CHAR_ELLIPSIS + format_string(max_value)) % (min_value, max_value)
 
     def encoder_value_to_attribute(self, value):
         return self.step_length * value
@@ -155,9 +140,7 @@ class NoteVelocitySetting(NoteSetting):
         return value * 128
 
     def attribute_min_max_to_string(self, min_value, max_value):
-        if int(min_value) == int(max_value):
-            return str(int(min_value))
-        return RANGE_STRING_INT % (min_value, max_value)
+        return str(int(min_value)) if int(min_value) == int(max_value) else RANGE_STRING_INT % (min_value, max_value)
 
 
 class NoteVelocityDeviationSetting(NoteSetting):
@@ -172,13 +155,9 @@ class NoteVelocityDeviationSetting(NoteSetting):
     def attribute_min_max_to_string(self, min_value, max_value):
 
         def sign_of(x):
-            if x > 0:
-                return "+"
-            return ""
+            return '+' if x > 0 else ''
 
-        if int(min_value) == int(max_value):
-            return sign_of(min_value) + str(int(min_value))
-        return RANGE_STRING_INT % (min_value, max_value)
+        return sign_of(min_value) + str(int(min_value)) if int(min_value) == int(max_value) else RANGE_STRING_INT % (min_value, max_value)
 
 
 class NoteProbabilitySetting(NoteSetting):
@@ -193,9 +172,7 @@ class NoteProbabilitySetting(NoteSetting):
     def attribute_min_max_to_string(self, min_value, max_value):
         min_value_percent = round(min_value * 100)
         max_value_percent = round(max_value * 100)
-        if min_value_percent == max_value_percent:
-            return "%d %%" % min_value_percent
-        return RANGE_STRING_PERCENT % (min_value_percent, max_value_percent)
+        return '%d %%' % min_value_percent if min_value_percent == max_value_percent else RANGE_STRING_PERCENT % (min_value_percent, max_value_percent)
 
 
 class NoteSettingsComponentBase(Component):
@@ -254,7 +231,7 @@ class NoteSettingsComponentBase(Component):
 
     def _update_encoders(self):
         if self.is_enabled() and self._encoders:
-            for index, setting in enumerate(self._settings):
+            for (index, setting) in enumerate(self._settings):
                 setting.encoder.set_control_element(self._encoders[index])
 
         else:
@@ -428,13 +405,11 @@ class NoteEditorSettingsComponent(ModesComponent):
             self.automation.selected_time = self._active_note_regions()
 
     def update_view_state_based_on_selected_setting(self, setting):
-        if not self.selected_mode == "enabled" or self.is_touched or setting is None:
+        if self.selected_mode == "enabled" and self.is_touched or setting is None:
             self._set_settings_view_enabled(False)
-        else:
-            if self._is_step_held():
-                if not (self.selected_setting == "automation" and self.automation.can_automate_parameters):
-                    if self.selected_setting == "note_settings":
-                        self._show_settings()
+        elif self._is_step_held():
+            if self.selected_setting == "automation" and self.automation.can_automate_parameters or self.selected_setting == "note_settings":
+                self._show_settings()
 
     @listens("full_velocity")
     def __on_full_velocity_changed(self):
@@ -449,18 +424,14 @@ class NoteEditorSettingsComponent(ModesComponent):
     def _modify_note_property_offset(self, editor, index, value):
         if index == 1:
             editor.set_nudge_offset(value)
-        else:
-            if index == 2:
-                editor.set_length_offset(value)
-            else:
-                if index == 3:
-                    editor.set_velocity_offset(value)
-                else:
-                    if index == 4:
-                        editor.set_velocity_deviation_offset(value)
-                    else:
-                        if index == 5:
-                            editor.set_probability_offset(value)
+        elif index == 2:
+            editor.set_length_offset(value)
+        elif index == 3:
+            editor.set_velocity_offset(value)
+        elif index == 4:
+            editor.set_velocity_deviation_offset(value)
+        elif index == 5:
+            editor.set_probability_offset(value)
 
     def _set_envelope_view_visible(self, visible):
         clip = self.song.view.detail_clip
@@ -546,7 +517,25 @@ class NoteEditorSettingsComponent(ModesComponent):
         for editor in self._editors:
             editor.notify_modification()
 
-    def _update_note_infosParse error at or near `COME_FROM' instruction at offset 210_1
+    def _update_note_infos(self):
+        if self.settings.is_enabled():
+
+            def min_max(l_min_max, r_min_max):
+                (l_min, l_max) = l_min_max
+                (r_min, r_max) = r_min_max
+                return (
+                 min(l_min, r_min), max(l_max, r_max))
+
+            all_min_max_attributes = [_f for _f in map((lambda e: e.get_min_max_note_values()), self._editors) if _f]
+            min_max_values = [(99999, -99999)] * self.settings.number_of_settings if len(all_min_max_attributes) > 0 else None
+            for min_max_attribute in all_min_max_attributes:
+                for (i, attribute) in enumerate(min_max_attribute[:self.settings.number_of_settings]):
+                    min_max_values[i] = min_max(min_max_values[i], attribute)
+
+            for i in range(self.settings.number_of_settings):
+                self.settings.set_min_max(i, min_max_values[i] if min_max_values else None)
+
+            self.settings.set_info_message("Tweak to add note" if (not self._is_edit_all_notes_active() and not min_max_values) else "")
 
     def _show_settings(self):
         if self.selected_mode != "enabled":

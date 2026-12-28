@@ -1,11 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/pushbase/scrollable_list.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 19344 bytes
-from __future__ import absolute_import, division, print_function, unicode_literals
-from builtins import object, str
 from past.utils import old_div
 from functools import partial
 from ableton.v2.base import BooleanContext, EventObject, clamp, forward_property, in_range, index_if, listens, task
@@ -96,7 +88,7 @@ class ScrollableList(EventObject, Scrollable):
 
     @property
     def visible_items(self):
-        return self.items[self._offset[:self._offset + self._num_visible_items]]
+        return self.items[self._offset:self._offset + self._num_visible_items]
 
     def select_item_index_with_offset(self, index, offset):
         if index != self.selected_item_index:
@@ -109,14 +101,13 @@ class ScrollableList(EventObject, Scrollable):
     def select_item_index_with_border(self, index, border_size):
         if self.fixed_offset is not None:
             self.select_item_index_with_offset(index, self.fixed_offset)
-        else:
-            if index >= 0:
-                if index < len(self._items):
-                    if not in_range(index, self._offset + border_size, self._offset + self._num_visible_items - border_size):
-                        offset = index - (self._num_visible_items - 2 * border_size) if self.selected_item_index < index else index - border_size
-                        self._offset = clamp(offset, 0, len(self._items))
-                    self._normalize_offset(index)
-                    self._do_set_selected_item_index(index)
+        elif index >= 0:
+            if index < len(self._items):
+                if not in_range(index, self._offset + border_size, self._offset + self._num_visible_items - border_size):
+                    offset = index - (self._num_visible_items - 2 * border_size) if self.selected_item_index < index else index - border_size
+                    self._offset = clamp(offset, 0, len(self._items))
+                self._normalize_offset(index)
+                self._do_set_selected_item_index(index)
 
     def next_page(self):
         if self.can_scroll_down():
@@ -153,15 +144,13 @@ class ScrollableList(EventObject, Scrollable):
         if index >= 0:
             if index >= self._offset + self._num_visible_items:
                 self._offset = index - (self._num_visible_items - 1)
-            else:
-                if index < self._offset:
-                    self._offset = index
+            elif index < self._offset:
+                self._offset = index
             self._offset = clamp(self._offset, 0, len(self._items) - self._num_visible_items)
 
     @property
     def selected_item(self):
-        if in_range(self._selected_item_index, 0, len(self._items)):
-            return self._items[self.selected_item_index]
+        return self._items[self.selected_item_index] if in_range(self._selected_item_index, 0, len(self._items)) else None
 
     @property
     def items(self):
@@ -362,8 +351,7 @@ class ListComponent(Component):
 
     @property
     def selected_item(self):
-        if self._scrollable_list != None:
-            return self._scrollable_list.selected_item
+        return self._scrollable_list.selected_item if self._scrollable_list!= None else None
 
     @property
     def next_item(self):
@@ -385,16 +373,15 @@ class ListComponent(Component):
         if self._current_action_item == None:
             if self._action_target_is_next_item():
                 color = "Browser.LoadNext"
+            elif self._can_be_used_for_action(self.selected_item):
+                color = "Browser.Load"
             else:
-                if self._can_be_used_for_action(self.selected_item):
-                    color = "Browser.Load"
-                else:
-                    color = "Browser.LoadNotPossible"
+                color = "Browser.LoadNotPossible"
         self.action_button.color = color
 
     def _update_display(self):
         visible_items = self._scrollable_list.visible_items if self._scrollable_list else []
-        for index, data_source in enumerate(self._data_sources):
+        for (index, data_source) in enumerate(self._data_sources):
             item = visible_items[index] if index < len(visible_items) else None
             action_in_progress = item and item == self._current_action_item
             display_string = self.item_formatter(index, item, action_in_progress)

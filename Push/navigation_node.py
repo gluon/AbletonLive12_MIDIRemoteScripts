@@ -1,17 +1,13 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/Push/navigation_node.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 21480 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import filter, map, range, zip
+
 from functools import partial
-import Live.DrumPad, Live.Song, Live.Track
+import Live.DrumPad
+import Live.Song
+import Live.Track
 from ableton.v2.base import EventObject, compose, depends, find_if, flatten, in_range, index_if, listenable_property, listens, listens_group, liveobj_changed, liveobj_valid, second
 from ableton.v2.control_surface import select_and_appoint_device
 from pushbase import consts
 DeviceType = Live.Device.DeviceType
+
 
 def make_navigation_node(model_object, is_entering=True, session_ring=None, device_bank_registry=None, banking_info=None, device_provider=None):
     if isinstance(model_object, ChainNode.RackBank2Device):
@@ -24,17 +20,13 @@ def make_navigation_node(model_object, is_entering=True, session_ring=None, devi
             node = SongNode(object=model_object, session_ring=session_ring)
         else:
             if isinstance(model_object, Live.Track.Track):
-                node = TrackNode(object=model_object,
-                  device_bank_registry=device_bank_registry,
-                  device_provider=device_provider)
+                node = TrackNode(object=model_object, device_bank_registry=device_bank_registry, device_provider=device_provider)
             else:
                 if isinstance(model_object, Live.Chain.Chain):
-                    node = ChainNode(object=model_object,
-                      device_bank_registry=device_bank_registry,
-                      device_provider=device_provider)
+                    node = ChainNode(object=model_object, device_bank_registry=device_bank_registry, device_provider=device_provider)
                 else:
                     if isinstance(model_object, Live.DrumPad.DrumPad):
-                        node = ChainNode(object=(model_object.chains[0]), device_bank_registry=device_bank_registry, device_provider=device_provider) if model_object.chains else None
+                        node = ChainNode(object=model_object.chains[0], device_bank_registry=device_bank_registry, device_provider=device_provider) if model_object.chains else None
                     else:
                         if isinstance(model_object, Live.Device.Device):
                             if model_object.can_have_chains:
@@ -42,80 +34,64 @@ def make_navigation_node(model_object, is_entering=True, session_ring=None, devi
                                     if is_entering:
                                         node = None
                                     else:
-                                        node = make_navigation_node((model_object.canonical_parent),
-                                          is_entering=is_entering,
-                                          device_bank_registry=device_bank_registry,
-                                          banking_info=banking_info,
-                                          device_provider=device_provider)
+                                        node = make_navigation_node(model_object.canonical_parent, is_entering=is_entering, device_bank_registry=device_bank_registry, banking_info=banking_info, device_provider=device_provider)
                                 else:
                                     node = RackNode(model_object)
                             else:
                                 node = SimpleDeviceNode(device_bank_registry, banking_info, model_object)
-                        elif node:
-                            if node.parent:
-                                node.children or node.disconnect()
-                                node = None
-                        if isinstance(node, RackNode):
-                            if len(node.children) == 1:
-                                actual_model_object = node.children[0][1] if is_entering else node.parent
-                                node.disconnect()
-                                node = make_navigation_node(actual_model_object,
-                                  is_entering=is_entering,
-                                  device_bank_registry=device_bank_registry,
-                                  banking_info=banking_info,
-                                  device_provider=device_provider)
-                        return node
+    if node and node.parent and (not node.children):
+                node.disconnect()
+                node = None
+    if isinstance(node, RackNode) and len(node.children) == 1:
+            actual_model_object = node.children[0][1] if is_entering else node.parent
+            node.disconnect()
+            node = make_navigation_node(actual_model_object, is_entering=is_entering, device_bank_registry=device_bank_registry, banking_info=banking_info, device_provider=device_provider)
+    return node
 
 
 class NavigationNode(EventObject):
+    pass
     __events__ = ('children', 'selected_child', 'state')
 
     def get_selected_child(self):
-        pass
+        return
 
     def set_selected_child(self, value):
-        pass
-
-    selected_child = property((lambda self: self.get_selected_child()), (lambda self, x: self.set_selected_child(x)))
+        return
+    selected_child = property(lambda self: self.get_selected_child(), lambda self, x: self.set_selected_child(x))
 
     def get_state(self):
-        pass
-
-    state = property((lambda self: self.get_state()))
+        return
+    state = property(lambda self: self.get_state())
 
     def set_state(self, index, value):
-        pass
+        return
 
     def get_children(self):
-        pass
-
-    children = property((lambda self: self.get_children()))
+        return
+    children = property(lambda self: self.get_children())
 
     def delete_child(self, index):
-        pass
+        return
 
     def get_parent(self):
-        pass
-
-    parent = property((lambda self: self.get_parent()))
+        return
+    parent = property(lambda self: self.get_parent())
 
     def get_object(self):
-        pass
-
-    object = property((lambda self: self.get_object()))
+        return
+    object = property(lambda self: self.get_object())
 
     def preselect(self):
         selected_child_index = self.selected_child
-        if selected_child_index == None:
-            if self.children:
+        if selected_child_index == None and self.children:
                 self.selected_child = 0
         self.notify_selected_child(self.selected_child)
 
 
 class ModelNode(NavigationNode):
-
     def __init__(self, object=None, *a, **k):
-        (super(ModelNode, self).__init__)(*a, **k)
+        super(ModelNode, self).__init__(*a, **k)
         self._object = object
         self._children = []
         self._state = []
@@ -123,19 +99,19 @@ class ModelNode(NavigationNode):
         self._in_update_children = False
 
     def _get_children_from_model(self):
-        pass
+        return
 
     def _get_selected_child_from_model(self):
-        pass
+        return
 
     def _set_selected_child_in_model(self, child):
-        pass
+        return
 
     def _get_state_from_model(self, child):
-        pass
+        return
 
     def _set_state_in_model(self, child, value):
-        pass
+        return
 
     def get_state(self):
         return self._state
@@ -147,7 +123,7 @@ class ModelNode(NavigationNode):
         return self._selected_child
 
     def set_selected_child(self, child):
-        if child is not None and child >= 0 and child < len(self._children):
+        if child is not None and child >= 0 and (child < len(self._children)):
             _, obj = self._children[child]
             self._set_selected_child_in_model(obj)
             self._selected_child = child
@@ -156,8 +132,7 @@ class ModelNode(NavigationNode):
             self._set_selected_child_in_model(None)
 
     def set_state(self, child, value):
-        if child >= 0:
-            if child < len(self._children):
+        if child >= 0 and child < len(self._children):
                 _, obj = self._children[child]
                 self._state[child] = self._set_state_in_model(obj, value)
 
@@ -165,8 +140,7 @@ class ModelNode(NavigationNode):
         return self._object
 
     def get_parent(self):
-        if liveobj_valid(self._object):
-            return self._object.canonical_parent
+        return self._object.canonical_parent if liveobj_valid(self._object) else None
 
     def _get_song(self):
         return self._get_parent_with_class(Live.Song.Song)
@@ -176,8 +150,8 @@ class ModelNode(NavigationNode):
 
     def _get_parent_with_class(self, cls):
         node = self._object
-        while liveobj_valid(node):
-            node = isinstance(node, cls) or node.canonical_parent
+        while liveobj_valid(node) and not isinstance(node, cls):
+            node = node.canonical_parent
 
         return node
 
@@ -202,16 +176,13 @@ class ModelNode(NavigationNode):
         self.notify_children()
         for idx, value in enumerate(self._state):
             self.notify_state(idx, value)
-
         self._in_update_children = False
 
 
 class ChainNode(ModelNode):
-
     class RackBank2Device(EventObject):
-
         def __init__(self, rack_device, *a, **k):
-            (super(EventObject, self).__init__)(*a, **k)
+            super(EventObject, self).__init__(*a, **k)
             self._rack_device = rack_device
 
         @property
@@ -220,31 +191,27 @@ class ChainNode(ModelNode):
 
         @listenable_property
         def name(self):
-            if liveobj_valid(self._rack_device):
-                return self._rack_device.name
-            return ""
+            return self._rack_device.name if liveobj_valid(self._rack_device) else ''
 
         @listenable_property
         def class_name(self):
-            return "RackBank2Device"
+            return 'RackBank2Device'
 
         @listenable_property
         def parameters(self):
-            if liveobj_valid(self._rack_device):
-                return self._rack_device.parameters
-            return []
+            return self._rack_device.parameters if liveobj_valid(self._rack_device) else []
 
         @listenable_property
         def bank_index(self):
             return 1
 
     def __init__(self, device_provider=None, device_bank_registry=None, *a, **k):
-        (super(ChainNode, self).__init__)(*a, **k)
+        super(ChainNode, self).__init__(*a, **k)
         self._device_bank_registry = device_bank_registry
         self._device_provider = device_provider
         self._on_devices_changed_in_live.subject = self._object
         self._on_selected_device_changed_in_live.subject = self._get_track().view
-        macro_devices = filter((lambda device: hasattr(device, "macros_mapped")), self._object.devices)
+        macro_devices = filter(lambda device: hasattr(device, 'macros_mapped'), self._object.devices)
         self._on_macros_mapped_changed.replace_subjects(macro_devices)
         self._child_name_slots = self.register_disconnectable(EventObject())
         self._child_state_slots = self.register_disconnectable(EventObject())
@@ -256,50 +223,40 @@ class ChainNode(ModelNode):
         old_selected_child_index = self.selected_child
         if old_selected_child_index == None:
             devices = list(map(second, self.children))
-            instrument = index_if((lambda d: isinstance(d, Live.Device.Device) and d.type == DeviceType.instrument), devices)
+            instrument = index_if(lambda d: isinstance(d, Live.Device.Device) and d.type == DeviceType.instrument, devices)
             if in_range(instrument, 0, len(devices)):
-                if devices[instrument].can_have_drum_pads and devices[instrument].drum_pads and instrument + 1 < len(devices):
+                if devices[instrument].can_have_drum_pads and devices[instrument].drum_pads and (instrument + 1 < len(devices)):
                     self.selected_child = instrument + 1
                 else:
                     self.selected_child = instrument
         super(ChainNode, self).preselect()
         new_selected_child_index = self.selected_child
         track = self._get_track()
-        if new_selected_child_index == old_selected_child_index:
-            if new_selected_child_index != None:
+        if new_selected_child_index == old_selected_child_index and new_selected_child_index != None:
                 _, selected_object = self.children[new_selected_child_index]
-                if isinstance(selected_object, Live.Device.Device):
-                    if track:
-                        if track.view.selected_device != selected_object:
+                if isinstance(selected_object, Live.Device.Device) and track and (track.view.selected_device != selected_object):
                             select_and_appoint_device(self._get_song(), selected_object)
         self._device_bank_registry.set_device_bank(track.view.selected_device, 0)
 
     def delete_child(self, index):
-        if index is not None:
-            if index >= 0:
-                if index < len(self._children):
-                    if not isinstance(self._children[index][1], Live.DrumPad.DrumPad):
-                        drumpads_before = len(list(filter((lambda _ChainNode__x: isinstance(_ChainNode__x[1], Live.DrumPad.DrumPad)), self._children[None[:index]])))
+        if index is not None and index >= 0 and (index < len(self._children)) and (not isinstance(self._children[index][1], Live.DrumPad.DrumPad)):
+                        drumpads_before = len(list(filter(lambda __x: isinstance(__x[1], Live.DrumPad.DrumPad), self._children[:index])))
                         delete_index = index - drumpads_before
                         if len(self.object.devices) > delete_index:
                             self.object.delete_device(delete_index)
 
     def _get_children_from_model(self):
-
         def expand_device(d):
-            is_rack_with_bank_2 = getattr(d, "can_have_chains", False) and any(d.macros_mapped[8[:None]])
-            name_prefix = "°" if is_rack_with_bank_2 else ""
-            result = [
-             (
-              name_prefix + d.name, d)]
+            is_rack_with_bank_2 = getattr(d, 'can_have_chains', False) and any(d.macros_mapped[8:])
+            name_prefix = '°' if is_rack_with_bank_2 else ''
+            result = [(name_prefix + d.name, d)]
             if is_rack_with_bank_2:
-                result.append(("°°" + d.name, ChainNode.RackBank2Device(rack_device=d)))
+                result.append(('°°' + d.name, ChainNode.RackBank2Device(rack_device=d)))
             drum_pad = d.view.selected_drum_pad if d.can_have_drum_pads else None
             if drum_pad:
-                drum_pad_name = drum_pad.name if len(drum_pad.chains) > 0 else "EmptyPad"
+                drum_pad_name = drum_pad.name if len(drum_pad.chains) > 0 else 'EmptyPad'
                 result.append((drum_pad_name, drum_pad))
             return result
-
         return list(flatten(map(expand_device, self._object.devices)))
 
     def _set_selected_child_in_model(self, selected):
@@ -307,14 +264,15 @@ class ChainNode(ModelNode):
         device_to_provide = None
         if selected and isinstance(selected, Live.DrumPad.DrumPad):
             if selected.chains and selected.chains[0].devices:
-                device_to_provide = selected.chains[0].devices[0]
-                select_and_appoint_device(song, device_to_provide)
-        elif selected and isinstance(selected, Live.Device.Device):
-            device_to_provide = selected
-            select_and_appoint_device(song, selected)
-            self._device_bank_registry.set_device_bank(selected, 0)
+                    device_to_provide = selected.chains[0].devices[0]
+                    select_and_appoint_device(song, device_to_provide)
         else:
-            device_to_provide = selected
+            if selected and isinstance(selected, Live.Device.Device):
+                device_to_provide = selected
+                select_and_appoint_device(song, selected)
+                self._device_bank_registry.set_device_bank(selected, 0)
+            else:
+                device_to_provide = selected
         if device_to_provide is not None:
             self._device_provider.device = device_to_provide
 
@@ -322,60 +280,69 @@ class ChainNode(ModelNode):
         devices = list(map(second, self.children))
         selected = self._get_track().view.selected_device
         if selected == None:
-            return find_if((lambda d: isinstance(d, Live.DrumPad.DrumPad)), devices)
-        is_deeper = False
-        while selected:
-            if selected in devices:
-                if isinstance(selected, Live.DrumPad.DrumPad):
-                    self._on_selected_drum_pad()
-                    self._update_child_slots()
-                    return selected
-                if is_deeper:
-                    if selected.can_have_drum_pads:
+            return find_if(lambda d: isinstance(d, Live.DrumPad.DrumPad), devices)
+        else:
+            is_deeper = False
+            while selected:
+                if selected in devices:
+                    if isinstance(selected, Live.DrumPad.DrumPad):
                         self._on_selected_drum_pad()
                         self._update_child_slots()
-                        return selected.view.selected_drum_pad
-                return selected
-            selected = selected.canonical_parent
-            is_deeper = True
+                        return selected
+                    else:
+                        if is_deeper and selected.can_have_drum_pads:
+                            self._on_selected_drum_pad()
+                            self._update_child_slots()
+                            return selected.view.selected_drum_pad
+                        else:
+                            return selected
+                selected = selected.canonical_parent
+                is_deeper = True
+            return None
 
     def _get_state_from_model(self, child):
         if isinstance(child, Live.DrumPad.DrumPad):
             return not bool(child.mute)
-        if isinstance(child, Live.Device.Device):
-            if child.parameters:
+        else:
+            if isinstance(child, Live.Device.Device) and child.parameters:
                 return bool(child.parameters[0].value)
-        return False
+            else:
+                return False
 
     def _set_state_in_model(self, child, value):
         if child == None:
             return False
-        if isinstance(child, Live.DrumPad.DrumPad):
-            if child.mute == value:
-                child.mute = not value
-                return value
-            return not child.mute
-        if child.parameters:
-            on_off = child.parameters[0]
-            if value != on_off.value:
-                if on_off.is_enabled:
-                    child.parameters[0].value = int(value)
+        else:
+            if isinstance(child, Live.DrumPad.DrumPad):
+                if child.mute == value:
+                    child.mute = not value
                     return value
-            return bool(on_off.value)
+                else:
+                    return not child.mute
+            else:
+                if child.parameters:
+                    on_off = child.parameters[0]
+                    if value != on_off.value and on_off.is_enabled:
+                        child.parameters[0].value = int(value)
+                        return value
+                    else:
+                        return bool(on_off.value)
+                else:
+                    return None
 
-    @listens("devices")
+    @listens('devices')
     def _on_devices_changed_in_live(self):
-        macro_devices = filter((lambda device: hasattr(device, "macros_mapped")), self._object.devices)
+        macro_devices = filter(lambda device: hasattr(device, 'macros_mapped'), self._object.devices)
         self._on_macros_mapped_changed.replace_subjects(macro_devices)
         self._update_children()
         self._update_selected_child()
         self._update_child_slots()
 
-    @listens("selected_device")
+    @listens('selected_device')
     def _on_selected_device_changed_in_live(self):
         self._update_selected_child()
 
-    @listens_group("macros_mapped")
+    @listens_group('macros_mapped')
     def _on_macros_mapped_changed(self, _):
         self._update_children()
         self._update_selected_child()
@@ -393,31 +360,30 @@ class ChainNode(ModelNode):
         self._child_state_slots.disconnect()
         self._selected_drum_pad_slots.disconnect()
         for device in map(second, self.children):
-            self._child_name_slots.register_slot(device, self._update_children, "name")
+            self._child_name_slots.register_slot(device, self._update_children, 'name')
             if isinstance(device, Live.DrumPad.DrumPad):
-                self._child_state_slots.register_slot(device, partial(self._update_state, device), "mute")
-            elif isinstance(device, Live.Device.Device):
-                if device.can_have_drum_pads:
-                    self._selected_drum_pad_slots.register_slot(device.view, self._on_selected_drum_pad, "selected_drum_pad")
-            if device.parameters:
-                self._child_state_slots.register_slot(device.parameters[0], partial(self._update_state, device), "value")
+                self._child_state_slots.register_slot(device, partial(self._update_state, device), 'mute')
+            else:
+                if isinstance(device, Live.Device.Device):
+                    if device.can_have_drum_pads:
+                        self._selected_drum_pad_slots.register_slot(device.view, self._on_selected_drum_pad, 'selected_drum_pad')
+                    if device.parameters:
+                        self._child_state_slots.register_slot(device.parameters[0], partial(self._update_state, device), 'value')
 
 
 class TrackNode(ChainNode):
     if not consts.PROTO_SONG_IS_ROOT:
-
         def get_parent(self):
-            pass
+            return
 
 
 class SongNode(ModelNode):
-
     def __init__(self, session_ring=None, *a, **k):
-        (super(SongNode, self).__init__)(*a, **k)
+        super(SongNode, self).__init__(*a, **k)
         self._session_ring = session_ring
-        self.register_slot(self._object, self._update_children, "visible_tracks")
-        self.register_slot(self._object, self._update_children, "return_tracks")
-        self.register_slot(self._object.view, self._update_selected_child, "selected_track")
+        self.register_slot(self._object, self._update_children, 'visible_tracks')
+        self.register_slot(self._object, self._update_children, 'return_tracks')
+        self.register_slot(self._object.view, self._update_selected_child, 'selected_track')
         self._update_children()
         self._update_selected_child()
 
@@ -434,9 +400,8 @@ class SongNode(ModelNode):
 
 
 class SimpleDeviceNode(ModelNode):
-
     def __init__(self, device_bank_registry=None, banking_info=None, *a, **k):
-        (super(SimpleDeviceNode, self).__init__)(*a, **k)
+        super(SimpleDeviceNode, self).__init__(*a, **k)
         self._mute_next_update = False
         self._device_bank_registry = device_bank_registry
         self._banking_info = banking_info
@@ -445,11 +410,11 @@ class SimpleDeviceNode(ModelNode):
         self._update_children()
         self._update_selected_child()
 
-    @listens("device_bank")
+    @listens('device_bank')
     def _on_device_bank_changed(self, device, bank):
         self._update_selected_child()
 
-    @listens("parameters")
+    @listens('parameters')
     def _on_device_parameters_changed(self):
         if self._children != self._get_children_from_model():
             self._update_children()
@@ -457,30 +422,26 @@ class SimpleDeviceNode(ModelNode):
             self.set_selected_child(selected_child)
 
     def _get_selected_child_from_model(self):
-        if self.children:
-            return self._device_bank_registry.get_device_bank(self.object)
+        return self._device_bank_registry.get_device_bank(self.object) if self.children else None
 
     def _set_selected_child_in_model(self, value):
         if value != None:
             self._device_bank_registry.set_device_bank(self.object, value)
 
     def _get_children_from_model(self):
-        names = self._banking_info.device_bank_names(device=(self.object))
+        names = self._banking_info.device_bank_names(device=self.object)
         offset = 0
-        if names:
-            if len(names) > 1:
-                if self._banking_info.has_main_bank(self.object):
-                    names = names[1[:None]]
+        if names and len(names) > 1 and self._banking_info.has_main_bank(self.object):
+                    names = names[1:]
                     offset = 1
         return list(zip(names, list(range(offset, len(names) + offset))))
 
 
 class RackNode(ModelNode):
-
     def __init__(self, *a, **k):
-        (super(RackNode, self).__init__)(*a, **k)
-        self.register_slot(self._object, self._update_children, "chains")
-        self.register_slot(self._object.view, self._update_selected_child, "selected_chain")
+        super(RackNode, self).__init__(*a, **k)
+        self.register_slot(self._object, self._update_children, 'chains')
+        self.register_slot(self._object.view, self._update_selected_child, 'selected_chain')
         self._update_children()
         self._update_selected_child()
 

@@ -1,11 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/Push/user_settings_component.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 5106 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range, str
 from past.utils import old_div
 from itertools import count
 from ableton.v2.base import forward_property, listens_group
@@ -72,12 +64,11 @@ class UserSettingsComponent(Component):
         setting_index = -1
         if index % 2 == 0:
             setting_index = old_div(index, 2)
-        else:
-            if index == num_encoders - 1:
-                setting_index = old_div(num_encoders, 2)
-            elif 0 <= setting_index < len(self._settings):
-                if self._settings[setting_index].change_relative(value):
-                    self._update_display()
+        elif index == num_encoders - 1:
+            setting_index = old_div(num_encoders, 2)
+        if 0 <= setting_index < len(self._settings):
+            if self._settings[setting_index].change_relative(value):
+                self._update_display()
 
     def _update_display(self):
         num_segments = len(self._name_sources)

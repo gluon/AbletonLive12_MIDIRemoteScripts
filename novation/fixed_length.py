@@ -1,15 +1,6 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/novation/fixed_length.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 4245 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import object
 from past.utils import old_div
 from ableton.v2.control_surface import Component
 from ableton.v2.control_surface.control import ButtonControl, control_list
-from .fixed_length_recording import FixedLengthRecording
 NUM_LENGTHS = 8
 
 class FixedLengthSetting(object):
@@ -94,7 +85,7 @@ class FixedLengthSettingComponent(Component):
         self._update_length_option_buttons()
 
     def _update_length_option_buttons(self):
-        for index, button in enumerate(self.length_option_buttons):
+        for (index, button) in enumerate(self.length_option_buttons):
             if button.is_pressed:
                 button.color = "FixedLength.OptionHeld"
             else:

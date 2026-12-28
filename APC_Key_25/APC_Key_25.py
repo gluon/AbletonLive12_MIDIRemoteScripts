@@ -1,24 +1,16 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/APC_Key_25/APC_Key_25.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 11150 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import map, range
 from functools import partial
-import _Framework.ButtonMatrixElement as ButtonMatrixElement
-import _Framework.ComboElement as ComboElement
+from _Framework.ButtonMatrixElement import ButtonMatrixElement as ButtonMatrixElement
+from _Framework.ComboElement import ComboElement as ComboElement
 from _Framework.ControlSurface import OptimizedControlSurface
-import _Framework.Layer as Layer
+from _Framework.Layer import Layer as Layer
 from _Framework.ModesComponent import AddLayerMode, ModesComponent
 from _Framework.Resource import SharedResource
-import _Framework.SessionComponent as SessionComponent
-import _Framework.TransportComponent as TransportComponent
+from _Framework.SessionComponent import SessionComponent as SessionComponent
+from _Framework.TransportComponent import TransportComponent as TransportComponent
 from _Framework.Util import nop
 from _APC.APC import APC, MANUFACTURER_ID
 from _APC.ControlElementUtils import make_button, make_knob
-import _APC.DeviceComponent as DeviceComponent
+from _APC.DeviceComponent import DeviceComponent as DeviceComponent
 from _APC.SkinDefault import make_biled_skin, make_default_skin, make_stop_button_skin
 from .MixerComponent import MixerComponent
 from .SendToggleComponent import SendToggleComponent
@@ -126,16 +118,9 @@ class APC_Key_25(APC, OptimizedControlSurface):
           device_selection_follows_track_selection=True)
 
     def _create_transport(self):
-
         def play_toggle_model_transform(value):
-            if self._shift_button.is_pressed():
-                return False
-            return value
-
-        return TransportComponent(name="Transport",
-          is_enabled=False,
-          play_toggle_model_transform=play_toggle_model_transform,
-          layer=Layer(play_button=(self._play_button), record_button=(self._record_button)))
+            return False if self._shift_button.is_pressed() else value
+        return TransportComponent(name='Transport', is_enabled=False, play_toggle_model_transform=play_toggle_model_transform, layer=Layer(play_button=self._play_button, record_button=self._record_button))
 
     def _create_encoder_modes(self):
         knob_modes = ModesComponent(name="Knob Modes", is_enabled=False)

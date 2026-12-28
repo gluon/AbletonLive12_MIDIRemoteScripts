@@ -1,10 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/MackieControl_Classic/SoftwareController.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 12339 bytes
-from __future__ import absolute_import, print_function, unicode_literals
 from .MackieControlComponent import *
 
 class SoftwareController(MackieControlComponent):
@@ -45,50 +38,42 @@ class SoftwareController(MackieControlComponent):
     def handle_software_controls_switch_ids(self, switch_id, value):
         if switch_id == SID_MOD_SHIFT:
             self.main_script().set_shift_is_pressed(value == BUTTON_PRESSED)
-        else:
-            if switch_id == SID_MOD_OPTION:
-                self.main_script().set_option_is_pressed(value == BUTTON_PRESSED)
-            else:
-                if switch_id == SID_MOD_CTRL:
-                    self.main_script().set_control_is_pressed(value == BUTTON_PRESSED)
-                else:
-                    if switch_id == SID_MOD_ALT:
-                        self.main_script().set_alt_is_pressed(value == BUTTON_PRESSED)
-                    else:
-                        if switch_id == SID_AUTOMATION_ON:
-                            if value == BUTTON_PRESSED:
-                                self._SoftwareController__toggle_session_arranger_is_visible()
-                        else:
-                            if switch_id == SID_AUTOMATION_RECORD:
-                                if value == BUTTON_PRESSED:
-                                    self._SoftwareController__toggle_detail_sub_view()
-                            else:
-                                if switch_id == SID_AUTOMATION_SNAPSHOT:
-                                    if value == BUTTON_PRESSED:
-                                        self._SoftwareController__toggle_browser_is_visible()
-                                else:
-                                    if switch_id == SID_AUTOMATION_TOUCH:
-                                        if value == BUTTON_PRESSED:
-                                            self._SoftwareController__toggle_detail_is_visible()
-                                    else:
-                                        if switch_id == SID_FUNC_UNDO:
-                                            if value == BUTTON_PRESSED:
-                                                self.song().undo()
-                                        elif switch_id == SID_FUNC_REDO:
-                                            if value == BUTTON_PRESSED:
-                                                self.song().redo()
-                                        elif switch_id == SID_FUNC_CANCEL:
-                                            if value == BUTTON_PRESSED:
-                                                self._SoftwareController__toggle_back_to_arranger()
-                                        elif switch_id == SID_FUNC_ENTER:
-                                            if value == BUTTON_PRESSED:
-                                                self._SoftwareController__toggle_draw_mode()
-                                        elif switch_id == SID_FUNC_MARKER:
-                                            if value == BUTTON_PRESSED:
-                                                self.song().set_or_delete_cue()
-                                        elif switch_id == SID_FUNC_MIXER:
-                                            if value == BUTTON_PRESSED:
-                                                self._SoftwareController__toggle_follow_song()
+        elif switch_id == SID_MOD_OPTION:
+            self.main_script().set_option_is_pressed(value == BUTTON_PRESSED)
+        elif switch_id == SID_MOD_CTRL:
+            self.main_script().set_control_is_pressed(value == BUTTON_PRESSED)
+        elif switch_id == SID_MOD_ALT:
+            self.main_script().set_alt_is_pressed(value == BUTTON_PRESSED)
+        elif switch_id == SID_AUTOMATION_ON:
+            if value == BUTTON_PRESSED:
+                self._SoftwareController__toggle_session_arranger_is_visible()
+        elif switch_id == SID_AUTOMATION_RECORD:
+            if value == BUTTON_PRESSED:
+                self._SoftwareController__toggle_detail_sub_view()
+        elif switch_id == SID_AUTOMATION_SNAPSHOT:
+            if value == BUTTON_PRESSED:
+                self._SoftwareController__toggle_browser_is_visible()
+        elif switch_id == SID_AUTOMATION_TOUCH:
+            if value == BUTTON_PRESSED:
+                self._SoftwareController__toggle_detail_is_visible()
+        elif switch_id == SID_FUNC_UNDO:
+            if value == BUTTON_PRESSED:
+                self.song().undo()
+        elif switch_id == SID_FUNC_REDO:
+            if value == BUTTON_PRESSED:
+                self.song().redo()
+        elif switch_id == SID_FUNC_CANCEL:
+            if value == BUTTON_PRESSED:
+                self._SoftwareController__toggle_back_to_arranger()
+        elif switch_id == SID_FUNC_ENTER:
+            if value == BUTTON_PRESSED:
+                self._SoftwareController__toggle_draw_mode()
+        elif switch_id == SID_FUNC_MARKER:
+            if value == BUTTON_PRESSED:
+                self.song().set_or_delete_cue()
+        elif switch_id == SID_FUNC_MIXER:
+            if value == BUTTON_PRESSED:
+                self._SoftwareController__toggle_follow_song()
 
     def refresh_state(self):
         self.main_script().set_shift_is_pressed(False)

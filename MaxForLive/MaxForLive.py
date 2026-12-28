@@ -1,10 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/MaxForLive/MaxForLive.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 2246 bytes
-from __future__ import absolute_import, print_function, unicode_literals
 from ableton.v2.control_surface import SimpleControlSurface
 from ableton.v2.control_surface.input_control_element import MIDI_CC_TYPE, MIDI_NOTE_TYPE, MIDI_PB_TYPE, InputControlElement
 STATUS_TO_TYPE = {144:MIDI_NOTE_TYPE, 
@@ -17,4 +10,16 @@ class MaxForLive(SimpleControlSurface):
         self._registered_control_names = []
         self._registered_messages = []
 
-    def register_midi_controlParse error at or near `COME_FROM' instruction at offset 70_0
+    def register_midi_control(self, name, status, number):
+        message = (status, number)
+        if not (isinstance(status, int) and status & 240 in (144, 176, 224) and isinstance(number, int) and 0 <= number <= 127):
+            raise RuntimeError('register_midi_control requires parameters: name, status byte, note/CC number\n    name:\n        as used for grab/release\n    status byte:\n        0x9n for note-on/off\n        0xBn for control change\n        0xEn for pitch bend\n        where n is the channel in range 0x0..0xF\n    note/CC number:\n        0...127 (ignored for pitch bend)\n')
+        if name in self._registered_control_names:
+            raise RuntimeError("a control called '%s' has already been registered" % name)
+        if message in self._registered_messages:
+            raise RuntimeError('a control with status %d and note/CC number %d has already been registered' % message)
+        with self.component_guard():
+            element = InputControlElement(msg_type=STATUS_TO_TYPE[status & 240], channel=status & 15, identifier=number, name=name)
+            self._registered_control_names.append(name)
+            self._registered_messages.append(message)
+        return element

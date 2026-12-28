@@ -1,10 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/_Arturia/SessionComponent.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 2022 bytes
-from __future__ import absolute_import, print_function, unicode_literals
 from _Framework.Control import EncoderControl
 from _Framework.SessionComponent import SessionComponent as SessionComponentBase
 
@@ -28,10 +21,9 @@ class SessionComponent(SessionComponentBase):
         current_index = list(all_scenes).index(selected_scene)
         if value > 0 and selected_scene != all_scenes[-1]:
             self.song().view.selected_scene = all_scenes[current_index + 1]
-        else:
-            if value < 0:
-                if selected_scene != all_scenes[0]:
-                    self.song().view.selected_scene = all_scenes[current_index - 1]
+        elif value < 0:
+            if selected_scene != all_scenes[0]:
+                self.song().view.selected_scene = all_scenes[current_index - 1]
 
     def on_selected_scene_changed(self):
         super(SessionComponent, self).on_selected_scene_changed()

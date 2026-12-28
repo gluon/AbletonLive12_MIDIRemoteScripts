@@ -1,13 +1,6 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/Launchpad_Pro/SpecialMidiMap.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 3807 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-import _Framework.ButtonMatrixElement as ButtonMatrixElement
+from _Framework.ButtonMatrixElement import ButtonMatrixElement as ButtonMatrixElement
 from _Framework.Dependency import depends
-import _Framework.MidiMap as MidiMap
+from _Framework.MidiMap import MidiMap as MidiMap
 from _Framework.Resource import PrioritizedResource
 from .ConfigurableButtonElement import ConfigurableButtonElement
 from .consts import USER_MODE_CHANNELS
@@ -63,9 +56,9 @@ class SpecialMidiMap(MidiMap):
         name_factory = two_dimensional_name if len(numbers) > 1 else one_dimensional_name
         elements = []
         id_dict = {}
-        for row, identifiers in enumerate(numbers):
+        for (row, identifiers) in enumerate(numbers):
             element_row = []
-            for column, identifier in enumerate(identifiers):
+            for (column, identifier) in enumerate(identifiers):
                 element_row.append(element_factory(name_factory(name, column, row), channel, identifier, midi_message_type))
                 id_dict[identifier] = (
                  column, row)

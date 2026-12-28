@@ -1,15 +1,8 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/ableton/v3/control_surface/display/display_specification.py
-# Compiled at: 2024-03-11 15:53:16
-# Size of source mod 2**32: 8114 bytes
-from __future__ import absolute_import, print_function, unicode_literals
 import sys
 from contextlib import contextmanager
 from io import StringIO
 from typing import Callable, Optional, Type
-from ...base import Disconnectable, const, inject
+from ...base import Disconnectable, const, depends, inject
 from .notifications import DefaultNotifications, Notifications
 from .renderable import Renderable
 from .state import State
@@ -27,7 +20,8 @@ class DisplaySpecification:
 
 class Display(Disconnectable):
 
-    def __init__(self, specification: DisplaySpecification, renderable_components, elements):
+    @depends(display_state=(const(None)))
+    def __init__(self, specification: DisplaySpecification, renderable_components, elements, display_state=None):
         self._react_fns = []
         with inject(register_react_fn=(const(self._react_fns.append))).everywhere():
             self._root_view = specification.create_root_view()
@@ -39,7 +33,7 @@ class Display(Disconnectable):
         self._was_updated_in_deferred_context = False
         self._exception_raised = False
         self._suppress_stdout_from_render = True
-        self._state = State()
+        self._state = display_state or State()
         for component in renderable_components:
             if component.include_in_top_level_state:
                 setattr(self._state, component.name.lower(), component.renderable_state)
@@ -76,29 +70,24 @@ class Display(Disconnectable):
         try:
             if self._is_deferring_render_and_update:
                 self._was_updated_in_deferred_context = True
-            else:
-                if self._display_fn:
-                    captured_stdout = StringIO()
-                    with capturing_stdout(captured_stdout):
-                        content = self.render()
-                    if content != self._last_displayed_content:
-                        self.display(content)
-                        self._last_displayed_content = content
-                        self._suppress_stdout_from_render = False
-                    if not self._suppress_stdout_from_render:
-                        last_output = captured_stdout.getvalue()
-                        if last_output:
-                            print(last_output)
-                        self._suppress_stdout_from_render = True
+            elif self._display_fn:
+                captured_stdout = StringIO()
+                with capturing_stdout(captured_stdout):
+                    content = self.render()
+                if content != self._last_displayed_content:
+                    self.display(content)
+                    self._last_displayed_content = content
+                    self._suppress_stdout_from_render = False
+                if not self._suppress_stdout_from_render:
+                    last_output = captured_stdout.getvalue()
+                    if last_output:
+                        print(last_output)
+                    self._suppress_stdout_from_render = True
         except Exception as e:
-            try:
-                exception_already_raised = self._exception_raised
-                self._exception_raised = True
-                if not exception_already_raised:
-                    raise e
-            finally:
-                e = None
-                del e
+            exception_already_raised = self._exception_raised
+            self._exception_raised = True
+            if not exception_already_raised:
+                raise e
 
     @contextmanager
     def deferring_render_and_update_display(self):

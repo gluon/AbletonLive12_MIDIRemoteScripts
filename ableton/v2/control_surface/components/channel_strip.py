@@ -1,10 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/ableton/v2/control_surface/components/channel_strip.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 17646 bytes
-from __future__ import absolute_import, print_function, unicode_literals
 from itertools import chain
 from ...base import EventObject, listens, liveobj_valid, nop
 from ..component import Component
@@ -325,10 +318,10 @@ class ChannelStripComponent(Component):
 
     def _solo_value(self, value):
         if self.is_enabled():
-            if liveobj_valid(self._track):
-                if self._track != self.song.master_track:
-                    self._solo_pressed = value != 0 and self._solo_button.is_momentary()
-                    expected_solos_pressed = value != 0 or self._solo_button.is_momentary() or (1 if self._solo_pressed else 0)
+            if liveobj_valid(self._track) and self._track != self.song.master_track:
+                self._solo_pressed = value != 0 and self._solo_button.is_momentary()
+                if value != 0 or not self._solo_button.is_momentary():
+                    expected_solos_pressed = 1 if self._solo_pressed else 0
                     solo_exclusive = self.song.exclusive_solo != self._shift_pressed and (not self._solo_button.is_momentary() or ChannelStripComponent.number_of_solos_pressed() == expected_solos_pressed)
                     new_value = not self._track.solo
                     respect_multi_selection = self._track.is_part_of_selection
@@ -337,21 +330,19 @@ class ChannelStripComponent(Component):
 
     def _arm_value(self, value):
         if self.is_enabled():
-            if liveobj_valid(self._track):
-                if self._track.can_be_armed:
-                    self._arm_pressed = value != 0 and self._arm_button.is_momentary()
-                    if not self._arm_button.is_momentary() or value != 0:
-                        expected_arms_pressed = 1 if self._arm_pressed else 0
-                        arm_exclusive = self.song.exclusive_arm != self._shift_pressed and (not self._arm_button.is_momentary() or ChannelStripComponent.number_of_arms_pressed() == expected_arms_pressed)
-                        new_value = not self._track.arm
-                        respect_multi_selection = self._track.is_part_of_selection
-                        for track in self.song.tracks:
-                            if track.can_be_armed and not track == self._track:
-                                if respect_multi_selection:
-                                    if track.is_part_of_selection:
-                                        track.arm = new_value
-                                if arm_exclusive and track.arm:
-                                    track.arm = False
+            if liveobj_valid(self._track) and self._track.can_be_armed:
+                self._arm_pressed = value != 0 and self._arm_button.is_momentary()
+                if not self._arm_button.is_momentary() or value != 0:
+                    expected_arms_pressed = 1 if self._arm_pressed else 0
+                    arm_exclusive = self.song.exclusive_arm != self._shift_pressed and (not self._arm_button.is_momentary() or ChannelStripComponent.number_of_arms_pressed() == expected_arms_pressed)
+                    new_value = not self._track.arm
+                    respect_multi_selection = self._track.is_part_of_selection
+                    for track in self.song.tracks:
+                        if track.can_be_armed:
+                            if track == self._track or respect_multi_selection and track.is_part_of_selection:
+                                track.arm = new_value
+                            elif arm_exclusive and track.arm:
+                                track.arm = False
 
     def _shift_value(self, value):
         self._shift_pressed = value != 0
@@ -359,7 +350,8 @@ class ChannelStripComponent(Component):
     def _crossfade_toggle_value(self, value):
         if self.is_enabled():
             if liveobj_valid(self._track):
-                self._track.mixer_device.crossfade_assign = value != 0 or self._crossfade_toggle.is_momentary() or (self._track.mixer_device.crossfade_assign - 1) % len(self._track.mixer_device.crossfade_assignments.values)
+                if value != 0 or not self._crossfade_toggle.is_momentary():
+                    self._track.mixer_device.crossfade_assign = (self._track.mixer_device.crossfade_assign - 1) % len(self._track.mixer_device.crossfade_assignments.values)
 
     def _on_sends_changed(self):
         if self.is_enabled():

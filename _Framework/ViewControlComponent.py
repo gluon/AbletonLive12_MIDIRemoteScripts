@@ -1,10 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/_Framework/ViewControlComponent.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 5974 bytes
-from __future__ import absolute_import, print_function, unicode_literals
 import Live
 NavDirection = Live.Application.Application.View.NavDirection
 from .CompoundComponent import CompoundComponent
@@ -111,7 +104,7 @@ class ViewControlComponent(CompoundComponent):
 
     def __init__(self, *a, **k):
         (super(ViewControlComponent, self).__init__)(*a, **k)
-        self._scroll_tracks, self._scroll_scene_list, self._scroll_scenes = self.register_components(ScrollComponent(TrackScroller()), ScrollComponent(SceneListScroller()), ScrollComponent(SceneScroller()))
+        (self._scroll_tracks, self._scroll_scene_list, self._scroll_scenes) = self.register_components(ScrollComponent(TrackScroller()), ScrollComponent(SceneListScroller()), ScrollComponent(SceneScroller()))
         song = self.song()
         view = song.view
         self.register_slot(song, self._scroll_tracks.update, "visible_tracks")
@@ -143,16 +136,18 @@ class ViewControlComponent(CompoundComponent):
     def show_view(self, view):
         app_view = self.application().view
         try:
-            if not (view == "Detail/DeviceChain" or app_view.is_view_visible("Detail")):
-                app_view.show_view("Detail")
-            else:
-                app_view.is_view_visible(view) or app_view.show_view(view)
+            if view == "Detail/DeviceChain" or "Detail/Clip":
+                if not app_view.is_view_visible("Detail"):
+                    app_view.show_view("Detail")
+            if not app_view.is_view_visible(view):
+                app_view.show_view(view)
         except RuntimeError:
             pass
 
     def focus_view(self, view):
         app_view = self.application().view
-        if not (view == "Detail/DeviceChain" or app_view.is_view_visible("Detail")):
-            app_view.show_view("Detail")
+        if view == "Detail/DeviceChain" or "Detail/Clip":
+            if not app_view.is_view_visible("Detail"):
+                app_view.show_view("Detail")
         if not app_view.is_view_visible(view):
             app_view.focus_view(view)

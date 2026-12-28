@@ -1,11 +1,5 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/ableton/v3/base/util.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 2731 bytes
-from __future__ import absolute_import, print_function, unicode_literals
 from . import is_iterable
+ASCII_A = 97
 PITCH_NAMES = ('C', 'C♯/D♭', 'D', 'D♯/E♭', 'E', 'F', 'F♯/G♭', 'G', 'G♯/A♭', 'A', 'A♯/B♭',
                'B')
 
@@ -59,3 +53,11 @@ def hex_to_rgb(hex_value):
 
 def pitch_index_to_string(index, pitch_names=PITCH_NAMES):
     return pitch_names[index % 12] + str(index // 12 - 2)
+
+
+def round_to_multiple(value, base):
+    return int(value / base) * base
+
+
+def letter_to_index(letter):
+    return ord(letter.lower()) - ASCII_A

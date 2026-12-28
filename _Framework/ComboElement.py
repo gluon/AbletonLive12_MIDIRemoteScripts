@@ -1,10 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/_Framework/ComboElement.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 14812 bytes
-from __future__ import absolute_import, print_function, unicode_literals
 from contextlib import contextmanager
 from ableton.v2.base import PY3
 from . import Defaults, Task
@@ -83,7 +76,7 @@ class ComboElement(WrapperElement):
     priority_increment = 0.5
 
     def __init__(self, control=None, modifiers=[], negative_modifiers=[], *a, **k):
-        (super(ComboElement, self).__init__)(a, wrapped_control=control, **k)
+        (super(ComboElement, self).__init__)(*a, wrapped_control=control, **k)
         self._combo_modifiers = dict([(x, True) for x in modifiers] + [(x, False) for x in negative_modifiers])
         (self.register_control_elements)(*list(self._combo_modifiers.keys()))
         self.request_listen_nested_control_elements()
@@ -118,10 +111,10 @@ class ComboElement(WrapperElement):
 
     def _enforce_control_invariant(self):
         if self._combo_is_on():
-            self.has_control_element(self._wrapped_control) or self.register_control_element(self._wrapped_control)
-        else:
-            if self.has_control_element(self._wrapped_control):
-                self.unregister_control_element(self._wrapped_control)
+            if not self.has_control_element(self._wrapped_control):
+                self.register_control_element(self._wrapped_control)
+        elif self.has_control_element(self._wrapped_control):
+            self.unregister_control_element(self._wrapped_control)
 
     def _combo_is_on(self):
         return all(map(self._modifier_is_valid, self._combo_modifiers))
@@ -196,7 +189,7 @@ class DoublePressElement(WrapperElement):
 
     @depends(double_press_context=GLOBAL_DOUBLE_PRESS_CONTEXT_PROVIDER)
     def __init__(self, wrapped_control=None, double_press_context=None, *a, **k):
-        (super(DoublePressElement, self).__init__)(a, wrapped_control=wrapped_control, **k)
+        (super(DoublePressElement, self).__init__)(*a, wrapped_control=wrapped_control, **k)
         self.register_control_element(self._wrapped_control)
         self._double_press_context = double_press_context
         self._double_press_task = self._tasks.add(Task.sequence(Task.wait(self.DOUBLE_PRESS_MAX_DELAY), Task.run(self.finish_single_press))).kill()
@@ -208,9 +201,9 @@ class DoublePressElement(WrapperElement):
                 self._double_press_context.break_double_press()
                 self._on_break_double_press.subject = self._double_press_context
                 self._double_press_task.restart()
-        else:
-            self.finish_double_press()
-            self._double_press_task.kill()
+            else:
+                self.finish_double_press()
+                self._double_press_task.kill()
         super(DoublePressElement, self).on_nested_control_element_value(value, control)
 
     @subject_slot("break_double_press")

@@ -1,24 +1,16 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/BeatStep/BeatStep.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 7427 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import object, range
 from itertools import chain
 import Live
 from _Framework.ButtonElement import ButtonElement, Color
-import _Framework.ButtonMatrixElement as ButtonMatrixElement
-import _Framework.DeviceComponent as DeviceComponent
-import _Framework.EncoderElement as EncoderElement
+from _Framework.ButtonMatrixElement import ButtonMatrixElement as ButtonMatrixElement
+from _Framework.DeviceComponent import DeviceComponent as DeviceComponent
+from _Framework.EncoderElement import EncoderElement as EncoderElement
 from _Framework.InputControlElement import MIDI_CC_TYPE, MIDI_NOTE_TYPE
-import _Framework.Layer as Layer
-import _Framework.Skin as Skin
-import _Framework.TransportComponent as TransportComponent
-import _Arturia.ArturiaControlSurface as ArturiaControlSurface
-import _Arturia.MixerComponent as MixerComponent
-import _Arturia.SessionComponent as SessionComponent
+from _Framework.Layer import Layer as Layer
+from _Framework.Skin import Skin as Skin
+from _Framework.TransportComponent import TransportComponent as TransportComponent
+from _Arturia.ArturiaControlSurface import ArturiaControlSurface as ArturiaControlSurface
+from _Arturia.MixerComponent import MixerComponent as MixerComponent
+from _Arturia.SessionComponent import SessionComponent as SessionComponent
 HARDWARE_ENCODER_IDS = list(range(32, 48))
 HARDWARE_STOP_BUTTON_ID = 89
 HARDWARE_PLAY_BUTTON_ID = 88
@@ -54,7 +46,7 @@ class BeatStep(ArturiaControlSurface):
 
     def _create_controls(self):
         self._device_encoders = ButtonMatrixElement(rows=[[EncoderElement(MIDI_CC_TYPE, 0, identifier, (Live.MidiMap.MapMode.relative_smooth_two_compliment), name=("Encoder_%d_%d" % (column_index, row_index))) for column_index, identifier in enumerate(row)] for row_index, row in enumerate((
-         ENCODER_MSG_IDS[None[:4]], ENCODER_MSG_IDS[8[:12]]))])
+         ENCODER_MSG_IDS[:4], ENCODER_MSG_IDS[8:12]))])
         self._horizontal_scroll_encoder = EncoderElement(MIDI_CC_TYPE,
           0,
           75,

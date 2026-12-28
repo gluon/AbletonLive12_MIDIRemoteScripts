@@ -1,11 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/Push2/wavetable.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 32307 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range
 import re, Live
 AutomationState = Live.DeviceParameter.AutomationState
 ModulationSource = Live.WavetableDevice.ModulationSource
@@ -59,9 +51,7 @@ class WavetableDeviceDecorator(WavetableDeviceDecoratorBase):
 
     @listenable_property
     def envelope_view_index(self):
-        if self.envelope_index == WavetableEnvelopeType.amp:
-            return self._amp_envelope_view_types_provider.index
-        return self._mod_envelope_view_types_provider.index
+        return self._amp_envelope_view_types_provider.index if self.envelope_index == WavetableEnvelopeType.amp else self._mod_envelope_view_types_provider.index
 
     @property
     def single_selected_parameter(self):
@@ -115,7 +105,7 @@ class WavetableDeviceDecorator(WavetableDeviceDecoratorBase):
 
         self.osc_on_option = DeviceOnOffOption(name="Osc",
           property_host=(self._get_osc_on_property_host()))
-        self.filter_on_option = DeviceOnOffOption(name="Filter",
+        self.filter_on_option = DeviceOnOffOption(name="Flt",
           property_host=(self._get_filter_on_property_host()))
         self.lfo_retrigger_option = DeviceOnOffOption(name="Retrigger",
           property_host=(self._get_lfo_retrigger_property_host()))
@@ -125,12 +115,12 @@ class WavetableDeviceDecorator(WavetableDeviceDecoratorBase):
         return (
          DeviceOnOffOption(name="Sub",
            property_host=(get_parameter_by_name(self, "Sub On"))),
-         DeviceSwitchOption(name="Filter 1 Slope",
-           parameter=(get_parameter_by_name(self, "Filter 1 Slope")),
+         DeviceSwitchOption(name="Flt 1 Slope",
+           parameter=(get_parameter_by_name(self, "Flt 1 Slope")),
            labels=[
           "12dB", "24dB"]),
-         DeviceSwitchOption(name="Filter 2 Slope",
-           parameter=(get_parameter_by_name(self, "Filter 2 Slope")),
+         DeviceSwitchOption(name="Flt 2 Slope",
+           parameter=(get_parameter_by_name(self, "Flt 2 Slope")),
            labels=[
           "12dB", "24dB"]),
          DeviceSwitchOption(name="Filter Switch",
@@ -177,21 +167,22 @@ class WavetableDeviceDecorator(WavetableDeviceDecoratorBase):
         return get_parameter_by_name(self, "Osc {} On".format(2 if self.oscillator_switch.value else 1))
 
     def _get_filter_on_property_host(self):
-        return get_parameter_by_name(self, "Filter {} On".format(self.filter_switch_for_filter_switch_option.value + 1))
+        return get_parameter_by_name(self, 'Flt {} On'.format(self.filter_switch_for_filter_switch_option.value + 1))
 
     def _get_lfo_retrigger_property_host(self):
-        return get_parameter_by_name(self, "LFO {} Retrigger".format(self._lfo_types_provider.index + 1))
+        return get_parameter_by_name(self, 'LFO {} Retrig On'.format(self._lfo_types_provider.index + 1))
 
     def _resolve_ambiguous_modulation_target_name(self, target_parameter_name):
-        if re.match("^Osc (1|2) Transp$", target_parameter_name):
-            return target_parameter_name.replace("Transp", "Pitch")
-        lfo_rate_re = re.match("^LFO (1|2) S\\. Rate$", target_parameter_name)
-        if lfo_rate_re:
-            lfo_number = lfo_rate_re.group(1)
-            lfo_sync_param = get_parameter_by_name(self, "LFO {} Sync".format(lfo_number))
-            if lfo_sync_param.value == 0:
-                return "LFO {} Rate".format(lfo_number)
-        return target_parameter_name
+        if re.match('^Osc (1|2) Transp$', target_parameter_name):
+            return target_parameter_name.replace('Transp', 'Pitch')
+        else:
+            lfo_rate_re = re.match('^LFO (1|2) Synced$', target_parameter_name)
+            if lfo_rate_re:
+                lfo_number = lfo_rate_re.group(1)
+                lfo_sync_param = get_parameter_by_name(self, 'LFO {} Sync'.format(lfo_number))
+                if lfo_sync_param.value == 0:
+                    return 'LFO {} Freq'.format(lfo_number)
+            return target_parameter_name
 
     def _get_current_mod_target_parameter(self):
         target_parameter_name = self._resolve_ambiguous_modulation_target_name(self.get_modulation_target_parameter_name(self.current_mod_target_index.index))
@@ -255,8 +246,8 @@ class WavetableDeleteComponent(DeleteAndReturnToDefaultComponent):
 
 class WavetableDeviceComponent(DeviceComponentWithTrackColorViewData):
     OSCILLATOR_POSITION_PARAMETER_NAMES = re.compile("^(Osc (1|2) Pos)$|^Position$")
-    FILTER_PARAMETER_NAMES = re.compile("^(Filter (1|2) (Type|Freq|Res))$|^Filter Type$|^Frequency$|^Resonance$")
-    LFO_PARAMETER_NAMES = re.compile("^(LFO (1|2) (Shape|Shaping|S. Rate|Rate|Amount|Attack Time|Phase Offset))$|^LFO$|^LFO Type$|^Shape$|^Rate$|^Amount$|^Attack$|^Offset$")
+    FILTER_PARAMETER_NAMES = re.compile("^(Flt (1|2) (Type|Freq|Res))$|^Flt Type$|^Frequency$|^Resonance$")
+    LFO_PARAMETER_NAMES = re.compile("^(LFO (1|2) (Wave|Morph|Synced|Freq|Amount|Attack|Offset))$|^LFO$|^LFO Type$|^Shape$|^Rate$|^Amount$|^Attack$|^Offset$")
     VISUALISATION_CONFIGURATION = {'wavetable':{'position_in_banks':{0:ButtonRange(0, 2), 
        1:ButtonRange(1, 3)}, 
       'visible_in_bank':lambda component, bank: component.selected_oscillator in [
@@ -377,27 +368,19 @@ class WavetableDeviceComponent(DeviceComponentWithTrackColorViewData):
 
     @property
     def selected_oscillator(self):
-        if liveobj_valid(self._decorated_device):
-            return self._decorated_device.oscillator_index
-        return 0
+        return self._decorated_device.oscillator_index if liveobj_valid(self._decorated_device) else 0
 
     @property
     def selected_filter(self):
-        if liveobj_valid(self._decorated_device):
-            return self._decorated_device.filter_index
-        return 0
+        return self._decorated_device.filter_index if liveobj_valid(self._decorated_device) else 0
 
     @property
     def selected_lfo(self):
-        if liveobj_valid(self._decorated_device):
-            return self._decorated_device.lfo_index
-        return 0
+        return self._decorated_device.lfo_index if liveobj_valid(self._decorated_device) else 0
 
     @property
     def selected_envelope(self):
-        if liveobj_valid(self._decorated_device):
-            return self._decorated_device.envelope_index
-        return 0
+        return self._decorated_device.envelope_index if liveobj_valid(self._decorated_device) else 0
 
     def _get_visualisation_range(self, visualisation_type):
         configuration = self.VISUALISATION_CONFIGURATION[visualisation_type]

@@ -1,24 +1,16 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/Launchkey_MK2/Launchkey_MK2.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 15251 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range, str
 from functools import partial
 from _Framework import Task
-import _Framework.BackgroundComponent as BackgroundComponent
-import _Framework.ButtonMatrixElement as ButtonMatrixElement
+from _Framework.BackgroundComponent import BackgroundComponent as BackgroundComponent
+from _Framework.ButtonMatrixElement import ButtonMatrixElement as ButtonMatrixElement
 from _Framework.ControlSurface import OptimizedControlSurface
 from _Framework.Dependency import inject
 from _Framework.InputControlElement import MIDI_CC_TYPE
-import _Framework.Layer as Layer
+from _Framework.Layer import Layer as Layer
 from _Framework.ModesComponent import AddLayerMode, CancellableBehaviour, ImmediateBehaviour, LayerMode, ModesComponent
 from _Framework.SubjectSlot import subject_slot
-import _Framework.TransportComponent as TransportComponent
+from _Framework.TransportComponent import TransportComponent as TransportComponent
 from _Framework.Util import const, mixin, nop
-import Launchkey.SessionNavigationComponent as SessionNavigationComponent
+from Launchkey.SessionNavigationComponent import SessionNavigationComponent as SessionNavigationComponent
 from . import consts
 from .Colors import LIVE_COLORS_TO_MIDI_VALUES, RGB_COLOR_TABLE
 from .ControlElementUtils import make_button, make_encoder, make_slider
@@ -33,7 +25,7 @@ class Launchkey_MK2(OptimizedControlSurface):
     identity_request_delay = 0.5
 
     def __init__(self, c_instance, *a, **k):
-        (super(Launchkey_MK2, self).__init__)(a, c_instance=c_instance, **k)
+        (super(Launchkey_MK2, self).__init__)(*a, c_instance=c_instance, **k)
         self._is_25_key_model = False
         self._is_in_control_on = True
         self._identity_response_pending = False
@@ -222,16 +214,29 @@ class Launchkey_MK2(OptimizedControlSurface):
         self._disconnect_and_unregister_all_components()
         self._request_task.restart()
 
-    def handle_sysexParse error at or near `POP_TOP' instruction at offset 108
+    def handle_sysex(self, midi_bytes):
+        if self._is_identity_response(midi_bytes):
+            product_id_bytes = self._extract_product_id_bytes(midi_bytes)
+            if self._is_identity_response_valid(product_id_bytes):
+                self._set_model_type(product_id_bytes)
+                self._request_task.kill()
+                if self._identity_response_pending:
+                    self.on_identified()
+                    self._identity_response_pending = False
+            else:
+                self.log_message("MIDI device responded with wrong product id (%s)." % (
+                 str(product_id_bytes),))
+        else:
+            super(Launchkey_MK2, self).handle_sysex(midi_bytes)
 
     def _extract_product_id_bytes(self, midi_bytes):
-        return midi_bytes[5[:None]]
+        return midi_bytes[5:]
 
     def _is_identity_response(self, midi_bytes):
-        return midi_bytes[3[:5]] == (6, 2)
+        return midi_bytes[3:5] == (6, 2)
 
     def _is_identity_response_valid(self, product_id_bytes):
-        return product_id_bytes[None[:3]] == consts.PRODUCT_ID_BYTE_PREFIX and product_id_bytes[3] in consts.PRODUCT_ID_BYTES
+        return product_id_bytes[:3] == consts.PRODUCT_ID_BYTE_PREFIX and product_id_bytes[3] in consts.PRODUCT_ID_BYTES
 
     def _set_model_type(self, product_id_bytes):
         self._is_25_key_model = product_id_bytes[3] == consts.LAUNCHKEY_25_ID_BYTE

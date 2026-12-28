@@ -1,12 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/ableton/v2/base/event.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 23055 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-from future.builtins import filter, zip
-from future.utils import iteritems, string_types, with_metaclass
 import weakref
 from functools import partial, wraps
 from itertools import chain, repeat
@@ -29,7 +20,7 @@ class Event(NamedTuple):
 
 
 def add_event(cls, event_name_or_event):
-    if isinstance(event_name_or_event, string_types):
+    if isinstance(event_name_or_event, str):
         event = Event(name=event_name_or_event)
     else:
         event = event_name_or_event
@@ -74,9 +65,10 @@ def add_event(cls, event_name_or_event):
 def validate_event_interface(obj, event_name):
     if not callable(getattr(obj, "add_" + event_name + "_listener", None)):
         raise EventError('Object %s missing "add" method for event: %s' % (obj, event_name))
-    elif not callable(getattr(obj, "remove_" + event_name + "_listener", None)):
+    if not callable(getattr(obj, "remove_" + event_name + "_listener", None)):
         raise EventError('Object %s missing "remove" method for event: %s' % (obj, event_name))
-    assert callable(getattr(obj, event_name + "_has_listener", None)), 'Object %s missing "has" method for event: %s' % (obj, event_name)
+    if not callable(getattr(obj, event_name + "_has_listener", None)):
+        raise EventError('Object %s missing "has" method for event: %s' % (obj, event_name))
 
 
 def has_event(obj, event_name):
@@ -93,7 +85,7 @@ class EventObjectMeta(type):
 
     @staticmethod
     def collect_listenable_properties(dct):
-        return list(filter((lambda item: isinstance(item[1], listenable_property_base)), iteritems(dct)))
+        return list(filter((lambda item: isinstance(item[1], listenable_property_base)), dct.items()))
 
     def __new__(cls, name, bases, dct):
         listenable_properties = EventObjectMeta.collect_listenable_properties(dct)
@@ -113,7 +105,7 @@ class EventObjectMeta(type):
         return cls
 
 
-class EventObject(with_metaclass(EventObjectMeta, CompoundDisconnectable)):
+class EventObject(CompoundDisconnectable, metaclass=EventObjectMeta):
 
     def register_slot(self, *a, **k):
         slot = a[0] if (a and isinstance(a[0], Slot)) else (Slot(*a, **k))
@@ -147,13 +139,14 @@ class Slot(Disconnectable):
 
     def connect(self):
         if not self.is_connected:
-            if self.subject_valid(self._subject) and self._listener is not None:
-                add_method = getattr(self._subject, "add_" + self._event_name + "_listener")
-                all_args = tuple(self._extra_args) + (self._listener,)
-                try:
-                    add_method(*all_args, **self._extra_kws)
-                except RuntimeError:
-                    pass
+            if self.subject_valid(self._subject):
+                if self._listener is not None:
+                    add_method = getattr(self._subject, "add_" + self._event_name + "_listener")
+                    all_args = tuple(self._extra_args) + (self._listener,)
+                    try:
+                        add_method(*all_args, **self._extra_kws)
+                    except RuntimeError:
+                        pass
 
     def soft_disconnect(self):
         if self.is_connected:
@@ -224,7 +217,7 @@ class SlotGroup(EventObject):
 
     def replace_subjects(self, subjects, identifiers=repeat(None)):
         self.disconnect()
-        for subject, identifier in zip(subjects, identifiers):
+        for (subject, identifier) in zip(subjects, identifiers):
             self.add_subject(subject, identifier=identifier)
 
     def add_subject(self, subject, identifier=None):
@@ -259,7 +252,7 @@ class MultiSlot(EventObject, Slot):
           extra_kws=extra_kws,
           extra_args=extra_args)
         if len(event_name_list) > 1:
-            self._nested_slot = self.register_disconnectable(MultiSlot(event_name_list=(event_name_list[1[:None]]),
+            self._nested_slot = self.register_disconnectable(MultiSlot(event_name_list=(event_name_list[1:]),
               listener=listener,
               extra_kws=extra_kws,
               extra_args=extra_args))
@@ -367,11 +360,11 @@ class SerializableListenablePropertiesMeta(EventObjectMeta):
 
         def getstate(self):
             data = super(generated_class, self).__getstate__()
-            data.update(dict(((property_name, getattr(self, property_name)) for property_name, _ in listenable_properties)))
+            data.update(dict(((property_name, getattr(self, property_name)) for (property_name, _) in listenable_properties)))
             return data
 
         def setstate(self, data):
-            for k, v in iteritems(data):
+            for (k, v) in data.items():
                 setattr(self, k, v)
 
         dct["__getstate__"] = getstate
@@ -389,7 +382,7 @@ class SerializableListenablePropertiesBase(Disconnectable):
         pass
 
 
-class SerializableListenableProperties(with_metaclass(SerializableListenablePropertiesMeta, SerializableListenablePropertiesBase)):
+class SerializableListenableProperties(SerializableListenablePropertiesBase, metaclass=SerializableListenablePropertiesMeta):
     pass
 
 

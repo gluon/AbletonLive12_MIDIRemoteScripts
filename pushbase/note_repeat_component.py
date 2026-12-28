@@ -1,11 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/pushbase/note_repeat_component.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 6512 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import map, object, range
 from past.utils import old_div
 from ableton.v2.base import listens, task
 from ableton.v2.control_surface import Component
@@ -94,9 +86,7 @@ class NoteRepeatComponent(Component):
 
     def _get_repeat_rate_index(self):
         repeat_rate = self._get_repeat_rate()
-        if repeat_rate in NOTE_REPEAT_RATES:
-            return NOTE_REPEAT_RATES.index(repeat_rate)
-        return DEFAULT_INDEX
+        return NOTE_REPEAT_RATES.index(repeat_rate) if repeat_rate in NOTE_REPEAT_RATES else DEFAULT_INDEX
 
     def _enable_note_repeat(self):
         self._last_record_quantization = self.song.midi_recording_quantization

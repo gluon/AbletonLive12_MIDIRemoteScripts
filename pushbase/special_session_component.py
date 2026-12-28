@@ -1,11 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/pushbase/special_session_component.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 10657 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range
 import Live
 from ableton.v2.base import const, depends, forward_property, inject, listens, liveobj_valid
 from ableton.v2.control_surface import Component
@@ -101,19 +93,18 @@ class DuplicateSceneComponent(Component, Messenger):
         self._scene_buttons = buttons
         self._on_scene_value.subject = buttons
 
-    @listens("value")
+    @listens('value')
     def _on_scene_value(self, value, index, _, is_momentary):
-        if self.is_enabled():
-            if not (value or is_momentary):
-                try:
-                    self.song.duplicate_scene(self._session_ring.scene_offset + index)
-                    self.show_notification(MessageBoxText.DUPLICATE_SCENE % scene_description(self.song.view.selected_scene, self.song))
-                except Live.Base.LimitationError:
-                    self.expect_dialog(MessageBoxText.SCENE_LIMIT_REACHED)
-                except RuntimeError:
-                    self.expect_dialog(MessageBoxText.SCENE_DUPLICATION_FAILED)
-                except IndexError:
-                    pass
+        if self.is_enabled() and (value or not is_momentary):
+            try:
+                self.song.duplicate_scene(self._session_ring.scene_offset + index)
+                self.show_notification(MessageBoxText.DUPLICATE_SCENE % scene_description(self.song.view.selected_scene, self.song))
+            except Live.Base.LimitationError:
+                self.expect_dialog(MessageBoxText.SCENE_LIMIT_REACHED)
+            except RuntimeError:
+                self.expect_dialog(MessageBoxText.SCENE_DUPLICATION_FAILED)
+            except IndexError:
+                pass
 
 
 class SpecialClipSlotComponent(ClipSlotComponent, Messenger):
@@ -146,7 +137,16 @@ class SpecialClipSlotComponent(ClipSlotComponent, Messenger):
     def _clip_is_recording(self):
         return self.has_clip() and self._clip_slot.clip.is_recording
 
-    def _do_launch_clipParse error at or near `COME_FROM' instruction at offset 118_1
+    def _do_launch_clip(self, fire_state):
+        should_start_fixed_length_recording = self._fixed_length_recording.should_start_fixed_length_recording(self._clip_slot)
+        clip_is_recording = self._clip_is_recording()
+        if fire_state and not should_start_fixed_length_recording and not clip_is_recording or not fire_state:
+            super(SpecialClipSlotComponent, self)._do_launch_clip(fire_state)
+        elif should_start_fixed_length_recording:
+            track = self._clip_slot.canonical_parent
+            self._fixed_length_recording.start_recording_in_slot(track, list(track.clip_slots).index(self._clip_slot))
+        elif clip_is_recording:
+            self._fixed_length_recording.stop_recording(self._clip_slot.clip)
 
 
 class SpecialSceneComponent(SceneComponent, Messenger):
@@ -181,15 +181,15 @@ class SpecialSessionComponent(SessionComponent):
           component=(self._duplicate))
         self._end_initialisation()
 
-    duplicate_layer = forward_property("_duplicate")("layer")
+    duplicate_layer = forward_property('_duplicate')('layer')
 
     @duplicate_button.pressed
     def duplicate_button(self, button):
-        self._duplicate_enabler.selected_mode = "enabled"
+        self._duplicate_enabler.selected_mode = 'enabled'
 
     @duplicate_button.released
     def duplicate_button(self, button):
-        self._duplicate_enabler.selected_mode = "disabled"
+        self._duplicate_enabler.selected_mode = 'disabled'
         self._clip_copy_handler.stop_copying()
 
     def set_slot_launch_button(self, button):
@@ -207,17 +207,16 @@ class SpecialSessionComponent(SessionComponent):
             touch_strip.send_state([TouchStripStates.STATE_OFF for _ in range(touch_strip.state_count)])
         self._on_touch_strip_value.subject = touch_strip
 
-    @listens("value")
+    @listens('value')
     def _on_touch_strip_value(self, value):
         pass
 
-    @listens("value")
+    @listens('value')
     def _on_slot_launch_value(self, value):
         if self.is_enabled():
-            if not value != 0:
-                if not self._slot_launch_button.is_momentary():
-                    if liveobj_valid(self.song.view.highlighted_clip_slot):
-                        self.song.view.highlighted_clip_slot.fire()
-                    self._slot_launch_button.turn_on()
+            if value != 0 or not self._slot_launch_button.is_momentary():
+                if liveobj_valid(self.song.view.highlighted_clip_slot):
+                    self.song.view.highlighted_clip_slot.fire()
+                self._slot_launch_button.turn_on()
             else:
                 self._slot_launch_button.turn_off()

@@ -1,10 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/Launchkey_MK3/launchkey_mk3.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 18591 bytes
-from __future__ import absolute_import, print_function, unicode_literals
 from functools import partial
 from ableton.v2.base import listens, nop
 from ableton.v2.control_surface import Layer, SessionRingSelectionLinking
@@ -25,6 +18,7 @@ from .device import DeviceComponent
 from .elements import Elements
 from .mixer import MixerComponent
 from .notification import NotificationComponent
+from .session_navigation import SessionNavigationComponent
 from .skin import skin
 from .transport import TransportComponent
 DRUM_FEEDBACK_CHANNEL = 1
@@ -34,6 +28,7 @@ class Launchkey_MK3(InstrumentControlMixin, NovationBase):
     session_height = SESSION_HEIGHT
     mixer_class = MixerComponent
     channel_strip_class = ChannelStripComponent
+    session_navigation_class = SessionNavigationComponent
     skin = skin
     suppress_layout_switch = False
 
@@ -97,7 +92,10 @@ class Launchkey_MK3(InstrumentControlMixin, NovationBase):
         self._elements.master_fader_parameter_name_display.display_message("Master Volume")
 
     def _create_session_navigation_layer(self):
-        return Layer(up_button="up_button", down_button="down_button")
+        return Layer(up_button="up_button",
+          down_button="down_button",
+          page_left_button="left_button_with_shift",
+          page_right_button="right_button_with_shift")
 
     def _create_session_layer(self):
         return super(Launchkey_MK3, self)._create_session_layer() + Layer(scene_launch_buttons="scene_launch_buttons")
@@ -112,7 +110,7 @@ class Launchkey_MK3(InstrumentControlMixin, NovationBase):
           layer=Layer(secondary_up_button="secondary_up_button",
           secondary_down_button="secondary_down_button",
           device_select_button="device_select_button",
-          unused_matrix=(self._elements.device_select_matrix.submatrix[(None[:None], 1[:None])]),
+          unused_matrix=(self._elements.device_select_matrix.submatrix[:, 1:]),
           pot_parameter_name_displays="pot_parameter_name_displays",
           pot_parameter_value_displays="pot_parameter_value_displays",
           fader_parameter_name_displays="fader_parameter_name_displays",
@@ -237,7 +235,7 @@ class Launchkey_MK3(InstrumentControlMixin, NovationBase):
         self._stop_solo_mute_modes = ModesComponent(name="Stop_Solo_Mute_Modes",
           is_enabled=False,
           support_momentary_mode_cycling=False)
-        lower_matrix_row = self._elements.clip_launch_matrix.submatrix[(None[:None], 1[:None])]
+        lower_matrix_row = self._elements.clip_launch_matrix.submatrix[:, 1:]
         self._stop_solo_mute_modes.add_mode("launch",
           None, cycle_mode_button_color="Mode.Launch.On")
         self._stop_solo_mute_modes.add_mode("stop",
@@ -270,7 +268,7 @@ class Launchkey_MK3(InstrumentControlMixin, NovationBase):
         for i in range(6):
             self._pad_modes.add_mode("custom{}".format(i), suppress_all_buttons_around_pads)
 
-        upper_matrix_row = self._elements.device_select_matrix.submatrix[(None[:None], None[:1])]
+        upper_matrix_row = self._elements.device_select_matrix.submatrix[:, :1]
         self._pad_modes.add_mode("device_select", (
          suppress_scene_launch_buttons,
          self._device.show_device_name_and_bank,
@@ -327,9 +325,9 @@ class Launchkey_MK3(InstrumentControlMixin, NovationBase):
         id_bytes = super(Launchkey_MK3, self)._extract_product_id_bytes(midi_bytes)
         model_id_byte = id_bytes[3]
         self._elements.init_display_elements(model_id_byte == midi.LK_MK3_88_ID_BYTE)
-        if id_bytes[None[:3]] == sysex.NOVATION_MANUFACTURER_ID:
+        if id_bytes[:3] == sysex.NOVATION_MANUFACTURER_ID:
             if model_id_byte in midi.MODEL_ID_BYTES:
-                if id_bytes[4[:None]] == midi.MODEL_ID_BYTE_SUFFIX:
+                if id_bytes[4:] == midi.MODEL_ID_BYTE_SUFFIX:
                     self._is_small_model = model_id_byte in midi.SMALL_MODEL_ID_BYTES
-                    self._product_id_bytes = sysex.NOVATION_MANUFACTURER_ID + id_bytes[3[:None]]
+                    self._product_id_bytes = sysex.NOVATION_MANUFACTURER_ID + id_bytes[3:]
         return id_bytes

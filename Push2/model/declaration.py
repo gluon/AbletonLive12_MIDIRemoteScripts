@@ -1,11 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/Push2/model/declaration.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 6911 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-from future.utils import iteritems, with_metaclass
 from past.builtins import long, unicode
 from itertools import count
 from ableton.v2.base import old_hasattr
@@ -91,7 +83,7 @@ class view_property(property_declaration):
 class custom_property(view_property):
 
     def __init__(self, property_type, wrapper_class=None, *a, **k):
-        (super(custom_property, self).__init__)(a, property_type=property_type, **k)
+        (super(custom_property, self).__init__)(*a, property_type=property_type, **k)
         self.wrapper_class = wrapper_class
 
     def visit(self, name, visitor):
@@ -148,7 +140,7 @@ class ModelVisitor(object):
         self.visit_class_declarations(class_)
 
     def visit_class_declarations(self, class_):
-        view_properties = ((name, decl) for name, decl in iteritems(class_.__dict__) if isinstance(decl, property_declaration))
+        view_properties = ((name, decl) for name, decl in class_.__dict__.items() if isinstance(decl, property_declaration))
         for name, decl in sorted(view_properties, key=(lambda item: item[1].order)):
             decl.visit(name, self)
 
@@ -222,7 +214,7 @@ class ModelMeta(type):
         visitor.visit_class(cls)
 
 
-class ViewModel(with_metaclass(ModelMeta, object)):
+class ViewModel(metaclass=ModelMeta):
     pass
 
 

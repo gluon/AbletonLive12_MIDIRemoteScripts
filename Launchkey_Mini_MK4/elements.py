@@ -1,11 +1,9 @@
-# Decompiled with pycdc from Ableton Live 12 (Python 3.11).
-# Some functions may be partial: pycdc cannot fully decompile 3.11 bytecode.
-
-# Source Generated with Decompyle++
-# File: elements.pyc (Python 3.11)
-
 from Launchkey_MK4.elements import LaunchkeyCommonElements
 
 class Elements(LaunchkeyCommonElements):
-    pass
-# WARNING: Decompyle incomplete
+
+    def __init__(self, *a, **k):
+        (super().__init__)(*a, **k)
+        self.add_mono_button(102, "Track_Left_Button")
+        self.add_mono_button(103, "Track_Right_Button")
+        self.add_shifted_control(self.record_button)

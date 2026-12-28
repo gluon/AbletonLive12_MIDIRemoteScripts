@@ -1,10 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/Launchkey_MK3/elements.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 6357 bytes
-from __future__ import absolute_import, print_function, unicode_literals
 from ableton.v2.base import depends
 from ableton.v2.control_surface import MIDI_CC_TYPE, MIDI_NOTE_TYPE
 from ableton.v2.control_surface.elements import ButtonMatrixElement
@@ -45,6 +38,8 @@ class Elements(LaunchkeyElements):
         self.stop_button = create_button(116, "Stop_Button")
         self.loop_button = create_button(118, "Loop_Button")
         self.undo_button_with_shift = self.with_shift(self.undo_button)
+        self.left_button_with_shift = self.with_shift(self.left_button)
+        self.right_button_with_shift = self.with_shift(self.right_button)
         self.secondary_up_button = create_button(104, "")
         self.secondary_down_button = create_button(105, "")
         self.device_select_matrix = ButtonMatrixElement(rows=[[create_button((offset + col_index), ("{}_Device_Select_Button_{}".format(col_index, row_index)), msg_type=MIDI_NOTE_TYPE, channel=0) for col_index in range(SESSION_WIDTH)] for row_index, offset in enumerate(range(64, 87, 16))],
@@ -76,3 +71,7 @@ class Elements(LaunchkeyElements):
         for element in vars(self).values():
             if isinstance(element, SimpleDisplayElement):
                 element.initialize(display_header)
+            elif isinstance(element, ButtonMatrixElement):
+                if isinstance(element[0], SimpleDisplayElement):
+                    for sub_element in element:
+                        sub_element.initialize(display_header)

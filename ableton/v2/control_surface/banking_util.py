@@ -1,11 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/ableton/v2/control_surface/banking_util.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 3892 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range
 from past.utils import old_div
 from copy import deepcopy
 from math import ceil
@@ -51,9 +43,7 @@ def has_bank_names(device, definitions):
 
 
 def all_parameters(device):
-    if liveobj_valid(device):
-        return list(device.parameters[1[:None]])
-    return []
+    return list(device.parameters[1:]) if liveobj_valid(device) else []
 
 
 def device_bank_count(device, bank_size=8, definition=None, definitions=None):
@@ -86,8 +76,8 @@ def device_bank_names(device, bank_size=8, definitions=None):
             if has_bank_count(device) and has_bank_names(device, definitions):
                 offset = int(has_main_bank(device, definitions))
                 names = [device.get_bank_name(index - offset) for index in range(device_bank_count(device, definitions=definitions))]
-                if has_main_bank(device, definitions):
-                    names[0] = names[0] or BANK_MAIN_KEY
+                if has_main_bank(device, definitions) and not names[0]:
+                    names[0] = BANK_MAIN_KEY
             else:
                 bank_count = device_bank_count(device,
                   bank_size=bank_size, definitions=definitions)

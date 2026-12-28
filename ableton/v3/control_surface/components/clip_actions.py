@@ -1,47 +1,30 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/ableton/v3/control_surface/components/clip_actions.py
-# Compiled at: 2024-03-11 15:53:16
-# Size of source mod 2**32: 5309 bytes
-from __future__ import absolute_import, print_function, unicode_literals
+
 from Live.Song import RecordingQuantization
 from ...base import depends, listens
 from ...live import action, display_name, liveobj_valid
 from .. import Component
 from ..controls import ButtonControl
 from ..display import Renderable
-QUANTIZATION_OPTION_NAMES = {(RecordingQuantization.rec_q_no_q): "None", 
- (RecordingQuantization.rec_q_quarter): "1/4", 
- (RecordingQuantization.rec_q_eight): "1/8", 
- (RecordingQuantization.rec_q_eight_triplet): "1/8T", 
- (RecordingQuantization.rec_q_eight_eight_triplet): "1/8+T", 
- (RecordingQuantization.rec_q_sixtenth): "1/16", 
- (RecordingQuantization.rec_q_sixtenth_triplet): "1/16T", 
- (RecordingQuantization.rec_q_sixtenth_sixtenth_triplet): "1/16+T", 
- (RecordingQuantization.rec_q_thirtysecond): "1/32"}
+QUANTIZATION_OPTION_NAMES = {RecordingQuantization.rec_q_no_q: 'None', RecordingQuantization.rec_q_quarter: '1/4', RecordingQuantization.rec_q_eight: '1/8', RecordingQuantization.rec_q_eight_triplet: '1/8T', RecordingQuantization.rec_q_eight_eight_triplet: '1/8+T', RecordingQuantization.rec_q_sixtenth: '1/16', RecordingQuantization.rec_q_sixtenth_triplet: '1/16T', RecordingQuantization.rec_q_sixtenth_sixtenth_triplet: '1/16+T', RecordingQuantization.rec_q_thirtysecond: '1/32'}
+
 
 class ClipActionsComponent(Component, Renderable):
-    delete_button = ButtonControl(color="ClipActions.Delete",
-      pressed_color="ClipActions.DeletePressed")
-    double_button = ButtonControl(color="ClipActions.Double",
-      pressed_color="ClipActions.DoublePressed")
-    duplicate_button = ButtonControl(color="ClipActions.Duplicate",
-      pressed_color="ClipActions.DuplicatePressed")
-    quantize_button = ButtonControl(color="ClipActions.Quantize",
-      pressed_color="ClipActions.QuantizePressed")
+    pass
+    delete_button = ButtonControl(color='ClipActions.Delete', pressed_color='ClipActions.DeletePressed')
+    double_button = ButtonControl(color='ClipActions.Double', pressed_color='ClipActions.DoublePressed')
+    duplicate_button = ButtonControl(color='ClipActions.Duplicate', pressed_color='ClipActions.DuplicatePressed')
+    quantize_button = ButtonControl(color='ClipActions.Quantize', pressed_color='ClipActions.QuantizePressed')
 
     @depends(target_track=None)
-    def __init__(self, target_track=None, *a, **k):
-        (super().__init__)(a, name="Clip_Actions", **k)
+    def __init__(self, name='Clip_Actions', target_track=None, *a, **k):
+        super().__init__(*a, name=name, **k)
         self._target_track = target_track
-        self._ClipActionsComponent__on_target_clip_changed.subject = target_track
-        self._ClipActionsComponent__on_target_clip_recording_changed.subject = target_track
-        self._ClipActionsComponent__on_target_clip_playing_status_changed.subject = target_track
+        self.__on_target_clip_recording_changed.subject = target_track
+        self.__on_target_clip_playing_status_changed.subject = target_track
         self._update_action_buttons()
         self._quantization_value = RecordingQuantization.rec_q_sixtenth
-        self._ClipActionsComponent__on_record_quantization_changed.subject = self.song
-        self._ClipActionsComponent__on_record_quantization_changed()
+        self.__on_record_quantization_changed.subject = self.song
+        self.__on_record_quantization_changed()
 
     @delete_button.pressed
     def delete_button(self, _):
@@ -87,24 +70,17 @@ class ClipActionsComponent(Component, Renderable):
 
     def _get_target_clip(self):
         clip = self._target_track.target_clip
-        if liveobj_valid(clip):
-            if not clip.is_recording:
-                if not clip.will_record_on_start:
-                    return clip
+        return clip if liveobj_valid(clip) and (not clip.is_recording) and (not clip.will_record_on_start) else None
 
-    @listens("target_clip")
-    def __on_target_clip_changed(self):
-        self._update_action_buttons()
-
-    @listens("target_clip.is_recording")
+    @listens('target_clip.is_recording')
     def __on_target_clip_recording_changed(self):
         self._update_action_buttons()
 
-    @listens("target_clip.playing_status")
+    @listens('target_clip.playing_status')
     def __on_target_clip_playing_status_changed(self):
         self._update_action_buttons()
 
-    @listens("midi_recording_quantization")
+    @listens('midi_recording_quantization')
     def __on_record_quantization_changed(self):
         quantization_value = self.song.midi_recording_quantization
         if quantization_value != RecordingQuantization.rec_q_no_q:

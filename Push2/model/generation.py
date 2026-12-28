@@ -1,11 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/Push2/model/generation.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 19859 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-from future.utils import iteritems
 from collections import namedtuple
 from contextlib import contextmanager
 from functools import partial
@@ -145,7 +137,7 @@ class BoundObjectWrapper(EventObject, SimpleWrapper):
         if self._value is not None:
             if self._value.is_valid():
                 res = {}
-                for name, wrapper in iteritems(self.values):
+                for (name, wrapper) in self.values.items():
                     res[name] = wrapper.to_json()
 
                 return res
@@ -258,11 +250,11 @@ class ModelMixin(WrapperBase):
     def __init__(self, *a, **k):
         (super(ModelMixin, self).__init__)(*a, **k)
         self.data = {}
-        for name, wrapper in iteritems(self.wrappers):
+        for (name, wrapper) in self.wrappers.items():
             value = self.default_data[name]
             self.data[name] = wrapper(value, notifier=(self._notifier.step(name)))
 
-        for name, child in iteritems(self.children):
+        for (name, child) in self.children.items():
             self.data[name] = child(notifier=(self._notifier.step(name)))
 
     def disconnect(self):
@@ -271,7 +263,7 @@ class ModelMixin(WrapperBase):
             child.disconnect()
 
     def to_json(self):
-        return dict(((name, obj.to_json()) for name, obj in iteritems(self.data)))
+        return dict(((name, obj.to_json()) for (name, obj) in self.data.items()))
 
     def get(self):
         return self
@@ -285,7 +277,7 @@ def make_bound_child_wrapper(name=None, wrapper=None):
     return partial(apply_wrapper, name=name, wrapper=wrapper)
 
 
-ClassInfo = namedtuple("ClassInfo", ['class_', 'd', 'default_data', 'wrappers', 'children'])
+ClassInfo = namedtuple("ClassInfo", ["class_","d","default_data","wrappers","children"])
 
 @contextmanager
 def pushpop(collection, item):
@@ -474,7 +466,7 @@ class ModelFingerprintVisitor(ModelVisitor):
     @property
     def fingerprint(self):
         if self._fingerprint is None:
-            self._fingerprint = ";".join(("%s(%s)" % (classname, ",".join(property_prints)) for classname, property_prints in sorted((iteritems(self._class2proplist)),
+            self._fingerprint = ";".join(("%s(%s)" % (classname, ",".join(property_prints)) for (classname, property_prints) in sorted((self._class2proplist.items()),
               key=(lambda item: item[0]))))
         return self._fingerprint
 

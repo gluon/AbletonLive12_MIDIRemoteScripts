@@ -1,11 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/LV2_LX2_LC2_LD2/LV2MixerController.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 6462 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range
 import Live
 from ableton.v2.base import old_hasattr
 from .consts import *
@@ -61,19 +53,20 @@ class LV2MixerController(FaderfoxMixerController):
     def receive_midi_note(self, channel, status, note_no, note_vel):
         if status == NOTEOFF_STATUS:
             return
-            if channel == CHANNEL_SETUP2:
-                if note_no in TRACK_SELECT_NOTES:
-                    idx = note_no - TRACK_SELECT_NOTES[0]
-                    track = self.helper.get_track(idx)
-                    self.set_selected_track(track)
-        elif channel == CHANNEL_SETUP2:
+        if channel == CHANNEL_SETUP2:
+            if note_no in TRACK_SELECT_NOTES:
+                idx = note_no - TRACK_SELECT_NOTES[0]
+                track = self.helper.get_track(idx)
+                self.set_selected_track(track)
+        if channel == CHANNEL_SETUP2:
             if note_no == MASTER_TRACK_SELECT_NOTE:
                 self.set_selected_track(self.parent.song().master_track)
-        if channel == TRACK_CHANNEL_SETUP2 and status == NOTEON_STATUS:
-            self.handle_status_note(note_no, MUTE_NOTES, "mute")
-            self.handle_status_note(note_no, ARM_NOTES, "arm")
-            self.handle_status_note(note_no, SOLO_NOTES, "solo")
-            self.handle_status_note(note_no, MONITOR_NOTES, "monitor")
+        if channel == TRACK_CHANNEL_SETUP2:
+            if status == NOTEON_STATUS:
+                self.handle_status_note(note_no, MUTE_NOTES, 'mute')
+                self.handle_status_note(note_no, ARM_NOTES, 'arm')
+                self.handle_status_note(note_no, SOLO_NOTES, 'solo')
+                self.handle_status_note(note_no, MONITOR_NOTES, 'monitor')
 
     def on_tracks_added_or_deleted(self):
         self.reset_status_cache()

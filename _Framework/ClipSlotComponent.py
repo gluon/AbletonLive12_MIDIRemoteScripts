@@ -1,11 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/_Framework/ClipSlotComponent.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 10398 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import zip
 import Live
 from .ControlSurfaceComponent import ControlSurfaceComponent
 from .SubjectSlot import subject_slot
@@ -127,32 +119,31 @@ class ClipSlotComponent(ControlSurfaceComponent):
         except (KeyError, IndexError):
             if self._clip_rgb_table != None:
                 return find_nearest_color(self._clip_rgb_table, color)
-            return self._stopped_value
+            else:
+                return self._stopped_value
 
     def _track_is_armed(self, track):
         return track != None and track.can_be_armed and any([track.arm, track.implicit_arm])
 
     def _feedback_value(self):
-        if self._clip_slot != None:
+        if self._clip_slot!= None:
             track = self._clip_slot.canonical_parent
             slot_or_clip = self._clip_slot.clip if self.has_clip() else self._clip_slot
             if slot_or_clip.is_triggered:
-                if slot_or_clip.will_record_on_start:
-                    return self._triggered_to_record_value
-                return self._triggered_to_play_value
-            if slot_or_clip.is_playing:
-                if slot_or_clip.is_recording:
-                    return self._recording_value
-                return self._started_value
-            if slot_or_clip.color != None:
-                return self._color_value(slot_or_clip.color)
-            if getattr(slot_or_clip, "controls_other_clips", True):
-                if self._stopped_value != None:
-                    return self._stopped_value
-            if self._track_is_armed(track):
-                if self._clip_slot.has_stop_button:
-                    if self._record_button_value != None:
-                        return self._record_button_value
+                return self._triggered_to_record_value if slot_or_clip.will_record_on_start else self._triggered_to_play_value
+            else:
+                if slot_or_clip.is_playing:
+                    return self._recording_value if slot_or_clip.is_recording else self._started_value
+                else:
+                    if slot_or_clip.color!= None:
+                        return self._color_value(slot_or_clip.color)
+                    else:
+                        if getattr(slot_or_clip, 'controls_other_clips', True) and self._stopped_value!= None:
+                            return self._stopped_value
+                        else:
+                            if self._track_is_armed(track) and self._clip_slot.has_stop_button and (self._record_button_value!= None):
+                                return self._record_button_value
+        return None
 
     def _update_clip_property_slots(self):
         clip = self._clip_slot.clip if self._clip_slot else None
@@ -269,6 +260,7 @@ class ClipSlotComponent(ControlSurfaceComponent):
         else:
             if launch_pressed:
                 object_to_launch.fire()
-            elif launch_pressed:
-                if self.has_clip() and self.song().select_on_launch:
+        if launch_pressed:
+            if self.has_clip():
+                if self.song().select_on_launch:
                     self.song().view.highlighted_clip_slot = self._clip_slot

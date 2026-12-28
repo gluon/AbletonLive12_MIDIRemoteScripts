@@ -1,35 +1,66 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/Komplete_Kontrol_S_Mk3/focus_follow.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 1789 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-import Live.PluginDevice as PluginDevice
-from ableton.v3.control_surface import InstrumentFinderComponent, find_instrument_meeting_requirement
+
+import re
+from typing import NamedTuple, Tuple
+from Live.Device import DeviceType
+from Live.PluginDevice import PluginDevice
+from ableton.v3.base import depends, find_if
+from ableton.v3.control_surface import Component
 from ableton.v3.control_surface.controls import SendValueControl
 from ableton.v3.live import liveobj_valid
-PLUGIN_NAME_PREFIXES = ('Komplete Kontrol', 'Kontakt')
-KONTAKT_PARAMETER_NAME_PREFIX = "NIKT"
+
+
+class FocusFollowPlugin(NamedTuple):
+    pass
+    name_prefix: str
+    parameter_prefix: str
+    parameter_indices: Tuple[int]
+FOCUS_FOLLOW_PLUGINS = (FocusFollowPlugin('Komplete Kontrol', 'NIKB', (0,)), FocusFollowPlugin('Kontakt', 'NIKT', (2048, 4096)), FocusFollowPlugin('Maschine', 'NIMA', (128,)))
+FOCUS_FOLLOW_PARAMETER_NAME_PATTERN = re.compile('^NI[a-zA-Z]{2,}\\d{2,}$')
+
 
 def get_parameter_name_for_instance(instance):
     param_names = instance.get_parameter_names()
     if param_names:
-        if instance.name.startswith("Komplete Kontrol"):
-            return param_names[0]
-        for index in (2048, 4096):
-            if index < len(param_names) and param_names[index].startswith(KONTAKT_PARAMETER_NAME_PREFIX):
-                return param_names[index]
+        for candidate in FOCUS_FOLLOW_PLUGINS:
+            if not instance.name.startswith(candidate.name_prefix):
+                continue
+            else:
+                for param_index in candidate.parameter_indices:
+                    if param_index < len(param_names) and param_names[param_index].startswith(candidate.parameter_prefix):
+                        return param_names[param_index]
+        for name in param_names:
+            result = FOCUS_FOLLOW_PARAMETER_NAME_PATTERN.findall(name)
+            if result:
+                return result[0]
+    return ''
 
-    return ""
+
+def find_visible_instance(track_or_chain):
+    if liveobj_valid(track_or_chain):
+        instrument = find_if(lambda d: d.type == DeviceType.instrument, track_or_chain.devices)
+        if liveobj_valid(instrument):
+            if isinstance(instrument, PluginDevice):
+                return instrument
+            else:
+                if instrument.can_have_chains and instrument.view.is_showing_chain_devices:
+                    return find_visible_instance(instrument.view.selected_chain)
+    return None
 
 
-class FocusFollowComponent(InstrumentFinderComponent):
+class FocusFollowComponent(Component):
+    pass
     focus_follow_control = SendValueControl()
 
-    def _update_instruments(self):
-        instance = find_instrument_meeting_requirement((lambda d: isinstance(d, PluginDevice) and d.name.startswith(PLUGIN_NAME_PREFIXES)), self._target_track.target_track)
-        param_name = ""
+    @depends(device_chain=None)
+    def __init__(self, device_chain=None, *a, **k):
+        super().__init__(*a, **k)
+        self._device_chain = device_chain
+        self.register_slot(self._device_chain, self._update_focus_follow, 'items')
+        self._update_focus_follow()
+
+    def _update_focus_follow(self):
+        param_name = ''
+        instance = find_visible_instance(self._device_chain.track)
         if liveobj_valid(instance):
             param_name = get_parameter_name_for_instance(instance)
         self.focus_follow_control.value = tuple((ord(n) for n in param_name))

@@ -1,11 +1,4 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/Launchpad_Pro/TargetTrackComponent.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 2732 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-import _Framework.ControlSurfaceComponent as ControlSurfaceComponent
+from _Framework.ControlSurfaceComponent import ControlSurfaceComponent as ControlSurfaceComponent
 from _Framework.SubjectSlot import Subject, subject_slot, subject_slot_group
 
 class TargetTrackComponent(ControlSurfaceComponent, Subject):
@@ -37,7 +30,7 @@ class TargetTrackComponent(ControlSurfaceComponent, Subject):
     def _on_arm_changed(self, track):
         if track in self._armed_track_stack:
             self._armed_track_stack.remove(track)
-        elif track.arm:
+        if track.arm:
             self._armed_track_stack.append(track)
             self._set_target_track(track)
         else:
@@ -69,7 +62,8 @@ class TargetTrackComponent(ControlSurfaceComponent, Subject):
                 self._armed_track_stack.remove(track)
 
         for track in all_tracks:
-            if track.arm and track not in self._armed_track_stack:
-                self._armed_track_stack.append(track)
+            if track.arm:
+                if track not in self._armed_track_stack:
+                    self._armed_track_stack.append(track)
 
         self._set_target_track()

@@ -1,12 +1,4 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/pushbase/action_with_options_component.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 7618 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range
-from future.moves.itertools import zip_longest
+from itertools import zip_longest
 from ableton.v2.base import clamp, in_range, task
 from ableton.v2.control_surface import Component, defaults
 from ableton.v2.control_surface.control import ButtonControl, control_list
@@ -114,7 +106,7 @@ class OptionsComponent(Component):
         return [segment.display_string() for segment in self._label_data_sources]
 
     def _set_labels(self, labels):
-        for segment, label in zip_longest(self._label_data_sources, labels or []):
+        for (segment, label) in zip_longest(self._label_data_sources, labels or []):
             segment.set_display_string(label)
 
     labels = property(_get_labels, _set_labels)
@@ -139,11 +131,11 @@ class OptionsComponent(Component):
             self.notify_selected_option(self.selected_option)
 
     def _update_select_buttons(self):
-        for index, button in enumerate(self.select_buttons):
+        for (index, button) in enumerate(self.select_buttons):
             button.color = self.selected_color if index == self._selected_option else self.unselected_color
 
     def _update_data_sources(self):
-        for index, (source, name) in enumerate(zip_longest(self._data_sources, self.option_names)):
+        for (index, (source, name)) in enumerate(zip_longest(self._data_sources, self.option_names)):
             if name:
                 source.set_display_string((consts.CHAR_SELECT if index == self._selected_option else " ") + name)
             else:

@@ -1,11 +1,4 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/SL_MkIII/mode.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 4149 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-from future.moves.itertools import zip_longest
+from itertools import zip_longest
 from ableton.v2.base import clamp, listens
 from ableton.v2.control_surface.control import ButtonControl, ColorSysexControl, control_list
 from ableton.v2.control_surface.mode import ModesComponent, to_camel_case_name
@@ -61,7 +54,7 @@ class DisplayingNavigatableModesComponent(NavigatableModesComponent):
     def _update_mode_displays(self):
         if self.selected_mode:
             for display, color_field, name in zip_longest((self.display_1, self.display_2), (
-             self.color_field_1, self.color_field_2), self.selected_mode.split("_")[None[:2]]):
+             self.color_field_1, self.color_field_2), self.selected_mode.split("_")[:2]):
                 display[0] = name.capitalize() if name else ""
                 color_field.color = "Mode.{}.On".format(name.capitalize()) if name else "DefaultButton.Disabled"
 
@@ -73,7 +66,7 @@ class DisplayingSkinableModesComponent(ModesComponent):
     selected_mode_color_field = ColorSysexControl()
 
     def __init__(self, *a, **k):
-        (super().__init__)(a, enable_skinning=True, **k)
+        (super().__init__)(*a, enable_skinning=True, **k)
         self._DisplayingSkinableModesComponent__on_selected_mode_changed.subject = self
 
     def add_mode_button_control(self, mode_name, behaviour):

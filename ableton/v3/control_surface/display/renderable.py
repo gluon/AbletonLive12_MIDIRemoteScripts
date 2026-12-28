@@ -1,15 +1,9 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/ableton/v3/control_surface/display/renderable.py
-# Compiled at: 2024-03-11 15:53:16
-# Size of source mod 2**32: 6037 bytes
-from __future__ import absolute_import, annotations, print_function, unicode_literals
+from __future__ import annotations
 import inspect
 from typing import TYPE_CHECKING, Callable, Optional, Type
 from ...base import CompoundDisconnectable, EventObject, EventObjectMeta, const, depends, lazy_attribute, nop
 from .notifications import Notifications
-from notifications.type_decl import NOTIFICATION_EVENT_ID, Notification, NotificationParams
+from .notifications.type_decl import NOTIFICATION_EVENT_ID, Notification, NotificationParams
 from .state import State
 from .type_decl import Event
 if TYPE_CHECKING:
@@ -26,7 +20,7 @@ class Renderable(CompoundDisconnectable):
     @depends(react=(const(None)),
       notifications=(const(None)),
       suppress_notifications=(const(None)))
-    def __init__(self, react=None, notifications=None, suppress_notifications=None, *a, **k):
+    def __init__(self, react=None, notifications: Optional[Type[Notifications]]=None, suppress_notifications: Optional[Callable]=None, *a, **k):
         (super().__init__)(*a, **k)
         self._react = react or nop
         self._suppress_notifications = suppress_notifications or nop
@@ -39,7 +33,7 @@ class Renderable(CompoundDisconnectable):
         self._init_state_from_controls(renderable_state)
         return renderable_state
 
-    def notify(self, notification: "Notification[Callable[[Unpack[NotificationParams]], Optional[str]]]", *a: "Unpack[NotificationParams]"):
+    def notify(self, notification: Notification[Callable[[Unpack[NotificationParams]], Optional[str]]], *a: Unpack[NotificationParams]):
         if notification is not None:
             data = notification(*a) if callable(notification) else notification
             if data is not None:
@@ -63,7 +57,7 @@ class Renderable(CompoundDisconnectable):
                         if isinstance(control_state, Renderable):
                             setattr(renderable_state, name, control_state.renderable_state)
 
-    def dispatch_event(self, name: "str", value):
+    def dispatch_event(self, name: str, value):
         self._react(Event(name=name, origin=self, value=value))
 
     def _create_event_handler(self, property_name):

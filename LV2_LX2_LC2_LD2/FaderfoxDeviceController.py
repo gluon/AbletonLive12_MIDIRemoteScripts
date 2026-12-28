@@ -1,11 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/LV2_LX2_LC2_LD2/FaderfoxDeviceController.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 16519 bytes
-from __future__ import absolute_import, division, print_function, unicode_literals
-from builtins import range, round, str
 from past.utils import old_div
 import sys, Live
 from ableton.v2.base import old_hasattr
@@ -65,26 +57,26 @@ class FaderfoxDeviceController(FaderfoxComponent):
         for note in FX4_NOTES:
             forward_note(CHANNEL_SETUP2, note)
 
-        self.log("midi rebuild map")
+        self.log('midi rebuild map')
         tracks = tuple(self.parent.song().tracks) + tuple(self.parent.song().return_tracks)
         for idx in range(0, 16):
             if len(tracks) > idx:
                 track = tracks[idx]
                 eq = self.helper.track_find_last_eq(track)
-                self.log("found eq %s on track %s" % (eq, track))
+                self.log('found eq %s on track %s' % (eq, track))
                 if eq:
                     params = self.helper.eq_params(eq)
                     for i in range(0, 4):
                         if params[i] != None:
-                            self.log("map %s to %s" % (EQ_CCS[idx][i], params[i]))
+                            self.log('map %s to %s' % (EQ_CCS[idx][i], params[i]))
                             ParamMap.map_with_feedback(midi_map_handle, AUX_CHANNEL_SETUP2, EQ_CCS[idx][i], params[i], Live.MidiMap.MapMode.absolute)
 
-                master_eq = self.helper.track_find_last_eq(self.parent.song().master_track)
-                if master_eq:
-                    params = self.helper.eq_params(master_eq)
-                    for i in range(0, 4):
-                        if params[i] != None:
-                            ParamMap.map_with_feedback(midi_map_handle, AUX_CHANNEL_SETUP2, MASTER_EQ_CCS[i], params[i], Live.MidiMap.MapMode.absolute)
+            master_eq = self.helper.track_find_last_eq(self.parent.song().master_track)
+            if master_eq:
+                params = self.helper.eq_params(master_eq)
+                for i in range(0, 4):
+                    if params[i] != None:
+                        ParamMap.map_with_feedback(midi_map_handle, AUX_CHANNEL_SETUP2, MASTER_EQ_CCS[i], params[i], Live.MidiMap.MapMode.absolute)
 
         self.map_device_params(script_handle, midi_map_handle)
         forward_cc(CHANNEL_SETUP2, CLIP_TRANSPOSE_CC)
@@ -175,7 +167,7 @@ class FaderfoxDeviceController(FaderfoxComponent):
                 param_bank = DEVICE_BOB_DICT[device_name]
                 if device_name == "Compressor2":
                     if self.helper.get_parameter_by_name(self.device, "S/C Gain"):
-                        param_bank = CP2_BANK1_LIVE7
+                        param_bank = CP2_BANK1
                 self.log("class %s bank: %s" % (device_name, param_bank))
                 self.show_bank_select("Best of parameters")
                 map_params_by_name(self.device, param_bank)
@@ -203,8 +195,9 @@ class FaderfoxDeviceController(FaderfoxComponent):
 
         if not self.device:
             return
-            device_name = self.helper.device_name(self.device)
-            if channel == CHANNEL_SETUP2 and status == NOTEON_STATUS:
+        device_name = self.helper.device_name(self.device)
+        if channel == CHANNEL_SETUP2:
+            if status == NOTEON_STATUS:
                 notes = FX3_NOTES + FX4_NOTES
                 if note_no not in notes:
                     return
@@ -213,54 +206,50 @@ class FaderfoxDeviceController(FaderfoxComponent):
                 if device_name in list(DEVICE_BOB_DICT.keys()):
                     param_bank = DEVICE_BOB_DICT[device_name]
                     parameter = self.helper.get_parameter_by_name(self.device, param_bank[idx])
-        else:
-            if self.helper.device_is_plugin(self.device):
-                if len(self.device.parameters) >= idx + 1:
-                    parameter = self.device.parameters[idx + 1]
+                elif self.helper.device_is_plugin(self.device):
+                    if len(self.device.parameters) >= idx + 1:
+                        parameter = self.device.parameters[idx + 1]
                 else:
                     return
-            elif parameter:
-                if parameter.is_quantized:
-                    if parameter.value + 1 > parameter.max:
-                        parameter.value = parameter.min
+                if parameter:
+                    if parameter.is_quantized:
+                        if parameter.value + 1 > parameter.max:
+                            parameter.value = parameter.min
+                        else:
+                            parameter.value += 1
                     else:
-                        parameter.value += 1
-                else:
-                    parameter.value = parameter.default_value
-            self.log("device %s, index %s, parameter %s" % (self.device, idx, parameter.name))
+                        parameter.value = parameter.default_value
+                self.log("device %s, index %s, parameter %s" % (self.device, idx, parameter.name))
 
     def receive_midi_cc(self, chan, cc_no, cc_value):
-
         def rel_to_offs(cc_value):
-            if cc_value >= 64:
-                return cc_value - 128
-            return cc_value
+            if (cc_value >= 64):
+                return (cc_value - 128)
+            else:
+                return cc_value
 
         def round_to(x, step):
-            return step * round(old_div(x, step))
-
-        if chan == CHANNEL_SETUP2:
+            return (step * round(old_div(x, step)))
+        if (chan == CHANNEL_SETUP2):
             if self.selected_clip:
-                if cc_no == CLIP_TRANSPOSE_CC and self.selected_clip.is_audio_clip:
-                    self.selected_clip.pitch_coarse = max(-48, min(self.selected_clip.pitch_coarse + rel_to_offs(cc_value), 48))
-                else:
-                    if cc_no == CLIP_LOOP_START_CC:
-                        new_start = self.selected_clip.loop_start + rel_to_offs(cc_value) * self.helper.current_q_step()
-                        new_start = round_to(new_start, self.helper.current_q_step())
-                        if new_start >= self.selected_clip.length or new_start >= self.selected_clip.loop_end:
-                            new_start = self.selected_clip.loop_start
-                        if new_start < 0.0:
-                            new_start = 0.0
-                        self.selected_clip.loop_start = new_start
-                    else:
-                        if cc_no == CLIP_LOOP_END_CC:
-                            new_end = self.selected_clip.loop_end + rel_to_offs(cc_value) * self.helper.current_q_step()
-                            new_end = round_to(new_end, self.helper.current_q_step())
-                            if new_end >= self.selected_clip.length:
-                                new_end = self.selected_clip.length
-                            if new_end <= 0.0 or new_end <= self.selected_clip.loop_start:
-                                new_end = self.selected_clip.loop_end
-                            self.selected_clip.loop_end = new_end
+                if ((cc_no == CLIP_TRANSPOSE_CC) and self.selected_clip.is_audio_clip):
+                    self.selected_clip.pitch_coarse = max((- 48), min((self.selected_clip.pitch_coarse + rel_to_offs(cc_value)), 48))
+                elif (cc_no == CLIP_LOOP_START_CC):
+                    new_start = (self.selected_clip.loop_start + (rel_to_offs(cc_value) * self.helper.current_q_step()))
+                    new_start = round_to(new_start, self.helper.current_q_step())
+                    if ((new_start >= self.selected_clip.length) or (new_start >= self.selected_clip.loop_end)):
+                        new_start = self.selected_clip.loop_start
+                    if (new_start < 0.0):
+                        new_start = 0.0
+                    self.selected_clip.loop_start = new_start
+                elif (cc_no == CLIP_LOOP_END_CC):
+                    new_end = (self.selected_clip.loop_end + (rel_to_offs(cc_value) * self.helper.current_q_step()))
+                    new_end = round_to(new_end, self.helper.current_q_step())
+                    if (new_end >= self.selected_clip.length):
+                        new_end = self.selected_clip.length
+                    if ((new_end <= 0.0) or (new_end <= self.selected_clip.loop_start)):
+                        new_end = self.selected_clip.loop_end
+                    self.selected_clip.loop_end = new_end
 
     def lock_to_device(self, device):
         if device:

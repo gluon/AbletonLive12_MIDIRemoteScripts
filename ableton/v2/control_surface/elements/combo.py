@@ -1,12 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/ableton/v2/control_surface/elements/combo.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 14975 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import map
-from future.utils import string_types
 from contextlib import contextmanager
 from ...base import PY3, EventObject, ProxyBase, const, depends, find_if, is_iterable, lazy_attribute, listens, liveobj_valid, nop, task
 from .. import defaults
@@ -22,9 +13,9 @@ class WrapperElement(CompoundElement, ProxyBase):
 
         def __getattr__(self, name):
             if PY3:
-                if "_wrapped_control" not in self.outer.__dict__:
+                if '_wrapped_control' not in self.outer.__dict__:
                     raise AttributeError()
-            wrapped = self.outer.__dict__["_wrapped_control"]
+            wrapped = self.outer.__dict__['_wrapped_control']
             return getattr(wrapped.proxied_interface, name)
 
     def __init__(self, wrapped_control=None, *a, **k):
@@ -83,7 +74,11 @@ class WrapperElement(CompoundElement, ProxyBase):
 class ComboElement(WrapperElement):
     priority_increment = 0.5
 
-    def __init__Parse error at or near `COME_FROM' instruction at offset 58_1
+    def __init__(self, control=None, modifier=[], *a, **k):
+        super(ComboElement, self).__init__(*a, wrapped_control=control, **k)
+        self._combo_modifiers = (list(map(get_element, modifier)) if ((not isinstance(modifier, str)) and is_iterable(modifier)) else [get_element(modifier)])
+        self.register_control_elements(*self._combo_modifiers)
+        self.request_listen_nested_control_elements()
 
     def reset(self):
         if self.owns_control_element(self._wrapped_control):
@@ -115,10 +110,10 @@ class ComboElement(WrapperElement):
 
     def _enforce_control_invariant(self):
         if self._combo_is_on():
-            self.has_control_element(self._wrapped_control) or self.register_control_element(self._wrapped_control)
-        else:
-            if self.has_control_element(self._wrapped_control):
-                self.unregister_control_element(self._wrapped_control)
+            if not self.has_control_element(self._wrapped_control):
+                self.register_control_element(self._wrapped_control)
+        elif self.has_control_element(self._wrapped_control):
+            self.unregister_control_element(self._wrapped_control)
 
     def _combo_is_on(self):
         return all(map(self._modifier_is_valid, self._combo_modifiers))
@@ -193,7 +188,7 @@ class DoublePressElement(WrapperElement):
 
     @depends(double_press_context=GLOBAL_DOUBLE_PRESS_CONTEXT_PROVIDER)
     def __init__(self, wrapped_control=None, double_press_context=None, *a, **k):
-        (super(DoublePressElement, self).__init__)(a, wrapped_control=wrapped_control, **k)
+        (super(DoublePressElement, self).__init__)(*a, wrapped_control=wrapped_control, **k)
         self.register_control_element(self._wrapped_control)
         self._double_press_context = double_press_context
         self._double_press_task = self._tasks.add(task.sequence(task.wait(self.DOUBLE_PRESS_MAX_DELAY), task.run(self.finish_single_press))).kill()
@@ -205,9 +200,9 @@ class DoublePressElement(WrapperElement):
                 self._double_press_context.break_double_press()
                 self._DoublePressElement__on_break_double_press.subject = self._double_press_context
                 self._double_press_task.restart()
-        else:
-            self.finish_double_press()
-            self._double_press_task.kill()
+            else:
+                self.finish_double_press()
+                self._double_press_task.kill()
         super(DoublePressElement, self).on_nested_control_element_value(value, control)
 
     @listens("break_double_press")

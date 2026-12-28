@@ -1,18 +1,13 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/ableton/v3/control_surface/control_surface_specification.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 7946 bytes
-from __future__ import absolute_import, print_function, unicode_literals
 from types import SimpleNamespace
-from . import DEFAULT_BANK_SIZE, BasicColors, DeviceProvider, midi
+from . import DEFAULT_BANK_SIZE, BasicColors, midi
 from .components import AutoArmComponent, BasicRecordingMethod, SessionRingComponent, TargetTrackComponent
 from .consts import LOW_PRIORITY
 from .default_bank_definitions import BANK_DEFINITIONS
 from .default_skin import default_skin
+from .device_provider import DeviceProvider
 from .display import DisplaySpecification
 from .parameter_mapping_sensitivities import DEFAULT_CONTINUOUS_PARAMETER_SENSITIVITY, DEFAULT_QUANTIZED_PARAMETER_SENSITIVITY
+from .session_ring_selection_linking import SessionRingSelectionLinking
 
 class ControlSurfaceSpecification(SimpleNamespace):
     elements_type = None
@@ -28,6 +23,7 @@ class ControlSurfaceSpecification(SimpleNamespace):
     link_session_ring_to_track_selection = False
     link_session_ring_to_scene_selection = False
     session_ring_component_type = SessionRingComponent
+    session_ring_selection_linking_type = SessionRingSelectionLinking
     target_track_component_type = TargetTrackComponent
     auto_arm_component_type = AutoArmComponent
     device_provider_type = DeviceProvider

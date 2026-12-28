@@ -1,11 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/LV2_LX2_LC2_LD2/LV2TransportController.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 6106 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range
 import Live
 from .consts import *
 from .FaderfoxTransportController import FaderfoxTransportController
@@ -60,15 +52,14 @@ class LV2TransportController(FaderfoxTransportController):
         note_no = 0
         if clip_idx > 7:
             channel = CHANNEL_SETUP2
+        if clip_idx < 6:
+            note_no = SLOT_LAUNCH_NOTES1[track_idx][clip_idx]
         else:
-            if clip_idx < 6:
-                note_no = SLOT_LAUNCH_NOTES1[track_idx][clip_idx]
-            else:
-                note_no = SLOT_LAUNCH_NOTES2[track_idx][clip_idx - 6]
-            if playing:
-                self.parent.send_midi((NOTEON_STATUS + channel, note_no, 127))
-            else:
-                self.parent.send_midi((NOTEOFF_STATUS + channel, note_no, 0))
+            note_no = SLOT_LAUNCH_NOTES2[track_idx][clip_idx - 6]
+        if playing:
+            self.parent.send_midi((NOTEON_STATUS + channel, note_no, 127))
+        else:
+            self.parent.send_midi((NOTEOFF_STATUS + channel, note_no, 0))
 
     def on_slot_clip_changed(self, slot, track_idx, slot_idx):
         if slot.has_clip and slot.clip.is_playing:
@@ -88,13 +79,14 @@ class LV2TransportController(FaderfoxTransportController):
         for track in self.parent.song().tracks:
             if i > 11:
                 return
-            elif self.helper.is_track_playing(track):
-                self.parent.send_midi((
-                 NOTEON_STATUS + TRACK_CHANNEL_SETUP2, LAUNCH_NOTES[i], 127))
             else:
-                self.parent.send_midi((
-                 NOTEOFF_STATUS + TRACK_CHANNEL_SETUP2, LAUNCH_NOTES[i], 0))
-            i += 1
+                if self.helper.is_track_playing(track):
+                    self.parent.send_midi((
+                     NOTEON_STATUS + TRACK_CHANNEL_SETUP2, LAUNCH_NOTES[i], 127))
+                else:
+                    self.parent.send_midi((
+                     NOTEOFF_STATUS + TRACK_CHANNEL_SETUP2, LAUNCH_NOTES[i], 0))
+                i += 1
 
     def clip_add_callback(self, clip, track_idx, clip_idx):
         callback = lambda: self.on_clip_playing_changed(clip, track_idx, clip_idx)
@@ -113,14 +105,15 @@ class LV2TransportController(FaderfoxTransportController):
         for track in self.parent.song().tracks:
             if i > 11:
                 return
-            sloti = 0
-            for slot in track.clip_slots:
-                if slot.has_clip:
-                    self.slot_add_callback(slot, i, sloti)
-                    self.clip_add_callback(slot.clip, i, sloti)
-                sloti += 1
+            else:
+                sloti = 0
+                for slot in track.clip_slots:
+                    if slot.has_clip:
+                        self.slot_add_callback(slot, i, sloti)
+                        self.clip_add_callback(slot.clip, i, sloti)
+                    sloti += 1
 
-            i += 1
+                i += 1
 
     def remove_slot_listeners(self):
         for i in range(0, len(self.slots_with_listener)):

@@ -1,11 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/pushbase/velocity_levels_component.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 5630 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range
 import Live
 from ableton.v2.base import EventObject, NamedTuple, listenable_property, listens, liveobj_valid, task
 from ableton.v2.control_surface.components import PlayableComponent
@@ -41,9 +33,7 @@ class VelocityLevelsComponent(PlayableComponent):
 
     @listenable_property
     def velocity(self):
-        if 0 <= self._played_level < 128:
-            return self._played_level
-        return self.DEFAULT_VELOCITY
+        return self._played_level if 0 <= self._played_level < 128 else self.DEFAULT_VELOCITY
 
     def set_velocities_playable(self, playable):
         self._notification_task.kill()
@@ -112,7 +102,7 @@ class VelocityLevelsComponent(PlayableComponent):
             self._notification_task.restart()
 
     def _button_index(self, button):
-        y, x = button.coordinate
+        (y, x) = button.coordinate
         return (self.height - 1 - y) * self.width + x
 
     def _note_translation_for_button(self, button):
@@ -125,13 +115,12 @@ class VelocityLevelsComponent(PlayableComponent):
         if index < len(levels) and self._played_level == levels[index]:
             color = "SelectedLevel"
         else:
-            y, _ = button.coordinate
+            (y, _) = button.coordinate
             color = "MidLevel"
             if y == 0:
                 color = "HighLevel"
-            else:
-                if y == self.height - 1:
-                    color = "LowLevel"
+            elif y == self.height - 1:
+                color = "LowLevel"
         button.color = self._skin_base_key + "." + color
 
     def update(self):
@@ -139,7 +128,7 @@ class VelocityLevelsComponent(PlayableComponent):
         if liveobj_valid(self.velocity_levels):
             self.velocity_levels.enabled = self.is_enabled()
             self.velocity_levels.source_channel = NON_FEEDBACK_CHANNEL
-            self.velocity_levels.notes = self.SOURCE_NOTES[None[:self.width * self.height]]
+            self.velocity_levels.notes = self.SOURCE_NOTES[:self.width * self.height]
             target_note = self._target_note_provider.selected_target_note
             self.velocity_levels.target_note = target_note.note
             self.velocity_levels.target_channel = target_note.channel

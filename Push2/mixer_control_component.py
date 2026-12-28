@@ -1,15 +1,7 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/Push2/mixer_control_component.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 12593 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import filter, range
-from future.moves.itertools import zip_longest
 from past.utils import old_div
 from contextlib import contextmanager
 from functools import partial
+from itertools import zip_longest
 from math import ceil
 import Live
 from ableton.v2.base import NamedTuple, clamp, depends, listens, listens_group, liveobj_valid
@@ -23,25 +15,25 @@ from .item_lister import IconItemSlot
 from .real_time_channel import RealTimeDataComponent
 MIXER_SECTIONS = ('Volumes', 'Pans')
 SEND_SECTIONS = [
- 'A Sends', 
- 'B Sends', 
- 'C Sends', 
- 'D Sends', 
- 'E Sends', 
- 'F Sends', 
- 'G Sends', 
- 'H Sends', 
- 'I Sends', 
- 'J Sends', 
- 'K Sends', 
- 'L Sends']
+ "A Sends",
+ "B Sends",
+ "C Sends",
+ "D Sends",
+ "E Sends",
+ "F Sends",
+ "G Sends",
+ "H Sends",
+ "I Sends",
+ "J Sends",
+ "K Sends",
+ "L Sends"]
 SEND_LIST_LENGTH = 5
 SEND_MODE_NAMES = [
- 'send_slot_one', 
- 'send_slot_two', 
- 'send_slot_three', 
- 'send_slot_four', 
- 'send_slot_five']
+ "send_slot_one",
+ "send_slot_two",
+ "send_slot_three",
+ "send_slot_four",
+ "send_slot_five"]
 
 class MixerSectionDescription(NamedTuple):
     view = None
@@ -96,12 +88,10 @@ class MixerControlComponent(ModesComponent):
           (view_model.volumeControlListView),
           (lambda mixer: mixer.volume),
           additional_mode_contents=(self.real_time_meter_handlers))
-        self._add_mode("panning", view_model.panControlListView, lambda mixer:         if is_set_to_split_stereo(mixer):
-ConstantParameter(original_parameter=(mixer.panning)) # Avoid dead code: mixer.panning)
+        self._add_mode("panning", view_model.panControlListView, lambda mixer: ConstantParameter(original_parameter=(mixer.panning)) if is_set_to_split_stereo(mixer) else mixer.panning)
 
         def add_send_mode(index):
-            self._add_mode(SEND_MODE_NAMES[index], view_model.sendControlListView, lambda mixer:             if len(mixer.sends) > self._send_offset + index:
-mixer.sends[self._send_offset + index] # Avoid dead code: None)
+            self._add_mode(SEND_MODE_NAMES[index], view_model.sendControlListView, lambda mixer: mixer.sends[self._send_offset + index] if len(mixer.sends) > self._send_offset + index else None)
 
         for i in range(SEND_LIST_LENGTH):
             add_send_mode(i)
@@ -183,16 +173,15 @@ mixer.sends[self._send_offset + index] # Avoid dead code: None)
             index = SEND_MODE_NAMES.index(self.selected_mode)
             if index + self._send_offset >= number_sends and number_sends > 0:
                 self.selected_mode = SEND_MODE_NAMES[number_sends % SEND_LIST_LENGTH - 1]
-            else:
-                if index == 0:
-                    if number_sends == 0:
-                        self.selected_mode = "panning"
+            elif index == 0:
+                if number_sends == 0:
+                    self.selected_mode = "panning"
 
     def _update_mixer_sections(self):
         if self.is_enabled():
             position = max(self._send_offset, 0)
             pos_range = min(self.number_sends - position, SEND_LIST_LENGTH)
-            mixer_section_names = list(MIXER_SECTIONS) + SEND_SECTIONS[position[:position + pos_range]]
+            mixer_section_names = list(MIXER_SECTIONS) + SEND_SECTIONS[position:position + pos_range]
             self._mixer_sections = [IconItemSlot(name=name) for name in mixer_section_names]
             if self.number_sends > SEND_LIST_LENGTH:
                 self._mixer_sections.extend([
@@ -221,7 +210,7 @@ mixer.sends[self._send_offset + index] # Avoid dead code: None)
 
     def _update_realtime_ids(self):
         mixables = self._track_provider.items
-        for handler, mixable in zip(self.real_time_meter_handlers, mixables):
+        for (handler, mixable) in zip(self.real_time_meter_handlers, mixables):
             handler.set_data(mixable.mixer_device if liveobj_valid(mixable) else None)
 
     def _get_parameter_for_tracks(self, parameter_getter):

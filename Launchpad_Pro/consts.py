@@ -1,10 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/Launchpad_Pro/consts.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 1983 bytes
-from __future__ import absolute_import, print_function, unicode_literals
 SYSEX_IDENTITY_REQUEST = (240, 126, 127, 6, 1, 247)
 DEVICE_CODE = (81, 0)
 MANUFACTURER_ID = (0, 32, 41)
@@ -38,21 +31,21 @@ ACTION_BUTTON_COLORS = dict(color="DefaultButton.Off",
 USER_MODE_CHANNELS = (5, 6, 7, 13, 14, 15)
 USER_MATRIX_IDENTIFIERS = [
  [
-  64, 65, 66, 67, 96, 97, 98, 99],
+  64,65,66,67,96,97,98,99],
  [
-  60, 61, 62, 63, 92, 93, 94, 95],
+  60,61,62,63,92,93,94,95],
  [
-  56, 57, 58, 59, 88, 89, 90, 91],
+  56,57,58,59,88,89,90,91],
  [
-  52, 53, 54, 55, 84, 85, 86, 87],
+  52,53,54,55,84,85,86,87],
  [
-  48, 49, 50, 51, 80, 81, 82, 83],
+  48,49,50,51,80,81,82,83],
  [
-  44, 45, 46, 47, 76, 77, 78, 79],
+  44,45,46,47,76,77,78,79],
  [
-  40, 41, 42, 43, 72, 73, 74, 75],
+  40,41,42,43,72,73,74,75],
  [
-  36, 37, 38, 39, 68, 69, 70, 71]]
+  36,37,38,39,68,69,70,71]]
 CHROM_MAP_CHANNEL = 3
 DEVICE_MAP_CHANNEL = 4
 VOLUME_MAP_CHANNEL = 8

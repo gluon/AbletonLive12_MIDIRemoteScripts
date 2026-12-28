@@ -1,11 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/ableton/v2/control_surface/components/scene.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 8199 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import zip
 import Live
 from ...base import listens, liveobj_changed, liveobj_valid
 from ..component import Component
@@ -79,7 +71,7 @@ class SceneComponent(Component):
         super(SceneComponent, self).update()
         if liveobj_valid(self._scene) and self.is_enabled():
             clip_slots_to_use = self.build_clip_slot_list()
-            for slot_wrapper, clip_slot in zip(self._clip_slots, clip_slots_to_use):
+            for (slot_wrapper, clip_slot) in zip(self._clip_slots, clip_slots_to_use):
                 slot_wrapper.set_clip_slot(clip_slot)
 
         else:
@@ -113,8 +105,8 @@ class SceneComponent(Component):
         track_offset = self._determine_actual_track_offset(tracks)
         clip_slots = self._scene.clip_slots
         for _ in self._clip_slots:
-            while len(tracks) > track_offset:
-                tracks[track_offset].is_visible or track_offset += 1
+            while len(tracks) > track_offset and not tracks[track_offset].is_visible:
+                track_offset += 1
 
             if len(clip_slots) > track_offset:
                 slots_to_use.append(clip_slots[track_offset])
@@ -131,15 +123,13 @@ class SceneComponent(Component):
     def _on_launch_button_pressed(self):
         if is_button_pressed(self._select_button):
             self._do_select_scene(self._scene)
-        else:
-            if liveobj_valid(self._scene):
-                if is_button_pressed(self._duplicate_button):
-                    self._do_duplicate_scene(self._scene)
-                else:
-                    if is_button_pressed(self._delete_button):
-                        self._do_delete_scene(self._scene)
-                    else:
-                        self._do_launch_scene(True)
+        elif liveobj_valid(self._scene):
+            if is_button_pressed(self._duplicate_button):
+                self._do_duplicate_scene(self._scene)
+            elif is_button_pressed(self._delete_button):
+                self._do_delete_scene(self._scene)
+            else:
+                self._do_launch_scene(True)
 
     @launch_button.released
     def launch_button(self, value):
@@ -190,11 +180,11 @@ class SceneComponent(Component):
         if self.launch_button.is_momentary:
             self._scene.set_fire_button_state(value != 0)
             launched = value != 0
-        else:
-            if value != 0:
-                self._scene.fire()
-                launched = True
-            elif launched and self.song.select_on_launch:
+        elif value != 0:
+            self._scene.fire()
+            launched = True
+        if launched:
+            if self.song.select_on_launch:
                 self.song.view.selected_scene = self._scene
 
     @listens("is_triggered")

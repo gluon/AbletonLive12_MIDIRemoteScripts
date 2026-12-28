@@ -1,11 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/_Framework/SessionComponent.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 26304 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range
 from itertools import count
 import Live
 from .CompoundComponent import CompoundComponent
@@ -242,20 +234,20 @@ class SessionComponent(CompoundComponent):
 
     def set_clip_launch_buttons(self, buttons):
         if buttons:
-            for button, (x, y) in buttons.iterbuttons():
+            for (button, (x, y)) in buttons.iterbuttons():
                 scene = self.scene(y)
                 slot = scene.clip_slot(x)
                 slot.set_launch_button(button)
 
         else:
-            for x, y in product(range(self._num_tracks), range(self._num_scenes)):
+            for (x, y) in product(range(self._num_tracks), range(self._num_scenes)):
                 scene = self.scene(y)
                 slot = scene.clip_slot(x)
                 slot.set_launch_button(None)
 
     def set_scene_launch_buttons(self, buttons):
         if buttons:
-            for button, (x, _) in buttons.iterbuttons():
+            for (button, (x, _)) in buttons.iterbuttons():
                 scene = self.scene(x)
                 scene.set_launch_button(button)
 
@@ -360,17 +352,13 @@ class SessionComponent(CompoundComponent):
     def current_tracks(self):
         tracks_to_use = self.tracks_to_use()
         offset = self.track_offset()
-        return tracks_to_use[offset[:offset + self.width()]]
+        return tracks_to_use[offset:offset + self.width()]
 
     def _get_minimal_track_offset(self):
-        if self._is_linked():
-            return SessionComponent._minimal_track_offset
-        return self.track_offset()
+        return SessionComponent._minimal_track_offset if self._is_linked() else self.track_offset()
 
     def _get_minimal_scene_offset(self):
-        if self._is_linked():
-            return SessionComponent._minimal_scene_offset
-        return self.scene_offset()
+        return SessionComponent._minimal_scene_offset if self._is_linked() else self.scene_offset()
 
     def _can_bank_down(self):
         return len(self.song().scenes) > self._get_minimal_scene_offset() + 1
@@ -432,7 +420,7 @@ class SessionComponent(CompoundComponent):
 
     def _reassign_scenes(self):
         scenes = self.song().scenes
-        for index, scene in enumerate(self._scenes):
+        for (index, scene) in enumerate(self._scenes):
             scene_index = self._scene_offset + index
             if len(scenes) > scene_index:
                 scene.set_scene(scenes[scene_index])
@@ -460,14 +448,14 @@ class SessionComponent(CompoundComponent):
 
     def _stop_all_value(self, value):
         if self.is_enabled():
-            if not (value != 0 or self._stop_all_button.is_momentary()):
+            if value != 0 or not self._stop_all_button.is_momentary():
                 self.song().stop_all_clips()
             self._update_stop_all_clips_button()
 
     @subject_slot("value")
     def _on_next_scene_value(self, value):
         if self.is_enabled():
-            if not (value != 0 or self._next_scene_button.is_momentary()):
+            if value != 0 or not self._next_scene_button.is_momentary():
                 selected_scene = self.song().view.selected_scene
                 all_scenes = self.song().scenes
                 if selected_scene != all_scenes[-1]:
@@ -477,7 +465,7 @@ class SessionComponent(CompoundComponent):
     @subject_slot("value")
     def _on_prev_scene_value(self, value):
         if self.is_enabled():
-            if not (value != 0 or self._prev_scene_button.is_momentary()):
+            if value != 0 or not self._prev_scene_button.is_momentary():
                 selected_scene = self.song().view.selected_scene
                 all_scenes = self.song().scenes
                 if selected_scene != all_scenes[0]:
@@ -487,7 +475,7 @@ class SessionComponent(CompoundComponent):
     @subject_slot_group("value")
     def _on_stop_track_value(self, value, button):
         if self.is_enabled():
-            if not (value != 0 or button.is_momentary()):
+            if value != 0 or not button.is_momentary():
                 tracks = self.tracks_to_use()
                 track_index = list(self._stop_track_clip_buttons).index(button) + self.track_offset()
                 if in_range(track_index, 0, len(tracks)):
@@ -520,13 +508,15 @@ class SessionComponent(CompoundComponent):
                     button = self._stop_track_clip_buttons[index]
                     if button != None:
                         value_to_send = None
-                        if track_index < len(tracks_to_use) and tracks_to_use[track_index].clip_slots:
-                            track = tracks_to_use[track_index]
-                            if track.fired_slot_index == -2:
-                                value_to_send = self._stop_clip_triggered_value
-                        elif track.playing_slot_index >= 0:
-                            value_to_send = self._stop_clip_value
-                        elif value_to_send == None:
+                        if track_index < len(tracks_to_use):
+                            if tracks_to_use[track_index].clip_slots:
+                                track = tracks_to_use[track_index]
+                                if track.fired_slot_index == -2:
+                                    value_to_send = self._stop_clip_triggered_value
+                                else:
+                                    if track.playing_slot_index >= 0:
+                                        value_to_send = self._stop_clip_value
+                        if value_to_send == None:
                             button.turn_off()
                         else:
                             if in_range(value_to_send, 0, 128):
@@ -553,22 +543,20 @@ class SessionComponent(CompoundComponent):
         for instance in SessionComponent._linked_session_instances:
             new_track_offset = instance.track_offset() + track_increment
             new_scene_offset = instance.scene_offset() + scene_increment
-            if new_track_offset >= 0:
-                if new_scene_offset >= 0:
-                    if new_track_offset < len(instance.tracks_to_use()) and new_scene_offset < len(scenes):
-                        instances_covering_session += 1
-                        if minimal_track_offset < 0:
-                            minimal_track_offset = new_track_offset
-                        else:
-                            minimal_track_offset = min(minimal_track_offset, new_track_offset)
-                        if minimal_scene_offset < 0:
-                            minimal_scene_offset = new_scene_offset
-                else:
-                    minimal_scene_offset = min(minimal_scene_offset, new_scene_offset)
+            if new_track_offset >= 0 and new_scene_offset >= 0:
+                if new_track_offset < len(instance.tracks_to_use()) and new_scene_offset < len(scenes):
+                    instances_covering_session += 1
+                    if minimal_track_offset < 0:
+                        minimal_track_offset = new_track_offset
+                    else:
+                        minimal_track_offset = min(minimal_track_offset, new_track_offset)
+                    if minimal_scene_offset < 0:
+                        minimal_scene_offset = new_scene_offset
+                    else:
+                        minimal_scene_offset = min(minimal_scene_offset, new_scene_offset)
             else:
                 found_negative_offset = True
                 break
-
         if not found_negative_offset:
             if instances_covering_session > 0:
                 SessionComponent._minimal_track_offset = minimal_track_offset

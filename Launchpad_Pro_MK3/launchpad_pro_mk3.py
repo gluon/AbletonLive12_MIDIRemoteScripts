@@ -1,10 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/Launchpad_Pro_MK3/launchpad_pro_mk3.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 20820 bytes
-from __future__ import absolute_import, print_function, unicode_literals
 from functools import partial
 from ableton.v2.base import const, inject, listens, liveobj_valid
 from ableton.v2.control_surface import Layer
@@ -354,7 +347,7 @@ class Launchpad_Pro_MK3(InstrumentControlMixin, NovationBase):
             self._layout_to_restore = value
             if self._mixer_modes.selected_mode in FADER_MODES:
                 self._mixer_modes.selected_mode = "track_select"
-            elif value in LAYOUT_BYTES_TO_MODE_NAMES_MAP:
+            if value in LAYOUT_BYTES_TO_MODE_NAMES_MAP:
                 self._main_modes.selected_mode = LAYOUT_BYTES_TO_MODE_NAMES_MAP[value]
             else:
                 self._main_modes.selected_mode = "none"

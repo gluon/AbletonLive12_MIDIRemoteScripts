@@ -1,13 +1,13 @@
-# Decompiled with pycdc from Ableton Live 12 (Python 3.11).
-# Some functions may be partial: pycdc cannot fully decompile 3.11 bytecode.
-
-# Source Generated with Decompyle++
-# File: dialog.pyc (Python 3.11)
-
 from ableton.v3.base import listenable_property
 from ableton.v3.control_surface import Component
 from ableton.v3.control_surface.display import Renderable
 
-class DialogComponent(Renderable, Component):
-    pass
-# WARNING: Decompyle incomplete
+class DialogComponent(Component, Renderable):
+    any_dialog_open = listenable_property.managed(False)
+
+    def __init__(self, *a, **k):
+        (super().__init__)(*a, name="Dialog", **k)
+        self.register_slot(self.application, self._on_dialog_opened, "open_dialog_count")
+
+    def _on_dialog_opened(self):
+        self.any_dialog_open = self.application.open_dialog_count > 0

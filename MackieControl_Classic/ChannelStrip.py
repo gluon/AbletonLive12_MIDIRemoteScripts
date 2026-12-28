@@ -1,11 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/MackieControl_Classic/ChannelStrip.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 23069 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range
 from itertools import chain
 from ableton.v2.base import liveobj_valid
 from .MackieControlComponent import *
@@ -126,32 +118,29 @@ class ChannelStrip(MackieControlComponent):
                     else:
                         exclusive = self.control_is_pressed()
                     self._ChannelStrip__toggle_arm_track(exclusive)
-        else:
-            if sw_id in range(SID_SOLO_BASE, SID_SOLO_BASE + NUM_CHANNEL_STRIPS):
-                if sw_id - SID_SOLO_BASE is self._ChannelStrip__strip_index:
-                    if value == BUTTON_PRESSED:
-                        if self.song().exclusive_solo:
-                            exclusive = not self.control_is_pressed()
-                        else:
-                            exclusive = self.control_is_pressed()
-                        self._ChannelStrip__toggle_solo_track(exclusive)
-            else:
-                if sw_id in range(SID_MUTE_BASE, SID_MUTE_BASE + NUM_CHANNEL_STRIPS):
-                    if sw_id - SID_MUTE_BASE is self._ChannelStrip__strip_index:
-                        if value == BUTTON_PRESSED:
-                            self._ChannelStrip__toggle_mute_track()
-                else:
-                    if sw_id in range(SID_SELECT_BASE, SID_SELECT_BASE + NUM_CHANNEL_STRIPS):
-                        if sw_id - SID_SELECT_BASE is self._ChannelStrip__strip_index and value == BUTTON_PRESSED:
-                            self._ChannelStrip__select_track()
-                    elif sw_id in range(SID_VPOD_PUSH_BASE, SID_VPOD_PUSH_BASE + NUM_CHANNEL_STRIPS):
-                        if sw_id - SID_VPOD_PUSH_BASE is self._ChannelStrip__strip_index and value == BUTTON_PRESSED:
-                            self._ChannelStrip__channel_strip_controller.handle_pressed_v_pot(self._ChannelStrip__strip_index, self._ChannelStrip__stack_offset)
-                    elif sw_id in fader_touch_switch_ids and sw_id - SID_FADER_TOUCH_SENSE_BASE is self._ChannelStrip__strip_index and not value == BUTTON_PRESSED:
-                        if value == BUTTON_RELEASED:
-                            touched = value == BUTTON_PRESSED
-                            self.set_is_touched(touched)
-                            self._ChannelStrip__channel_strip_controller.handle_fader_touch(self._ChannelStrip__strip_index, self._ChannelStrip__stack_offset, touched)
+        elif sw_id in range(SID_SOLO_BASE, SID_SOLO_BASE + NUM_CHANNEL_STRIPS):
+            if sw_id - SID_SOLO_BASE is self._ChannelStrip__strip_index:
+                if value == BUTTON_PRESSED:
+                    if self.song().exclusive_solo:
+                        exclusive = not self.control_is_pressed()
+                    else:
+                        exclusive = self.control_is_pressed()
+                    self._ChannelStrip__toggle_solo_track(exclusive)
+        elif sw_id in range(SID_MUTE_BASE, SID_MUTE_BASE + NUM_CHANNEL_STRIPS):
+            if sw_id - SID_MUTE_BASE is self._ChannelStrip__strip_index:
+                if value == BUTTON_PRESSED:
+                    self._ChannelStrip__toggle_mute_track()
+        elif sw_id in range(SID_SELECT_BASE, SID_SELECT_BASE + NUM_CHANNEL_STRIPS):
+            if sw_id - SID_SELECT_BASE is self._ChannelStrip__strip_index and value == BUTTON_PRESSED:
+                self._ChannelStrip__select_track()
+        elif sw_id in range(SID_VPOD_PUSH_BASE, SID_VPOD_PUSH_BASE + NUM_CHANNEL_STRIPS):
+            if sw_id - SID_VPOD_PUSH_BASE is self._ChannelStrip__strip_index and value == BUTTON_PRESSED:
+                self._ChannelStrip__channel_strip_controller.handle_pressed_v_pot(self._ChannelStrip__strip_index, self._ChannelStrip__stack_offset)
+        elif sw_id in fader_touch_switch_ids and sw_id - SID_FADER_TOUCH_SENSE_BASE is self._ChannelStrip__strip_index:
+            if value == BUTTON_PRESSED or value == BUTTON_RELEASED:
+                touched = value == BUTTON_PRESSED
+                self.set_is_touched(touched)
+                self._ChannelStrip__channel_strip_controller.handle_fader_touch(self._ChannelStrip__strip_index, self._ChannelStrip__stack_offset, touched)
 
     def handle_vpot_rotation(self, strip_index, cc_value):
         if strip_index is self._ChannelStrip__strip_index:
@@ -160,28 +149,26 @@ class ChannelStrip(MackieControlComponent):
     def refresh_state(self):
         if not self._ChannelStrip__within_track_added_or_deleted:
             self._ChannelStrip__update_track_is_selected_led()
-        else:
-            self._ChannelStrip__update_solo_led()
-            self._ChannelStrip__update_mute_led()
-            self._ChannelStrip__update_arm_led()
-            if not self._ChannelStrip__within_destroy:
-                if self._ChannelStrip__assigned_track != None:
-                    self._ChannelStrip__send_meter_mode()
-                    self._ChannelStrip__last_meter_value = -1
-            self._ChannelStrip__assigned_track or self.reset_fader()
+        self._ChannelStrip__update_solo_led()
+        self._ChannelStrip__update_mute_led()
+        self._ChannelStrip__update_arm_led()
+        if not self._ChannelStrip__within_destroy:
+            if self._ChannelStrip__assigned_track != None:
+                self._ChannelStrip__send_meter_mode()
+                self._ChannelStrip__last_meter_value = -1
+        if not self._ChannelStrip__assigned_track:
+            self.reset_fader()
             self.unlight_vpot_leds()
 
     def on_update_display_timer(self):
-        if self.main_script().is_pro_version:
-            if not self._ChannelStrip__meters_enabled or self._ChannelStrip__channel_strip_controller.assignment_mode() == CSM_VOLPAN:
-                if self._ChannelStrip__assigned_track:
-                    if self._ChannelStrip__assigned_track.can_be_armed and self._ChannelStrip__assigned_track.arm:
-                        meter_value = self._ChannelStrip__assigned_track.input_meter_level
-                    else:
-                        meter_value = self._ChannelStrip__assigned_track.output_meter_level
+        if not self.main_script().is_pro_version or (self._ChannelStrip__meters_enabled and self._ChannelStrip__channel_strip_controller.assignment_mode() == CSM_VOLPAN):
+            if self._ChannelStrip__assigned_track:
+                if self._ChannelStrip__assigned_track.can_be_armed and self._ChannelStrip__assigned_track.arm:
+                    meter_value = self._ChannelStrip__assigned_track.input_meter_level
                 else:
-                    meter_value = 0.0
-        else:
+                    meter_value = self._ChannelStrip__assigned_track.output_meter_level
+            else:
+                meter_value = 0.0
             meter_byte = int(meter_value * 12.0) + (self._ChannelStrip__strip_index << 4)
             if self._ChannelStrip__last_meter_value != meter_value or meter_value != 0.0:
                 self._ChannelStrip__last_meter_value = meter_value
@@ -219,12 +206,14 @@ class ChannelStrip(MackieControlComponent):
     def __assigned_track_index(self):
         index = 0
         for t in chain(self.song().visible_tracks, self.song().return_tracks):
-            if t == self._ChannelStrip__assigned_track:
+            if t == self.__assigned_track:
                 return index
-            index += 1
-
-        if self._ChannelStrip__assigned_track:
+            else:
+                index += 1
+                continue
+        if self.__assigned_track:
             pass
+        return None
 
     def __add_listeners(self):
         if self._ChannelStrip__assigned_track:
@@ -256,15 +245,14 @@ class ChannelStrip(MackieControlComponent):
         off_mode = 0
         if self._ChannelStrip__meters_enabled:
             on_mode = on_mode | 2
+        if self._ChannelStrip__assigned_track:
+            mode = on_mode
         else:
-            if self._ChannelStrip__assigned_track:
-                mode = on_mode
-            else:
-                mode = off_mode
-            if self.main_script().is_extension():
-                device_type = SYSEX_DEVICE_TYPE_XT
-            else:
-                device_type = SYSEX_DEVICE_TYPE
+            mode = off_mode
+        if self.main_script().is_extension():
+            device_type = SYSEX_DEVICE_TYPE_XT
+        else:
+            device_type = SYSEX_DEVICE_TYPE
         self.send_midi((
          240, 0, 0, 102, device_type, 32, self._ChannelStrip__strip_index, mode, 247))
 

@@ -1,10 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/KeyLab_Essential_mk3/display.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 6208 bytes
-from __future__ import absolute_import, print_function, unicode_literals
 from dataclasses import dataclass
 from enum import Enum
 from functools import partial
@@ -88,29 +81,27 @@ def create_root_view() -> view.View[Optional[Content]]:
          Icon(IconType.ARM, IconState.FRAMED if is_track_armed(state.target_track.target_track) else IconState.UNFRAMED),
          Icon(view_based_content(IconType.LEFT_ARROW, IconType.UP_ARROW)),
          Icon(view_based_content(IconType.RIGHT_ARROW, IconType.DOWN_ARROW)))),
-          popup=(None if state.continuous_control_modes.previous_mode is None and not state.device_bank_navigation.has_changed_bank_index else (("Device control", "Page 1" if state.device_bank_navigation.bank_index == 0 else "Page 2") if state.continuous_control_modes.selected_mode == "device" else (
+          popup=None if (state.continuous_control_modes.previous_mode is None) and not (state.device_bank_navigation.has_changed_bank_index) else (("Device control", "Page 1" if state.device_bank_navigation.bank_index == 0 else "Page 2") if state.continuous_control_modes.selected_mode == "device" else (
          "Tracks control",
-         "Page 1" if state.mixer_session_ring.offset[0] == 0 else "Page 2"))))
+         "Page 1" if state.mixer_session_ring.offset[0] == 0 else "Page 2")))
 
     return view.CompoundView(view.DisconnectedView(), view.NotificationView(lambda _, content: content), main_view)
 
 
 def view_based_content(session_content, arrangement_content):
-    if is_arrangement_view_active():
-        return arrangement_content
-    return session_content
+    return arrangement_content if is_arrangement_view_active() else session_content
 
 
 def protocol(elements):
 
-    def display(content):
+    def display(content: Content):
         if content:
             display_primary_content(content.primary, content.primary_icon)
             display_frame(content.frame)
             display_popup(content.popup)
             display_parameters(content.parameters)
 
-    def display_primary_content(text, icon):
+    def display_primary_content(text: Lines, icon: IconType):
         if text:
             with elements.display_full_screen_command.deferring_send():
                 elements.display_line_1.display_message(text[0])
@@ -118,19 +109,19 @@ def protocol(elements):
                 elements.display_full_screen_command.send_value(screen_id=(26 if icon.value else 18),
                   line3=(icon.value))
 
-    def display_frame(frame):
+    def display_frame(frame: Optional[Frame]):
         if frame:
             elements.display_header_command.send_value(Text(frame.header).as_ascii())
             (elements.display_footer_command.send_value)(*frame.footer)
 
-    def display_popup(popup):
+    def display_popup(popup: Optional[Popup]):
         if popup:
-            line1, line2 = (popup, None) if isinstance(popup, str) else popup
+            (line1, line2) = (popup, None) if isinstance(popup, str) else popup
             elements.display_popup_command.send_value(line1=(Text(line1).as_ascii()),
               line2=(Text(line2).as_ascii() if line2 else None))
 
-    def display_parameters(parameters):
-        for command, parameter in list(list(zip(elements.display_parameter_commands, parameters))):
+    def display_parameters(parameters: Tuple[(Lines, ...)]):
+        for (command, parameter) in list(list(zip(elements.display_parameter_commands, parameters))):
             if parameter:
                 command.send_value(32, Line1Text(parameter[0]).as_ascii(), Line2Text(parameter[1]).as_ascii())
             else:

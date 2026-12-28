@@ -1,11 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/FireOne/FireOne.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 14469 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import object, range, str
 import Live, MidiRemoteScript
 from ableton.v2.base import move_current_song_time
 NOTE_OFF_STATUS = 128
@@ -22,7 +14,7 @@ PLAY_NOTE = 94
 REC_NOTE = 95
 SHIFT_NOTE = 70
 FIRE_ONE_TRANSPORT = [
- RWD_NOTE, FFWD_NOTE, STOP_NOTE, PLAY_NOTE, REC_NOTE]
+ RWD_NOTE,FFWD_NOTE,STOP_NOTE,PLAY_NOTE,REC_NOTE]
 FIRE_ONE_F_KEYS = list(range(54, 64))
 FIRE_ONE_CHANNEL = 0
 
@@ -113,14 +105,12 @@ class FireOne(object):
             value = midi_bytes[2]
             if midi_bytes[0] & 240 == NOTE_OFF_STATUS:
                 value = 0
-            elif cc_or_note is SHIFT_NOTE:
+            if cc_or_note is SHIFT_NOTE:
                 self._FireOne__shift_pressed = value != 0
-            else:
-                if cc_or_note in FIRE_ONE_TRANSPORT:
-                    self._FireOne__transport_message(cc_or_note, value)
-                else:
-                    if cc_or_note in FIRE_ONE_F_KEYS:
-                        self._FireOne__f_key_message(cc_or_note, value)
+            elif cc_or_note in FIRE_ONE_TRANSPORT:
+                self._FireOne__transport_message(cc_or_note, value)
+            elif cc_or_note in FIRE_ONE_F_KEYS:
+                self._FireOne__f_key_message(cc_or_note, value)
 
     def __playing_status_changed(self):
         status = NOTE_OFF_STATUS
@@ -145,18 +135,47 @@ class FireOne(object):
     def __tracks_changed(self):
         self.request_rebuild_midi_map()
 
-    def __transport_messageParse error at or near `COME_FROM' instruction at offset 300_0
+    def __transport_message(self, note, value):
+        if note is PLAY_NOTE and value != 0:
+            if self._FireOne__shift_pressed:
+                self.song().continue_playing()
+            else:
+                self.song().is_playing = True
+        elif note is STOP_NOTE and value != 0:
+            self.song().is_playing = False
+        elif note is REC_NOTE and value != 0:
+            self.song().record_mode = not self.song().record_mode
+        elif note is FFWD_NOTE:
+            if value != 0 and not self._FireOne__rwd_pressed:
+                if self._FireOne__shift_pressed:
+                    self.song().jump_by(1)
+                else:
+                    self.song().jump_by(self.song().signature_denominator)
+                    self._FireOne__ffwd_pressed = True
+                    self._FireOne__spooling_counter = 0
+            elif value == 0:
+                self._FireOne__ffwd_pressed = False
+        elif note is RWD_NOTE:
+            if value != 0 and not self._FireOne__ffwd_pressed:
+                if self._FireOne__shift_pressed:
+                    self.song().jump_by(-1)
+                else:
+                    self.song().jump_by(-1 * self.song().signature_denominator)
+                    self._FireOne__rwd_pressed = True
+                    self._FireOne__spooling_counter = 0
+            elif value == 0:
+                self._FireOne__rwd_pressed = False
 
     def __jog_dial_message(self, cc_no, cc_value):
         moved_forward = cc_value in range(1, 64)
-        if (self._FireOne__shift_pressed or self.application().view.is_view_visible)("Session"):
-            index = list(self.song().scenes).index(self.song().view.selected_scene)
-            if moved_forward:
-                if index < len(self.song().scenes) - 1:
-                    index = index + 1
-                else:
-                    if index > 0:
-                        index = index - 1
+        if not self._FireOne__shift_pressed:
+            if self.application().view.is_view_visible("Session"):
+                index = list(self.song().scenes).index(self.song().view.selected_scene)
+                if moved_forward:
+                    if index < len(self.song().scenes) - 1:
+                        index = index + 1
+                elif index > 0:
+                    index = index - 1
                 self.song().view.selected_scene = self.song().scenes[index]
             else:
                 value = cc_value

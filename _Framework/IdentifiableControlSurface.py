@@ -1,11 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/_Framework/IdentifiableControlSurface.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 2662 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import str
 from . import Task
 from .ControlSurface import ControlSurface
 SYSEX_IDENTITY_REQUEST = (240, 126, 0, 6, 1, 247)
@@ -27,13 +19,25 @@ class IdentifiableControlSurface(ControlSurface):
     def port_settings_changed(self):
         self._request_task.restart()
 
-    def handle_sysexParse error at or near `POP_TOP' instruction at offset 106
+    def handle_sysex(self, midi_bytes):
+        if self._is_identity_response(midi_bytes):
+            product_id_bytes = self._extract_product_id_bytes(midi_bytes)
+            if product_id_bytes == self._product_id_bytes:
+                self._request_task.kill()
+                if self._identity_response_pending:
+                    self.on_identified()
+                    self._identity_response_pending = False
+            else:
+                self.log_message("MIDI device responded with wrong product id (%s != %s)." % (
+                 str(self._product_id_bytes), str(product_id_bytes)))
+        else:
+            super(IdentifiableControlSurface, self).handle_sysex(midi_bytes)
 
     def _is_identity_response(self, midi_bytes):
-        return midi_bytes[3[:5]] == (6, 2)
+        return midi_bytes[3:5] == (6, 2)
 
     def _extract_product_id_bytes(self, midi_bytes):
-        return midi_bytes[5[:5 + len(self._product_id_bytes)]]
+        return midi_bytes[5:5 + len(self._product_id_bytes)]
 
     def _send_identity_request(self):
         self._identity_response_pending = True

@@ -1,10 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/Blackstar_Live_Logic/time_display.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 3007 bytes
-from __future__ import absolute_import, print_function, unicode_literals
 from past.utils import old_div
 import math
 from ableton.v2.base import clamp, const, depends, listens, task
@@ -24,7 +17,7 @@ def truncate_to_n_least_significant_digits(num, n):
         divisor = pow(10, i)
         digits.append(old_div(num_up_to_digit_n - num_up_to_digit_n_minus_one, divisor))
 
-    return digits[None[None:-1]]
+    return digits[::-1]
 
 
 class TimeDisplayElement(NotifyingControlElement):
@@ -73,9 +66,8 @@ class TimeDisplayControl(Control):
                     num_digits = num_beat_digits
                 if not display_bars:
                     dots = (0, )
+                elif num_beat_digits >= 2:
+                    dots = (1, )
                 else:
-                    if num_beat_digits >= 2:
-                        dots = (1, )
-                    else:
-                        dots = (2, )
+                    dots = (2, )
                 self._control_element.display_time(digits, NUM_DIGITS_TO_BYTE[num_digits], dots)

@@ -1,10 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/_Framework/TransportComponent.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 9732 bytes
-from __future__ import absolute_import, division, print_function, unicode_literals
 from past.utils import old_div
 from functools import partial
 import Live
@@ -173,7 +166,7 @@ class TransportComponent(CompoundComponent):
     @subject_slot("value")
     def _tap_tempo_value(self, value):
         if self.is_enabled():
-            if not (value or self._tap_tempo_button.is_momentary()):
+            if value or not self._tap_tempo_button.is_momentary():
                 if not self._end_undo_step_task.is_running:
                     self.song().begin_undo_step()
                 self._end_undo_step_task.restart()

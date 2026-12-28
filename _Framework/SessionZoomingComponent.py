@@ -1,11 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/_Framework/SessionZoomingComponent.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 14612 bytes
-from __future__ import absolute_import, division, print_function, unicode_literals
-from builtins import range
 from past.utils import old_div
 from .CompoundComponent import CompoundComponent
 from .ScrollComponent import ScrollComponent
@@ -129,17 +121,17 @@ class SessionZoomingComponent(CompoundComponent):
                                             if scene in range(len(scenes)):
                                                 if slots_registry[scene] == None:
                                                     slots_registry[scene] = scenes[scene].clip_slots
-                                            slot = slots_registry[scene][track] if len(slots_registry[scene]) > track else None
-                                            if slot != None and slot.has_clip and slot.clip.is_playing:
-                                                value_to_send = self._playing_value
-                                                playing = True
-                                                break
-
+                                                slot = slots_registry[scene][track] if len(slots_registry[scene]) > track else None
+                                                if slot != None:
+                                                    if slot.has_clip:
+                                                        if slot.clip.is_playing:
+                                                            value_to_send = self._playing_value
+                                                            playing = True
+                                                            break
                                     if playing:
                                         break
-
-                        if in_range(value_to_send, 0, 128):
-                            self._buttons.send_value(x, y, value_to_send)
+                    if in_range(value_to_send, 0, 128):
+                        self._buttons.send_value(x, y, value_to_send)
                     else:
                         self._buttons.set_light(x, y, value_to_send)
 
@@ -156,24 +148,21 @@ class SessionZoomingComponent(CompoundComponent):
 
     @subject_slot("value")
     def _on_matrix_value(self, value, x, y, is_momentary):
-        if self.is_enabled():
-            if not (value != 0 or is_momentary):
-                track_offset = x * self._session.width()
-                scene_offset = (y + self._scene_bank_index * self._buttons.height()) * self._session.height()
-                if track_offset in range(len(self._session.tracks_to_use())):
-                    if scene_offset in range(len(self.song().scenes)):
-                        self._session.set_offsets(track_offset, scene_offset)
+        if self.is_enabled() and (value != 0 or not is_momentary):
+            track_offset = x * self._session.width()
+            scene_offset = (y + self._scene_bank_index * self._buttons.height()) * self._session.height()
+            if track_offset in range(len(self._session.tracks_to_use())):
+                if scene_offset in range(len(self.song().scenes)):
+                    self._session.set_offsets(track_offset, scene_offset)
 
     @subject_slot_group("value")
     def _on_scene_bank_value(self, value, sender):
-        if self.is_enabled():
-            if self._buttons:
-                if not (value != 0 or sender.is_momentary()):
-                    button_offset = list(self._scene_bank_buttons).index(sender)
-                    scene_offset = button_offset * self._buttons.height() * self._session.height()
-                    if scene_offset in range(len(self.song().scenes)):
-                        self._scene_bank_index = button_offset
-                        self.update()
+        if self.is_enabled() and self._buttons and (value != 0 or not sender.is_momentary()):
+            button_offset = list(self._scene_bank_buttons).index(sender)
+            scene_offset = button_offset * self._buttons.height() * self._session.height()
+            if scene_offset in range(len(self.song().scenes)):
+                self._scene_bank_index = button_offset
+                self.update()
 
     def _can_scroll_up(self):
         return self._session._can_bank_up()

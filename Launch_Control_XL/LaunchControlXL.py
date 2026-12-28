@@ -1,25 +1,16 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/Launch_Control_XL/LaunchControlXL.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 9674 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import chr, map, range
 from functools import partial
 from itertools import chain
 import Live
 from _Framework import Task
-import _Framework.ButtonMatrixElement as ButtonMatrixElement
-import _Framework.EncoderElement as EncoderElement
-import _Framework.IdentifiableControlSurface as IdentifiableControlSurface
+from _Framework.ButtonMatrixElement import ButtonMatrixElement as ButtonMatrixElement
+from _Framework.EncoderElement import EncoderElement as EncoderElement
+from _Framework.IdentifiableControlSurface import IdentifiableControlSurface as IdentifiableControlSurface
 from _Framework.InputControlElement import MIDI_CC_TYPE, MIDI_NOTE_TYPE
-import _Framework.Layer as Layer
-from _Framework.ModesComponent import AddLayerMode, ModeButtonBehaviour, ModesComponent
-import _Framework.SessionComponent as SessionComponent
-import _Framework.SliderElement as SliderElement
+from _Framework.Layer import Layer as Layer
+from _Framework.ModesComponent import AddLayerMode, ModesComponent
+from _Framework.SessionComponent import SessionComponent as SessionComponent
+from _Framework.SliderElement import SliderElement as SliderElement
 from _Framework.SubjectSlot import subject_slot
-from _Framework.Util import nop
 from .ButtonElement import ButtonElement
 from .DeviceComponent import DeviceComponent, DeviceModeComponent
 from .MixerComponent import MixerComponent
@@ -32,7 +23,7 @@ LIVE_TEMPLATE_SYSEX = PREFIX_TEMPLATE_SYSEX + (LIVE_CHANNEL, 247)
 class LaunchControlXL(IdentifiableControlSurface):
 
     def __init__(self, c_instance, *a, **k):
-        (super(LaunchControlXL, self).__init__)(a, c_instance=c_instance, product_id_bytes=(0, 32, 41, 97), **k)
+        (super(LaunchControlXL, self).__init__)(*a, c_instance=c_instance, product_id_bytes=(0, 32, 41, 97), **k)
         self._biled_skin = make_biled_skin()
         self._default_skin = make_default_skin()
         with self.component_guard():
@@ -93,12 +84,12 @@ class LaunchControlXL(IdentifiableControlSurface):
          make_button_list(chain(range(73, 77), range(89, 93)), "Track_State_%d")])
         self._send_encoder_lights = ButtonMatrixElement(rows=[
          make_button_list([
-          13, 29, 45, 61, 77, 93, 109, 125], "Top_Send_Encoder_Light_%d"),
+          13,29,45,61,77,93,109,125], "Top_Send_Encoder_Light_%d"),
          make_button_list([
-          14, 30, 46, 62, 78, 94, 110, 126], "Bottom_Send_Encoder_Light_%d")])
+          14,30,46,62,78,94,110,126], "Bottom_Send_Encoder_Light_%d")])
         self._pan_device_encoder_lights = ButtonMatrixElement(rows=[
          make_button_list([
-          15, 31, 47, 63, 79, 95, 111, 127], "Pan_Device_Encoder_Light_%d")])
+          15,31,47,63,79,95,111,127], "Pan_Device_Encoder_Light_%d")])
 
     def _create_mixer(self):
         mixer = MixerComponent(NUM_TRACKS, is_enabled=True, auto_name=True)
@@ -168,8 +159,9 @@ class LaunchControlXL(IdentifiableControlSurface):
                 self.show_message("Controlling Send %s" % send_name1)
 
     def _show_controlled_tracks_message(self, session):
-        start = session.track_offset() + 1
+        start = session.track_offset()
         end = min(start + 8, len(session.tracks_to_use()))
+        start += 1
         if start < end:
             self.show_message("Controlling Track %d to %d" % (start, end))
         else:
@@ -180,11 +172,13 @@ class LaunchControlXL(IdentifiableControlSurface):
         self._initialize_task.restart()
 
     def handle_sysex(self, midi_bytes):
-        if midi_bytes[None[:7]] == PREFIX_TEMPLATE_SYSEX:
+        if midi_bytes[:7] == PREFIX_TEMPLATE_SYSEX:
             if midi_bytes[7] == LIVE_CHANNEL:
                 if self._initialize_task.is_running:
                     self._create_components()
                 else:
                     self.update()
+            self._c_instance.reset_input_history()
+            return
         else:
             super(LaunchControlXL, self).handle_sysex(midi_bytes)

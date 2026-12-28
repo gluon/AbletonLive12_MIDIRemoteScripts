@@ -1,10 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/Push2/track_selection.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 12771 bytes
-from __future__ import absolute_import, print_function, unicode_literals
 from functools import partial
 import Live
 from ableton.v2.base import EventObject, ObservablePropertyAlias, const, depends, flatten, listenable_property, listens, listens_group, liveobj_changed, liveobj_valid, nop, old_hasattr
@@ -104,9 +97,7 @@ class SelectedMixerTrackProvider(EventObject):
 
     def _get_selected_chain_or_track(self):
         selected_chain = self._view.selected_chain
-        if selected_chain:
-            return selected_chain
-        return self._view.selected_track
+        return selected_chain if selected_chain else self._view.selected_track
 
 
 class SessionRingTrackProvider(SessionRingComponent, ItemProvider):
@@ -114,7 +105,7 @@ class SessionRingTrackProvider(SessionRingComponent, ItemProvider):
     @depends(set_session_highlight=(const(nop)))
     def __init__(self, set_session_highlight=nop, *a, **k):
         self._decorator_factory = TrackDecoratorFactory()
-        (super(SessionRingTrackProvider, self).__init__)(a, set_session_highlight=partial(set_session_highlight, include_rack_chains=True), tracks_to_use=self._decorated_tracks_to_use, **k)
+        (super(SessionRingTrackProvider, self).__init__)(*a, set_session_highlight=partial(set_session_highlight, include_rack_chains=True), tracks_to_use=self._decorated_tracks_to_use, **k)
         self._artificially_selected_item = None
         self._selected_item_when_item_artificially_selected = None
         self._update_listeners()

@@ -1,19 +1,11 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/MiniLab_mkII/MiniLabMk2.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 4122 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range
 from functools import partial
 from _Framework import Task
-import _Framework.ButtonMatrixElement as ButtonMatrixElement
-import _Framework.Layer as Layer
+from _Framework.ButtonMatrixElement import ButtonMatrixElement as ButtonMatrixElement
+from _Framework.Layer import Layer as Layer
 from _Framework.SubjectSlot import subject_slot
-import _Framework.SysexValueControl as SysexValueControl
+from _Framework.SysexValueControl import SysexValueControl as SysexValueControl
 from _Arturia.ArturiaControlSurface import COLOR_PROPERTY, LIVE_MODE_MSG_HEAD, LOAD_MEMORY_COMMAND, MEMORY_SLOT_PROPERTY, OFF_VALUE, SETUP_MSG_PREFIX, SETUP_MSG_SUFFIX, STORE_IN_MEMORY_COMMAND, WORKING_MEMORY_ID, WRITE_COMMAND, split_list
-import MiniLab.MiniLab as MiniLab
+from MiniLab.MiniLab import MiniLab as MiniLab
 from .HardwareSettingsComponent import HardwareSettingsComponent
 from .SessionComponent import SessionComponent
 ANALOG_LAB_MEMORY_SLOT_ID = 1

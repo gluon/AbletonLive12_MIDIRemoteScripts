@@ -1,20 +1,12 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/Launchpad_Pro/Launchpad_Pro.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 48219 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range, str
 from functools import partial
 import Live
-import _Framework.ButtonMatrixElement as ButtonMatrixElement
-import _Framework.ComboElement as ComboElement
+from _Framework.ButtonMatrixElement import ButtonMatrixElement as ButtonMatrixElement
+from _Framework.ComboElement import ComboElement as ComboElement
 from _Framework.ControlSurface import OptimizedControlSurface
 from _Framework.Dependency import inject
-import _Framework.IdentifiableControlSurface as IdentifiableControlSurface
+from _Framework.IdentifiableControlSurface import IdentifiableControlSurface as IdentifiableControlSurface
 from _Framework.InputControlElement import MIDI_CC_TYPE, MIDI_NOTE_TYPE
-import _Framework.Layer as Layer
+from _Framework.Layer import Layer as Layer
 from _Framework.ModesComponent import AddLayerMode, LayerMode, ModesComponent, ReenterBehaviour
 from _Framework.SubjectSlot import subject_slot
 from _Framework.Util import const
@@ -123,10 +115,10 @@ class MidiMap(SpecialMidiMap):
          "Arrow_Left_Button",
          "Arrow_Right_Button"]
         arrow_button_states = {
-         'Pressed': '"DefaultButton.On"', 
-         'Enabled': '"DefaultButton.Off"', 
-         True: '"DefaultButton.On"', 
-         False: '"DefaultButton.Disabled"'}
+          'Pressed': "DefaultButton.On",
+          'Enabled': "DefaultButton.Off",
+          True: "DefaultButton.On",
+          False: "DefaultButton.Disabled"}
         for index, val in enumerate(self._arrow_button_names):
             self.add_button(val,
               0, (index + 91), MIDI_CC_TYPE, default_states=arrow_button_states)
@@ -157,12 +149,12 @@ class MidiMap(SpecialMidiMap):
           color_slaves=True)
         self.add_matrix("Scene_Launch_Button_Matrix", make_button, 0, [
          [identifier for identifier in range(89, 18, -10)]], MIDI_CC_TYPE)
-        self["Scene_Stop_Button_Matrix"] = self["Scene_Launch_Button_Matrix"].submatrix[(
-         None[:7], None[:None])]
+        self["Scene_Stop_Button_Matrix"] = self["Scene_Launch_Button_Matrix"].submatrix[
+         :7, :]
         self["Scene_Stop_Button_Matrix"].name = "Scene_Stop_Button_Matrix"
         self["Stop_All_Clips_Button"] = self["Scene_Launch_Button_Matrix_Raw"][0][7]
         self.add_matrix("Main_Button_Matrix", make_button, 0, [[identifier for identifier in range(start, start + NUM_TRACKS)] for start in range(81, 10, -10)], MIDI_NOTE_TYPE)
-        self["Mixer_Button_Matrix"] = self["Main_Button_Matrix"].submatrix[(None[:None], 7[:None])]
+        self["Mixer_Button_Matrix"] = self["Main_Button_Matrix"].submatrix[:, 7:]
         self["Mixer_Button_Matrix"].name = "Mixer_Button_Matrix"
         matrix_rows_with_session_button_raw = [[self.with_session_button(self["Main_Button_Matrix_Raw"][row][column]) for column in range(8)] for row in range(8)]
         self["Main_Button_Matrix_With_Session_Button"] = ButtonMatrixElement(rows=matrix_rows_with_session_button_raw,
@@ -201,7 +193,7 @@ class MidiMap(SpecialMidiMap):
           name="Drum_Button_Matrix")
         self.add_matrix("Slider_Button_Matrix", make_slider, 0, [
          [identifier for identifier in range(21, 29)]], MIDI_CC_TYPE)
-        for index, slider in enumerate(self["Slider_Button_Matrix_Raw"][0]):
+        for (index, slider) in enumerate(self["Slider_Button_Matrix_Raw"][0]):
             slider.set_index(index)
 
         self.create_user_mode_controls()
@@ -235,13 +227,13 @@ class Launchpad_Pro(IdentifiableControlSurface, OptimizedControlSurface):
 
     def __init__(self, c_instance, *a, **k):
         product_id_bytes = consts.MANUFACTURER_ID + consts.DEVICE_CODE
-        (super(Launchpad_Pro, self).__init__)(a, c_instance=c_instance, product_id_bytes=product_id_bytes, **k)
+        (super(Launchpad_Pro, self).__init__)(*a, c_instance=c_instance, product_id_bytes=product_id_bytes, **k)
         self._challenge = Live.Application.get_random_int(0, 400000000) & 2139062143
         with self.component_guard():
             self._skin = make_default_skin()
             with inject(skin=(const(self._skin))).everywhere():
                 self._midimap = MidiMap()
-            self._target_track_component = TargetTrackComponent(name="Target_Track")
+            self._target_track_component = TargetTrackComponent(name='Target_Track')
             self._create_background()
             self._create_global_component()
             self._last_sent_mode_byte = None
@@ -685,13 +677,26 @@ class Launchpad_Pro(IdentifiableControlSurface, OptimizedControlSurface):
     def _on_drum_group_changed(self):
         if self._note_modes.selected_mode == "drum_mode":
             self._drum_group.set_drum_group_device(self._drum_group_finder.drum_group)
-        elif self._modes.selected_mode == "note_mode":
+        if self._modes.selected_mode == "note_mode":
             self._select_note_mode()
         else:
             self.release_controlled_track()
         self._update_note_mode_button(self._drum_group_finder.drum_group is not None)
 
-    def _select_note_modeParse error at or near `JUMP_FORWARD' instruction at offset 78
+    def _select_note_mode(self):
+        track = self._target_track_component.target_track
+        drum_device = self._drum_group_finder.drum_group
+        if track is None or track.is_foldable or track in self.song().return_tracks or track == self.song().master_track or track.is_frozen or track.has_audio_input:
+            self._note_modes.selected_mode = "audio_mode"
+        elif drum_device:
+            self._note_modes.selected_mode = "drum_mode"
+        else:
+            self._note_modes.selected_mode = "chromatic_mode"
+        self._modes.update()
+        if self._note_modes.selected_mode == "audio_mode":
+            self.release_controlled_track()
+        else:
+            self.set_controlled_track(self._target_track_component.target_track)
 
     def _select_target_track(self):
         track = self._target_track_component.target_track
@@ -803,7 +808,7 @@ class Launchpad_Pro(IdentifiableControlSurface, OptimizedControlSurface):
         self.update()
 
     def _is_challenge_response(self, midi_bytes):
-        return len(midi_bytes) == 10 and midi_bytes[None[:7]] == consts.SYSEX_STANDARD_PREFIX + consts.SYSEX_CHALLENGE_RESPONSE_BYTE
+        return len(midi_bytes) == 10 and midi_bytes[:7] == consts.SYSEX_STANDARD_PREFIX + consts.SYSEX_CHALLENGE_RESPONSE_BYTE
 
     def _is_response_valid(self, midi_bytes):
         response = int(midi_bytes[7])
@@ -815,13 +820,11 @@ class Launchpad_Pro(IdentifiableControlSurface, OptimizedControlSurface):
             pass
         elif self._is_challenge_response(midi_bytes) and self._is_response_valid(midi_bytes):
             self._on_handshake_successful()
+        elif midi_bytes[6] == consts.SYSEX_STATUS_BYTE_LAYOUT and midi_bytes[7] == consts.NOTE_LAYOUT_SYSEX_BYTE[0]:
+            self._update_hardware()
+        elif midi_bytes[6] in (
+         consts.SYSEX_STATUS_BYTE_MODE,
+         consts.SYSEX_STATUS_BYTE_LAYOUT):
+            pass
         else:
-            if midi_bytes[6] == consts.SYSEX_STATUS_BYTE_LAYOUT and midi_bytes[7] == consts.NOTE_LAYOUT_SYSEX_BYTE[0]:
-                self._update_hardware()
-            else:
-                if midi_bytes[6] in (
-                 consts.SYSEX_STATUS_BYTE_MODE,
-                 consts.SYSEX_STATUS_BYTE_LAYOUT):
-                    pass
-                else:
-                    super(Launchpad_Pro, self).handle_sysex(midi_bytes)
+            super(Launchpad_Pro, self).handle_sysex(midi_bytes)

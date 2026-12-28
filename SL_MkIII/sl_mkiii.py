@@ -1,16 +1,9 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/SL_MkIII/sl_mkiii.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 28976 bytes
-from __future__ import absolute_import, print_function, unicode_literals
 from contextlib import contextmanager
 from functools import partial
 import Live
 from ableton.v2.base import const, inject, listens
 from ableton.v2.control_surface import MIDI_CC_TYPE, BankingInfo, DeviceBankRegistry, DeviceDecoratorFactory, IdentifiableControlSurface, Layer, PercussionInstrumentFinder
-from ableton.v2.control_surface.components import AutoArmComponent, BackgroundComponent, ClipActionsComponent, RightAlignTracksTrackAssigner, SessionRecordingComponent, SessionRingComponent
+from ableton.v2.control_surface.components import AutoArmComponent, BackgroundComponent, RightAlignTracksTrackAssigner, SessionRecordingComponent, SessionRingComponent
 from ableton.v2.control_surface.default_bank_definitions import BANK_DEFINITIONS
 from ableton.v2.control_surface.mode import AddLayerMode, LayerMode, ModesComponent, NullModes, ReenterBehaviour, SetAttributeMode
 from novation.colors import CLIP_COLOR_TABLE, RGB_COLOR_TABLE, Rgb
@@ -39,7 +32,7 @@ class SLMkIII(IdentifiableControlSurface):
     _sysex_message_cache = MidiMessageCache()
 
     def __init__(self, *a, **k):
-        (super().__init__)(a, product_id_bytes=sysex.NOVATION_MANUFACTURER_ID + sysex.DEVICE_FAMILY_CODE + sysex.DEVICE_FAMILY_MEMBER_CODE, **k)
+        (super().__init__)(*a, product_id_bytes=sysex.NOVATION_MANUFACTURER_ID + sysex.DEVICE_FAMILY_CODE + sysex.DEVICE_FAMILY_MEMBER_CODE, **k)
         self._main_modes = NullModes()
         self._element_injector = inject(element_container=(const(None))).everywhere()
         self._message_injector = inject(message=(const(None))).everywhere()
@@ -64,7 +57,6 @@ class SLMkIII(IdentifiableControlSurface):
             self._create_device()
             self._create_device_navigation()
             self._create_actions()
-            self._create_clip_actions()
             self._create_background()
             self._create_modes()
         self._drum_group_finder = self.register_disconnectable(PercussionInstrumentFinder(device_parent=(self.song.view.selected_track)))
@@ -242,24 +234,19 @@ class SLMkIII(IdentifiableControlSurface):
           undo_button="select_buttons_with_shift_raw[0]",
           redo_button="select_buttons_with_shift_raw[1]",
           metronome_button="select_buttons_with_shift_raw[2]",
-          capture_midi_button="select_buttons_with_shift_raw[7]"))
-        self._actions.set_enabled(True)
-
-    def _create_clip_actions(self):
-        self._clip_actions = ClipActionsComponent(name="Clip_Actions",
-          is_enabled=False,
-          layer=Layer(delete_button="clear_button",
+          quantize_button="select_buttons_with_shift_raw[5]",
+          capture_midi_button="select_buttons_with_shift_raw[7]",
+          delete_button="clear_button",
           duplicate_button="duplicate_button",
           double_loop_button="duplicate_button_with_shift"))
-        self._clip_actions.set_enabled(True)
+        self._actions.set_enabled(True)
 
     def _create_background(self):
         self._background = BackgroundComponent(name="Background",
           is_enabled=False,
           add_nop_listeners=True,
-          layer=Layer(select_button_7_with_shift="select_buttons_with_shift_raw[3]",
+          layer=Layer(select_button_3_with_shift="select_buttons_with_shift_raw[3]",
           select_button_4_with_shift="select_buttons_with_shift_raw[4]",
-          select_button_5_with_shift="select_buttons_with_shift_raw[5]",
           select_button_6_with_shift="select_buttons_with_shift_raw[6]"))
         self._background.set_enabled(True)
 
@@ -334,16 +321,16 @@ class SLMkIII(IdentifiableControlSurface):
         set_main_mode = partial(setattr, self._main_modes, "selected_mode")
         self._main_modes.add_mode("device_control", [
          partial(self._switch_display_layout, sysex.KNOB_SCREEN_LAYOUT_BYTE),
-         AddLayerMode(self._mixer, Layer(track_select_buttons="select_buttons",
-           track_names_display="text_display_line_3",
-           track_color_fields="color_field_line_2",
-           track_selection_fields="selection_field_line_1",
-           selected_track_color_field="center_color_field")),
          LayerMode(self._device_parameters, Layer(parameter_controls="encoders",
            name_display_line="text_display_line_0",
            value_display_line="text_display_line_1",
            parameter_color_fields="color_field_line_0",
            encoder_color_fields="encoder_color_fields")),
+         AddLayerMode(self._mixer, Layer(track_select_buttons="select_buttons",
+           track_names_display="text_display_line_3",
+           track_color_fields="color_field_line_2",
+           track_selection_fields="selection_field_line_1",
+           selected_track_color_field="center_color_field")),
          LayerMode(self._session_navigation, Layer(up_button="up_button", down_button="down_button")),
          LayerMode(self._device, Layer(prev_bank_button="display_up_button",
            next_bank_button="display_down_button")),

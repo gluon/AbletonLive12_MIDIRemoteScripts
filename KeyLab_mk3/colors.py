@@ -1,9 +1,3 @@
-# Decompiled with pycdc from Ableton Live 12 (Python 3.11).
-# Some functions may be partial: pycdc cannot fully decompile 3.11 bytecode.
-
-# Source Generated with Decompyle++
-# File: colors.pyc (Python 3.11)
-
 from ableton.v3.control_surface import BasicColors
 from ableton.v3.control_surface.elements import FallbackColor, create_rgb_color
 from ableton.v3.live import liveobj_color_to_midi_rgb_values
@@ -26,13 +20,12 @@ class Rgb:
 
 
 class Skin:
-    
+
     class DefaultButton:
         On = Rgb.WHITE
         Off = Rgb.OFF
         Disabled = Rgb.OFF
 
-    
     class Transport:
         PlayOn = Rgb.GREEN
         PlayOff = Rgb.GREEN_HALF
@@ -48,33 +41,27 @@ class Skin:
         Seek = Rgb.WHITE_HALF
         CanCaptureMidi = Rgb.WHITE
 
-    
     class Recording:
         ArrangementRecordOn = Rgb.RED
         ArrangementRecordOff = Rgb.RED_HALF
         SessionRecordOn = Rgb.RED
         SessionRecordOff = Rgb.RED_HALF
 
-    
     class UndoRedo:
         UndoPressed = Rgb.WHITE
         Undo = Rgb.WHITE_HALF
         RedoPressed = Rgb.WHITE
         Redo = Rgb.WHITE_HALF
 
-    
     class ClipActions:
         Quantize = Rgb.WHITE_HALF
         QuantizePressed = Rgb.WHITE
 
-    
     class Session:
         Slot = Rgb.OFF
         SlotRecordButton = Rgb.RED_LOW
         NoSlot = Rgb.OFF
-        
-        ClipStopped = lambda x: pass# WARNING: Decompyle incomplete
-
+        ClipStopped = lambda x: create_color(*liveobj_color_to_midi_rgb_values(x))
         ClipTriggeredPlay = Rgb.GREEN_HALF
         ClipPlaying = Rgb.GREEN
         ClipTriggeredRecord = Rgb.RED_HALF

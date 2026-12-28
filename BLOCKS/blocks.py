@@ -1,11 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/BLOCKS/blocks.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 10443 bytes
-from __future__ import absolute_import, division, print_function, unicode_literals
-from builtins import range
 from past.utils import old_div
 from functools import partial
 import Live
@@ -24,7 +16,7 @@ from .target_track_provider import TargetTrackProvider
 NUM_TRACKS = 4
 NUM_SCENES = 4
 MODE_MSG_CHANNEL = 15
-MODE_NAMES_TO_IDS = {'session': 60, 'melodic': 61, 'drum': 62, 'disabled': 63}
+MODE_NAMES_TO_IDS = { 'session': 60, 'melodic': 61, 'drum': 62, 'disabled': 63}
 MELODIC_FEEDBACK_CHANNEL = 3
 DRUM_FEEDBACK_CHANNEL = 4
 NON_FEEDBACK_CHANNEL = 0
@@ -179,11 +171,10 @@ class Blocks(SimpleControlSurface):
         drum_device = self._percussion_instrument_finder.drum_group
         if not is_playable(track):
             self._note_modes.selected_mode = "disabled"
+        elif drum_device:
+            self._note_modes.selected_mode = "drum"
         else:
-            if drum_device:
-                self._note_modes.selected_mode = "drum"
-            else:
-                self._note_modes.selected_mode = "melodic"
+            self._note_modes.selected_mode = "melodic"
         if self._note_modes.selected_mode == "disabled":
             self.release_controlled_track()
         else:

@@ -1,14 +1,8 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/APC64/__init__.py
-# Compiled at: 2024-03-11 15:53:16
-# Size of source mod 2**32: 4161 bytes
-from __future__ import absolute_import, print_function, unicode_literals
+from functools import partial
 from ableton.v3.base import const, listens, task
 from ableton.v3.control_surface import ControlSurface, ControlSurfaceSpecification, create_skin
-from ableton.v3.control_surface.capabilities import CONTROLLER_ID_KEY, HIDDEN, NOTES_CC, PORTS_KEY, SCRIPT, SYNC, controller_id, inport, outport
-from ableton.v3.control_surface.components import DEFAULT_DRUM_TRANSLATION_CHANNEL
+from ableton.v3.control_surface.capabilities import AUTO_LOAD_KEY, CONTROLLER_ID_KEY, HIDDEN, NOTES_CC, PORTS_KEY, SCRIPT, SYNC, controller_id, inport, outport
+from ableton.v3.control_surface.components import DEFAULT_DRUM_TRANSLATION_CHANNEL, TargetChannelStripComponent
 from ableton.v3.live import liveobj_valid
 from .colors import Rgb
 from .device import DeviceComponent
@@ -16,7 +10,6 @@ from .display import display_specification
 from .elements import Elements
 from .global_quantization import GlobalQuantizationComponent
 from .mappings import create_mappings
-from .mixer import MixerComponent
 from .recording import FixedLengthRecordingMethod
 from .render_to_clip import RenderToClipComponent
 from .session import SessionComponent
@@ -32,11 +25,13 @@ def get_capabilities():
      PORTS_KEY: [
                  inport(props=[NOTES_CC, SCRIPT, HIDDEN]),
                  outport(props=[NOTES_CC, SCRIPT, HIDDEN]),
-                 outport(props=[SYNC])]}
+                 outport(props=[SYNC])], 
+     
+     AUTO_LOAD_KEY: True}
 
 
 def create_instance(c_instance):
-    return APC64(c_instance=c_instance)
+    return APC64(specification=Specification, c_instance=c_instance)
 
 
 class Specification(ControlSurfaceSpecification):
@@ -54,20 +49,17 @@ class Specification(ControlSurfaceSpecification):
     identity_response_id_bytes = (71, 83, 0, 25)
     create_mappings_function = create_mappings
     recording_method_type = FixedLengthRecordingMethod
-    component_map = {
-     'Device': DeviceComponent, 
-     'Global_Quantization': GlobalQuantizationComponent, 
-     'Mixer': MixerComponent, 
-     'Render_To_Clip': RenderToClipComponent, 
-     'Session': SessionComponent, 
-     'Transport': TransportComponent}
+    component_map = {'Device':DeviceComponent, 
+     'Global_Quantization':GlobalQuantizationComponent, 
+     'Render_To_Clip':RenderToClipComponent, 
+     'Session':SessionComponent, 
+     'Target_Channel_Strip':partial(TargetChannelStripComponent,
+       send_range_name="CH Strip"), 
+     'Transport':TransportComponent}
     display_specification = display_specification
 
 
 class APC64(ControlSurface):
-
-    def __init__(self, *a, **k):
-        (super().__init__)(Specification, *a, **k)
 
     def disconnect(self):
         self.elements.track_type_element.send_value(0)
@@ -76,6 +68,10 @@ class APC64(ControlSurface):
     def setup(self):
         super().setup()
         self._APC64__on_pad_mode_changed.subject = self.component_map["Pad_Modes"]
+
+    def on_identified(self, response_bytes):
+        super().on_identified(response_bytes)
+        self._update_instrument_components()
 
     def drum_group_changed(self, drum_group):
         has_drum_group = liveobj_valid(drum_group)

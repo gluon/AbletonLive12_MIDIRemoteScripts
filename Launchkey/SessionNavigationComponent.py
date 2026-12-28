@@ -1,14 +1,6 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/Launchkey/SessionNavigationComponent.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 4362 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range
 from _Framework import Task
-import _Framework.CompoundComponent as CompoundComponent
-import _Framework.ScrollComponent as ScrollComponent
+from _Framework.CompoundComponent import CompoundComponent as CompoundComponent
+from _Framework.ScrollComponent import ScrollComponent as ScrollComponent
 from _Framework.ViewControlComponent import BasicSceneScroller, TrackScroller
 
 def is_recording_clip(tracks, check_arrangement):
@@ -54,9 +46,8 @@ class ArmingTrackScrollComponent(ScrollComponent):
 
     def _track_to_arm(self):
         track = self.song().view.selected_track
-        can_arm_track = track != None and track.has_midi_input and track.can_be_armed and not track.arm
-        if can_arm_track:
-            return track
+        can_arm_track = track != None and track.has_midi_input and track.can_be_armed and (not track.arm)
+        return track if can_arm_track else None
 
     def _try_arm(self):
         track_to_arm = self._track_to_arm()
@@ -67,8 +58,9 @@ class ArmingTrackScrollComponent(ScrollComponent):
             if not is_recording_clip(tracks, check_arrangement):
                 if song.exclusive_arm:
                     for track in tracks:
-                        if track.can_be_armed and track != track_to_arm:
-                            track.arm = False
+                        if track.can_be_armed:
+                            if track != track_to_arm:
+                                track.arm = False
 
                 track_to_arm.arm = True
                 track_to_arm.view.select_instrument()
@@ -87,7 +79,7 @@ class SessionNavigationComponent(CompoundComponent):
 
     def __init__(self, *a, **k):
         (super(SessionNavigationComponent, self).__init__)(*a, **k)
-        self._scroll_tracks, self._scroll_scenes = self.register_components(ArmingTrackScrollComponent(TrackScroller()), ScrollComponent(BasicSceneScroller()))
+        (self._scroll_tracks, self._scroll_scenes) = self.register_components(ArmingTrackScrollComponent(TrackScroller()), ScrollComponent(BasicSceneScroller()))
         song = self.song()
         view = song.view
         self.register_slot(song, self._scroll_tracks.update, "visible_tracks")

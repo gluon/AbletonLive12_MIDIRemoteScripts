@@ -1,10 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/Akai_Force_MPC/clip_slot.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 3918 bytes
-from __future__ import absolute_import, print_function, unicode_literals
 from ableton.v2.base import listens, liveobj_valid
 from ableton.v2.control_surface.components import ClipSlotComponent as ClipSlotComponentBase
 from ableton.v2.control_surface.control import ButtonControl, TextDisplayControl
@@ -46,17 +39,13 @@ class ClipSlotComponent(ClipSlotComponentBase):
 
     def _feedback_value(self, track, slot_or_clip):
         if slot_or_clip.is_triggered:
-            if slot_or_clip.will_record_on_start:
-                return self._triggered_to_record_color
-        else:
-            return self._triggered_to_play_color
-            if slot_or_clip.is_playing:
-                if slot_or_clip.is_recording:
-                    return self._recording_color
-                return self._started_value
-            if slot_or_clip.color != None or getattr(slot_or_clip, "controls_other_clips", True):
-                return self._stopped_value
-            if self._track_is_armed(track) and self._clip_slot.has_stop_button:
+            return self._triggered_to_record_color if slot_or_clip.will_record_on_start else self._triggered_to_play_color
+        if slot_or_clip.is_playing:
+            return self._recording_color if slot_or_clip.is_recording else self._started_value
+        if slot_or_clip.color != None or getattr(slot_or_clip, 'controls_other_clips', True):
+            return self._stopped_value
+        if self._track_is_armed(track):
+            if self._clip_slot.has_stop_button:
                 return self._record_button_color
         if self._clip_slot.has_stop_button:
             return self._empty_slot_with_stop_button_color
@@ -76,15 +65,14 @@ class ClipSlotComponent(ClipSlotComponentBase):
 
     def _update_clip_name_display(self):
         clip_slot = self._clip_slot
-        self.clip_name_display[0] = clip_slot.clip.name if (liveobj_valid(clip_slot) and self.has_clip()) else ""
+        self.clip_name_display[0] = clip_slot.clip.name if (liveobj_valid(clip_slot)) and (self.has_clip()) else ""
 
     def _update_clip_color_control(self):
         color_to_send = "DefaultButton.Off"
         clip_slot = self._clip_slot
         if liveobj_valid(clip_slot):
             if self.has_clip():
-                color_to_send = "Session.ClipSelected" if (self.select_button_is_pressed and clip_slot == self.song.view.highlighted_clip_slot) else (clip_slot.clip.color_index + LIVE_COLOR_TABLE_INDEX_OFFSET)
-            else:
-                if clip_slot.color != None:
-                    color_to_send = clip_slot.color_index + LIVE_COLOR_TABLE_INDEX_OFFSET
+                color_to_send = "Session.ClipSelected" if (self.select_button_is_pressed) and (clip_slot == self.song.view.highlighted_clip_slot) else (clip_slot.clip.color_index + LIVE_COLOR_TABLE_INDEX_OFFSET)
+            elif clip_slot.color != None:
+                color_to_send = clip_slot.color_index + LIVE_COLOR_TABLE_INDEX_OFFSET
         self.clip_color_control.color = color_to_send

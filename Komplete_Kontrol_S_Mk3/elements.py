@@ -1,26 +1,22 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/Komplete_Kontrol_S_Mk3/elements.py
-# Compiled at: 2024-03-11 15:53:16
-# Size of source mod 2**32: 4629 bytes
-from __future__ import absolute_import, print_function, unicode_literals
+
 from ableton.v3.base import nop
 from ableton.v3.control_surface import ElementsBase, MapMode, create_encoder
 from ableton.v3.control_surface.elements import DiscreteValuesElement, SysexElement
 from ableton.v3.control_surface.midi import SYSEX_END
 from . import midi
+CONTINUOUS_PARAMETER_SENSITIVITY = 0.2
+
 
 def value_message_generator(header, index):
-    return (lambda value: header + (value, index, SYSEX_END))
+    return lambda value: header + (value, index, SYSEX_END)
 
 
 def text_message_generator(header, index):
-    return (lambda ascii_bytes: header + (index,) + ascii_bytes + (SYSEX_END,))
+    return lambda ascii_bytes, *a: header + a + (index,) + ascii_bytes + (SYSEX_END,)
 
 
 def create_sysex_display_elements(header, generator):
-    return [SysexElement(send_message_generator=(generator(header, i)), optimized=True, is_private=True) for i in range(8)]
+    return [SysexElement(sysex_identifier=header + (i,), send_message_generator=generator(header, i), optimized=True, is_private=True) for i in range(8)]
 
 
 def create_value_displays(header):
@@ -32,53 +28,40 @@ def create_text_displays(header):
 
 
 def create_kk_encoder(*a, **k):
-    return create_encoder(a, **k, **{'map_mode':MapMode.LinearTwoCompliment, 
-     'encoder_sensitivity':1.0, 
-     'mapping_sensitivity':0.1, 
-     'feedback_delay':-1})
+    return create_encoder(*a, **k, map_mode=MapMode.AccelTwoCompliment, mapping_sensitivity=CONTINUOUS_PARAMETER_SENSITIVITY, feedback_delay=(-1))
 
 
 class Elements(ElementsBase):
-
     def __init__(self, *a, **k):
-        (super().__init__)(a, global_channel=midi.MIDI_CHANNEL, **k)
-        self.add_button(16, "Play_Button")
-        self.add_button(17, "Restart_Button")
-        self.add_button(18, "Record_Button")
-        self.add_button(19, "Count_In_Button")
-        self.add_button(20, "Stop_Button")
-        self.add_button(22, "Loop_Button")
-        self.add_button(23, "Metro_Button")
-        self.add_button(24, "Tempo_Button")
-        self.add_button(32, "Undo_Button")
-        self.add_button(33, "Redo_Button")
-        self.add_button(34, "Quantize_Button")
-        self.add_button(35, "Auto_Button")
-        self.add_button(96, "Clip_Launch_Button")
-        self.add_button(97, "Track_Stop_Button")
-        self.add_encoder(48, "Track_Encoder")
-        self.add_encoder(49, "Track_Bank_Encoder")
-        self.add_encoder(50, "Scene_Encoder")
-        self.add_encoder(53, "Loop_Start_Encoder")
-        self.add_encoder(100, "Track_Volume_Encoder")
-        self.add_encoder(101, "Track_Pan_Encoder")
-        self.add_matrix([
-         list(range(80, 88))],
-          "Volume_Encoders",
-          element_factory=create_kk_encoder,
-          is_feedback_enabled=True)
-        self.add_matrix([
-         list(range(88, 96))],
-          "Pan_Encoders",
-          element_factory=create_kk_encoder,
-          is_feedback_enabled=True)
-        for name, identifier in (('Track_Mute_Element', 67), ('Track_Solo_Element', 68)):
-            self.add_element(name,
-              DiscreteValuesElement,
-              identifier,
-              channel=(midi.MIDI_CHANNEL),
-              values=(range(8)))
-
+        super().__init__(*a, global_channel=midi.MIDI_CHANNEL, **k)
+        self.add_modifier_button(4, 'Shift_Button', is_momentary=True)
+        self.add_button(16, 'Play_Button')
+        self.add_button(17, 'Restart_Button')
+        self.add_button(18, 'Record_Button')
+        self.add_button(19, 'Count_In_Button')
+        self.add_button(20, 'Stop_Button')
+        self.add_button(22, 'Loop_Button')
+        self.add_button(23, 'Metro_Button')
+        self.add_button(24, 'Tempo_Button')
+        self.add_button(32, 'Undo_Button')
+        self.add_button(33, 'Redo_Button')
+        self.add_button(34, 'Quantize_Button')
+        self.add_button(35, 'Auto_Button')
+        self.add_button(96, 'Clip_Launch_Button')
+        self.add_button(97, 'Track_Stop_Button')
+        self.add_encoder(5, 'Bank_Mode_Encoder', map_mode=MapMode.Absolute, is_private=True)
+        self.add_encoder(48, 'Track_Encoder')
+        self.add_encoder(49, 'Bank_Encoder')
+        self.add_encoder(50, 'Scene_Encoder')
+        self.add_encoder(52, 'Arrangement_Position_Encoder')
+        self.add_encoder(53, 'Loop_Start_Encoder')
+        self.add_encoder(100, 'Track_Volume_Encoder')
+        self.add_encoder(101, 'Track_Pan_Encoder')
+        self.add_matrix([list(range(80, 88))], 'Volume_Encoders', element_factory=create_kk_encoder, is_feedback_enabled=True, sensitivity_modifier=self.shift_button)
+        self.add_matrix([list(range(88, 96))], 'Pan_Encoders', element_factory=create_kk_encoder, is_feedback_enabled=True, sensitivity_modifier=self.shift_button)
+        self.add_matrix([list(range(112, 120))], 'Device_Encoders', element_factory=create_kk_encoder, is_feedback_enabled=True, sensitivity_modifier=self.shift_button)
+        for name, identifier in [('Track_Select_Element', 66), ('Track_Mute_Element', 67), ('Track_Solo_Element', 68)]:
+            self.add_element(name, DiscreteValuesElement, identifier, channel=midi.MIDI_CHANNEL, values=range(8))
         self.track_type_displays = create_value_displays(midi.TRACK_TYPE_HEADER)
         self.track_select_displays = create_value_displays(midi.TRACK_SELECT_HEADER)
         self.track_mute_displays = create_value_displays(midi.TRACK_MUTE_HEADER)
@@ -88,18 +71,23 @@ class Elements(ElementsBase):
         self.track_name_displays = create_text_displays(midi.TRACK_NAME_HEADER)
         self.track_volume_displays = create_text_displays(midi.TRACK_VOLUME_HEADER)
         self.track_pan_displays = create_text_displays(midi.TRACK_PAN_HEADER)
-        self.add_sysex_element((midi.TRACK_METER_HEADER),
-          "Track_Meter_Display",
-          send_message_generator=(lambda meters: midi.TRACK_METER_HEADER + tuple(meters) + (SYSEX_END,)),
-          optimized=True)
-        self.add_sysex_element((midi.FOCUS_FOLLOW_HEADER),
-          "Focus_Follow_Element",
-          send_message_generator=(lambda value: midi.FOCUS_FOLLOW_HEADER + value + (SYSEX_END,)))
+        self.track_color_displays = create_text_displays(midi.TRACK_COLOR_HEADER)
+        self.device_parameter_name_displays = create_text_displays(midi.DEVICE_PARAMETER_NAME_HEADER)
+        self.device_parameter_value_displays = create_text_displays(midi.DEVICE_PARAMETER_VALUE_HEADER)
+        self.add_sysex_element(midi.DEVICE_SELECT_HEADER, 'Device_Selection_Element', optimized=True)
+        self.add_sysex_element(midi.DEVICE_CHAIN_HEADER, 'Device_Chain_Element', optimized=True)
+        self.add_sysex_element(midi.DEVICE_BANK_DETAIL_HEADER, 'Device_Bank_Detail_Element')
+        self.add_sysex_element(midi.TRACK_METER_HEADER, 'Track_Meter_Display', optimized=True)
+        self.add_sysex_element(midi.FOCUS_FOLLOW_HEADER, 'Focus_Follow_Element')
+        self.add_sysex_element(midi.TEMPO_HEADER, 'Tempo_Element')
 
     def add_button(self, *a, **k):
-        (super().add_button)(a, **k, **{"is_momentary": False})
+        k['is_momentary'] = k.get('is_momentary', False)
+        super().add_button(*a, **k)
 
-    def add_encoder(self, identifier, name, **k):
-        (self.add_element)(
- name, create_kk_encoder, identifier, channel=midi.MIDI_CHANNEL, **k)
+    def add_encoder(self, identifier, name, map_mode=MapMode.LinearTwoCompliment, **k):
+        self.add_element(name, create_encoder, identifier, channel=midi.MIDI_CHANNEL, map_mode=map_mode, mapping_sensitivity=0.1, **k)
         getattr(self, name.lower()).reset = nop
+
+    def add_sysex_element(self, identifier, name, **k):
+        super().add_sysex_element(identifier, name, send_message_generator=lambda value: identifier + value + (SYSEX_END,), **k)

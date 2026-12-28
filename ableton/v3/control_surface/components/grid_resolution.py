@@ -1,10 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/ableton/v3/control_surface/components/grid_resolution.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 3997 bytes
-from __future__ import absolute_import, print_function, unicode_literals
 from typing import NamedTuple
 from Live.Clip import GridQuantization
 from ...base import listenable_property
@@ -35,7 +28,7 @@ class GridResolutionComponent(Component):
       control_count=8)
 
     def __init__(self, name="Grid_Resolution", resolutions=None, default_index=DEFAULT_INDEX, *a, **k):
-        (super().__init__)(a, name=name, **k)
+        (super().__init__)(*a, name=name, **k)
         self._resolutions = resolutions or GRID_RESOLUTIONS
         self._index = default_index
         self._update_resolution_buttons()
@@ -47,7 +40,8 @@ class GridResolutionComponent(Component):
     @property
     def clip_grid(self):
         resolution = self._resolutions[self.index]
-        return (resolution.grid, resolution.is_triplet)
+        return (
+         resolution.grid, resolution.is_triplet)
 
     @property
     def is_triplet(self):
@@ -66,7 +60,7 @@ class GridResolutionComponent(Component):
 
     def set_to(self, name):
         name = name.lower()
-        for index, grid_resolution in enumerate(self._resolutions):
+        for (index, grid_resolution) in enumerate(self._resolutions):
             if grid_resolution.name == name:
                 self.index = index
                 return

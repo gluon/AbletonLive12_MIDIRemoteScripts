@@ -1,11 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/Push2/device_navigation.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 26025 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import filter
 from contextlib import contextmanager
 from functools import partial, update_wrapper
 import Live
@@ -69,20 +61,15 @@ class RackBank2Device(EventObject):
 
     @property
     def rack_device(self):
-        if liveobj_valid(self._rack_device):
-            return self._rack_device
+        return self._rack_device if liveobj_valid(self._rack_device) else None
 
     @listenable_property
     def name(self):
-        if liveobj_valid(self._rack_device):
-            return self._rack_device.name
-        return ""
+        return self._rack_device.name if liveobj_valid(self._rack_device) else ''
 
     @listenable_property
     def is_active(self):
-        if liveobj_valid(self._rack_device):
-            return self._rack_device.is_active
-        return False
+        return self._rack_device.is_active if liveobj_valid(self._rack_device) else False
 
     @listens("is_active")
     def __on_is_active_changed(self):
@@ -102,9 +89,7 @@ class RackBank2Device(EventObject):
 
     @listenable_property
     def parameters(self):
-        if liveobj_valid(self._rack_device):
-            return self._rack_device.parameters
-        return []
+        return self._rack_device.parameters if liveobj_valid(self._rack_device) else []
 
     @listenable_property
     def bank_index(self):
@@ -112,14 +97,11 @@ class RackBank2Device(EventObject):
 
     @listenable_property
     def canonical_parent(self):
-        if liveobj_valid(self._rack_device):
-            return self._rack_device
+        return self._rack_device if liveobj_valid(self._rack_device) else None
 
     @property
     def _live_ptr(self):
-        if liveobj_valid(self._rack_device):
-            return self._rack_device._live_ptr + 1
-        return 0
+        return self._rack_device._live_ptr + 1 if liveobj_valid(self._rack_device) else 0
 
 
 def is_bank_rack_2(device):
@@ -127,7 +109,7 @@ def is_bank_rack_2(device):
 
 
 def is_rack_with_bank_2(device):
-    return getattr(device, "can_have_chains", False) and any(device.macros_mapped[8[:None]])
+    return getattr(device, 'can_have_chains', False) and any(device.macros_mapped[8:])
 
 
 def collect_devices(component, track_or_chain, nesting_level=0):
@@ -277,7 +259,7 @@ class DeviceNavigationComponent(DeviceNavigationComponentBase):
         self._track_decorator = DecoratorFactory()
         self._modes = NullModes()
         self.move_device = None
-        (super(DeviceNavigationComponent, self).__init__)(a, item_provider=self._flattened_chain, **k)
+        (super(DeviceNavigationComponent, self).__init__)(*a, item_provider=self._flattened_chain, **k)
         self._delete_handler = delete_handler
         self.chain_selection = ChainSelectionComponent(parent=self, is_enabled=False)
         self.bank_selection = BankSelectionComponent(bank_registry=device_bank_registry,
@@ -289,12 +271,12 @@ class DeviceNavigationComponent(DeviceNavigationComponentBase):
         self._last_pressed_button_index = -1
         self._selected_on_previous_press = None
         self._modes = ModesComponent(parent=self)
-        self._modes.add_mode("default", [
+        self._modes.add_mode('default', [
          partial(self.chain_selection.set_parent, None),
          partial(self.bank_selection.set_device, None)])
-        self._modes.add_mode("chain_selection", [self.chain_selection])
-        self._modes.add_mode("bank_selection", [self.bank_selection])
-        self._modes.selected_mode = "default"
+        self._modes.add_mode('chain_selection', [self.chain_selection])
+        self._modes.add_mode('bank_selection', [self.bank_selection])
+        self._modes.selected_mode = 'default'
         self.register_disconnectable(self._flattened_chain)
         self._DeviceNavigationComponent__on_items_changed.subject = self
         self._DeviceNavigationComponent__on_bank_selection_closed.subject = self.bank_selection
@@ -319,8 +301,9 @@ class DeviceNavigationComponent(DeviceNavigationComponentBase):
             self.notify_mute_solo_stop_cancel_action_performed()
         else:
             self._last_pressed_button_index = button.index
-            self._selected_on_previous_press = self._delete_handler and self._delete_handler.is_deleting or (device_or_pad if self.selected_object != device_or_pad else None)
-            self._select_item(device_or_pad)
+            if not (self._delete_handler and self._delete_handler.is_deleting):
+                self._selected_on_previous_press = device_or_pad if self.selected_object != device_or_pad else None
+                self._select_item(device_or_pad)
 
     def _on_select_button_released_immediately(self, button):
         if not self._in_device_enabling_mode():
@@ -379,15 +362,15 @@ class DeviceNavigationComponent(DeviceNavigationComponentBase):
         self.notify_drum_pad_selection()
 
     def _create_slot(self, index, item, nesting_level):
-        items = self._item_provider.items[self.item_offset[:None]]
+        items = self._item_provider.items[self.item_offset:]
         num_slots = min(self._num_visible_items, len(items))
         slot = None
         if index == 0 and self.can_scroll_left():
-            slot = IconItemSlot(icon="page_left.svg")
+            slot = IconItemSlot(icon='page_left.svg')
             slot.is_scrolling_indicator = True
         else:
             if index == num_slots - 1 and self.can_scroll_right():
-                slot = IconItemSlot(icon="page_right.svg")
+                slot = IconItemSlot(icon='page_right.svg')
                 slot.is_scrolling_indicator = True
             else:
                 slot = ItemSlot(item=item, nesting_level=nesting_level)
@@ -405,15 +388,16 @@ class DeviceNavigationComponent(DeviceNavigationComponentBase):
     def _color_for_button(self, button_index, is_selected):
         item = self.items[button_index]
         device_or_pad = item.item
-        is_active = liveobj_valid(device_or_pad) and is_active_element(device_or_pad)
+        is_active = (liveobj_valid(device_or_pad) and is_active_element(device_or_pad))
         chain = find_chain_or_track(device_or_pad)
-        if not is_active:
-            return "DefaultButton.Off"
-        if is_selected:
-            return "ItemNavigation.ItemSelected"
-        if liveobj_valid(chain):
-            return IndexedColor.from_live_index(chain.color_index, DISPLAY_BUTTON_SHADE_LEVEL)
-        return "ItemNavigation.ItemNotSelected"
+        if (not is_active):
+            return 'DefaultButton.Off'
+        else:
+            if is_selected:
+                return 'ItemNavigation.ItemSelected'
+            if liveobj_valid(chain):
+                return IndexedColor.from_live_index(chain.color_index, DISPLAY_BUTTON_SHADE_LEVEL)
+            return 'ItemNavigation.ItemNotSelected'
 
     def _begin_move_device(self, device):
         if not self.move_device.is_enabled():
@@ -507,9 +491,10 @@ class DeviceNavigationComponent(DeviceNavigationComponentBase):
 
     def _first_device_on_pad(self, drum_pad):
         chain = drum_rack_for_pad(drum_pad).view.selected_chain
-        if chain:
-            if chain.devices:
-                return first(chain.devices)
+        if chain and chain.devices:
+            return first(chain.devices)
+        else:
+            return None
 
     def _appoint_device(self, device):
         if self._device_component.device_changed(device):
@@ -518,10 +503,11 @@ class DeviceNavigationComponent(DeviceNavigationComponentBase):
     @singledispatchmethod
     def _on_reselecting_object(self, device):
         if liveobj_valid(device) and device.can_have_chains:
-            device.can_have_drum_pads or self._toggle(device)
+            if not device.can_have_drum_pads:
+                self._toggle(device)
         else:
             self.bank_selection.set_device(device)
-            self._modes.selected_mode = "bank_selection"
+            self._modes.selected_mode = 'bank_selection'
 
     @_on_reselecting_object.register(RackBank2Device)
     def _(self, bank_2_device):

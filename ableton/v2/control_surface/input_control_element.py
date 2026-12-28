@@ -1,11 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/ableton/v2/control_surface/input_control_element.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 19138 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range
 import contextlib, logging
 from ..base import Disconnectable, Event, Signal, const, depends, in_range, liveobj_valid, nop, task
 from . import midi
@@ -81,7 +73,7 @@ class ParameterSlot(Disconnectable):
 class InputSignal(Signal):
 
     def __init__(self, sender=None, *a, **k):
-        (super(InputSignal, self).__init__)(a, sender=sender, **k)
+        (super(InputSignal, self).__init__)(*a, sender=sender, **k)
         self._input_control = sender
 
     @contextlib.contextmanager
@@ -313,52 +305,41 @@ class InputControlElement(NotifyingControlElement):
         status_byte = channel
         if self._msg_type == MIDI_NOTE_TYPE:
             status_byte += midi.NOTE_ON_STATUS
+        elif self._msg_type == MIDI_CC_TYPE:
+            status_byte += midi.CC_STATUS
+        elif self._msg_type == MIDI_PB_TYPE:
+            status_byte += midi.PB_STATUS
         else:
-            if self._msg_type == MIDI_CC_TYPE:
-                status_byte += midi.CC_STATUS
-            else:
-                if self._msg_type == MIDI_PB_TYPE:
-                    status_byte += midi.PB_STATUS
-                else:
-                    raise NotImplementedError
+            raise NotImplementedError
         return status_byte
 
     def identifier_bytes(self):
-        if self._msg_type == MIDI_PB_TYPE:
-            return (
-             (
-              self._status_byte(self._msg_channel),),)
-        if self._msg_type == MIDI_SYSEX_TYPE:
-            return (
-             self.message_sysex_identifier(),)
-        if self._msg_type == MIDI_NOTE_TYPE:
-            return ((self._status_byte(self._msg_channel), self.message_identifier()),
-             (
-              self._status_byte(self._msg_channel) - 16, self.message_identifier()))
-        return (
-         (
-          self._status_byte(self._msg_channel), self.message_identifier()),)
+        if (self._msg_type == MIDI_PB_TYPE):
+            return ((self._status_byte(self._msg_channel),),)
+        else:
+            if (self._msg_type == MIDI_SYSEX_TYPE):
+                return (self.message_sysex_identifier(),)
+            if (self._msg_type == MIDI_NOTE_TYPE):
+                return ((self._status_byte(self._msg_channel), self.message_identifier()), ((self._status_byte(self._msg_channel) - 16), self.message_identifier()))
+            return ((self._status_byte(self._msg_channel), self.message_identifier()),)
 
     def _send_delayed_messages(self):
         self.clear_send_cache()
-        for value, channel in self._delayed_messages:
+        for (value, channel) in self._delayed_messages:
             self._do_send_value(value, channel=channel)
 
-        self._delayed_messages[None[:None]] = []
+        self._delayed_messages[:] = []
 
     def send_value(self, value, force=False, channel=None):
         value = int(value)
         self._verify_value(value)
         if force or self._force_next_send:
             self._do_send_value(value, channel)
-        else:
-            if not self.send_depends_on_forwarding or self._is_being_forwarded:
-                if self._send_delayed_messages_task.is_running:
-                    first = 1 - self.num_delayed_messages
-                    self._delayed_messages = self._delayed_messages[first[:None]] + [(value, channel)]
-            elif (
-             value, channel) != self._last_sent_message:
-                self._do_send_value(value, channel)
+        elif self.send_depends_on_forwarding and (not self._is_being_forwarded) or self._send_delayed_messages_task.is_running:
+            first = 1 - self.num_delayed_messages
+            self._delayed_messages = self._delayed_messages[first:] + [(value, channel)]
+        elif (value, channel) != self._last_sent_message:
+            self._do_send_value(value, channel)
         self._force_next_send = False
 
     def _do_send_value(self, value, channel=None):
@@ -412,11 +393,10 @@ class InputControlElement(NotifyingControlElement):
         message = "("
         if self._msg_type == MIDI_NOTE_TYPE:
             message += "Note " + str(self._msg_identifier) + ", "
+        elif self._msg_type == MIDI_CC_TYPE:
+            message += "CC " + str(self._msg_identifier) + ", "
         else:
-            if self._msg_type == MIDI_CC_TYPE:
-                message += "CC " + str(self._msg_identifier) + ", "
-            else:
-                message += "PB "
+            message += "PB "
         message += "Chan. " + str(self._msg_channel)
         message += ") "
         message += "received value " if is_input else "sent value "
@@ -425,6 +405,4 @@ class InputControlElement(NotifyingControlElement):
 
     @property
     def _last_sent_value(self):
-        if self._last_sent_message:
-            return self._last_sent_message[0]
-        return -1
+        return self._last_sent_message[0] if self._last_sent_message else -1

@@ -1,10 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/Push2/browser_modes.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 4548 bytes
-from __future__ import absolute_import, print_function, unicode_literals
 import Live
 from ableton.v2.base import depends, liveobj_valid
 from ableton.v2.control_surface.mode import LazyEnablingMode, Mode, ModeButtonBehaviour
@@ -13,9 +6,7 @@ from pushbase.device_chain_utils import is_empty_drum_pad
 
 def get_filter_type_for_track(song):
     has_midi_support = song.view.selected_track.has_midi_input
-    if has_midi_support:
-        return Live.Browser.FilterType.midi_track_devices
-    return Live.Browser.FilterType.audio_effect_hotswap
+    return Live.Browser.FilterType.midi_track_devices if has_midi_support else Live.Browser.FilterType.audio_effect_hotswap
 
 
 class BrowserModeBehaviour(ModeButtonBehaviour):
@@ -74,11 +65,10 @@ class HotswapBrowseMode(BrowseModeBase):
         if liveobj_valid(hotswap_target):
             if isinstance(hotswap_target, Live.DrumPad.DrumPad):
                 self._drum_group_component.hotswap_indication_mode = "current_pad"
-            else:
-                if isinstance(hotswap_target, Live.RackDevice.RackDevice):
-                    if hotswap_target.can_have_drum_pads:
-                        if hotswap_target == self._drum_group_component.drum_group_device:
-                            self._drum_group_component.hotswap_indication_mode = "all_pads"
+            elif isinstance(hotswap_target, Live.RackDevice.RackDevice):
+                if hotswap_target.can_have_drum_pads:
+                    if hotswap_target == self._drum_group_component.drum_group_device:
+                        self._drum_group_component.hotswap_indication_mode = "all_pads"
 
 
 class AddDeviceMode(HotswapBrowseMode):

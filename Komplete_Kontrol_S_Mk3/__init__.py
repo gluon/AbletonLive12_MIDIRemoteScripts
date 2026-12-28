@@ -1,34 +1,24 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/Komplete_Kontrol_S_Mk3/__init__.py
-# Compiled at: 2024-03-11 15:53:16
-# Size of source mod 2**32: 3019 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-from functools import partial
+
+from ableton.v3.base import const
 from ableton.v3.control_surface import ControlSurface, ControlSurfaceSpecification, create_skin
-from ableton.v3.control_surface.capabilities import CONTROLLER_ID_KEY, NOTES_CC, PORTS_KEY, SCRIPT, controller_id, inport, outport
+from ableton.v3.control_surface.capabilities import AUTO_LOAD_KEY, CONTROLLER_ID_KEY, NOTES_CC, PORTS_KEY, SCRIPT, controller_id, inport, outport
 from ableton.v3.control_surface.midi import CC_STATUS
+from .device import DeviceComponent
+from .device_navigation import DeviceChain, DeviceNavigationComponent
 from .display import display_specification
 from .elements import Elements
 from .focus_follow import FocusFollowComponent
 from .launch_and_stop import LaunchAndStopComponent
 from .mappings import create_mappings
-from .midi import MIDI_CHANNEL
+from .midi import MIDI_CHANNEL, make_daw_identity_message
 from .session_navigation import SessionNavigationComponent
 from .skin import Skin
+from .transport import TransportComponent
 from .view_control import ViewControlComponent
 
+
 def get_capabilities():
-    return {CONTROLLER_ID_KEY: (controller_id(vendor_id=6092,
-                          product_ids=[8448],
-                          model_name=["KONTROL S49 MK3"])), 
-     
-     PORTS_KEY: [
-                 inport(props=[NOTES_CC]),
-                 inport(props=[NOTES_CC, SCRIPT]),
-                 outport(props=[NOTES_CC]),
-                 outport(props=[NOTES_CC, SCRIPT])]}
+    return {CONTROLLER_ID_KEY: controller_id(vendor_id=6092, product_ids=[8448], model_name=['KONTROL S49 MK3']), PORTS_KEY: [inport(props=[NOTES_CC]), inport(props=[NOTES_CC, SCRIPT]), outport(props=[NOTES_CC]), outport(props=[NOTES_CC, SCRIPT])], AUTO_LOAD_KEY: True}
 
 
 def create_instance(c_instance):
@@ -44,30 +34,31 @@ class Specification(ControlSurfaceSpecification):
     include_master = True
     snap_track_offset = True
     include_auto_arming = True
-    identity_request = (MIDI_CHANNEL + CC_STATUS, 1, 0)
+    identity_request = (MIDI_CHANNEL + CC_STATUS, 1, 4)
     custom_identity_response = (MIDI_CHANNEL + CC_STATUS, 1)
+    hello_messages = (make_daw_identity_message(),)
     goodbye_messages = ((MIDI_CHANNEL + CC_STATUS, 2, 0),)
     send_goodbye_messages_last = False
-    component_map = {'Focus_Follow':FocusFollowComponent, 
-     'Launch_And_Stop':LaunchAndStopComponent, 
-     'Session_Navigation':partial(SessionNavigationComponent, snap_track_offset=True), 
-     'View_Control':ViewControlComponent}
+    component_map = {'Device': DeviceComponent, 'Device_Navigation': DeviceNavigationComponent, 'Focus_Follow': FocusFollowComponent, 'Launch_And_Stop': LaunchAndStopComponent, 'Session_Navigation': SessionNavigationComponent, 'Transport': TransportComponent, 'View_Control': ViewControlComponent}
 
 
 class Komplete_Kontrol_S_Mk3(ControlSurface):
-
     def __init__(self, *a, **k):
-        (super().__init__)(*a, **k)
+        super().__init__(*a, **k)
+        self._c_instance.set_sync_sysex_macos(True)
         self.set_can_auto_arm(True)
 
-    def port_settings_changed(self):
-        super().port_settings_changed()
-        self._set_mixer_enabled_state(False)
-
-    def on_identified(self, response_bytes):
-        self._set_mixer_enabled_state(True)
-        super().on_identified(response_bytes)
+    def identification_state_changed(self, state):
+        self._set_mixer_enabled_state(state)
 
     def _set_mixer_enabled_state(self, enabled):
         with self.component_guard():
-            self.component_map["Mixer"].set_enabled(enabled)
+            self.component_map['Mixer'].set_enabled(enabled)
+
+    def _send_midi(self, midi_event_bytes, optimized=True):
+        if self._identification.is_identified or midi_event_bytes == self.specification.identity_request:
+            super()._send_midi(midi_event_bytes, optimized=optimized)
+        return True
+
+    def _get_additional_dependencies(self):
+        return {'device_chain': const(DeviceChain())}

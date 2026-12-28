@@ -1,11 +1,4 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/Axiom_AIR_25_49_61/IdentifyingEncoderElement.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 3839 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-import _Framework.EncoderElement as EncoderElement
+from _Framework.EncoderElement import EncoderElement as EncoderElement
 from _Framework.InputControlElement import *
 
 class IdentifyingEncoderElement(EncoderElement):
@@ -52,7 +45,24 @@ class IdentifyingEncoderElement(EncoderElement):
     def reset(self):
         self.send_value(self._off_value)
 
-    def send_valueParse error at or near `LOAD_FAST' instruction at offset 150
+    def send_value(self, value, force=False):
+        if (force
+                or self._force_next_value
+                or value != self._last_sent_value and self._is_being_forwarded):
+            data_byte1 = self._original_identifier + self._identifier_send_offset
+            data_byte2 = value
+            status_byte = self._send_channel if self._send_channel else self._original_channel
+            if self._msg_type == MIDI_NOTE_TYPE:
+                status_byte += MIDI_NOTE_ON_STATUS
+            elif self._msg_type == MIDI_CC_TYPE:
+                status_byte += MIDI_CC_STATUS
+            if self.send_midi((status_byte, data_byte1, data_byte2)):
+                self._last_sent_message = (
+                 value, None)
+                if self._report_output:
+                    is_input = True
+                    self._report_value(value, not is_input)
+        self._force_next_value = False
 
     def connect_to(self, parameter):
         if parameter != self._parameter_to_map_to:
@@ -70,8 +80,7 @@ class IdentifyingEncoderElement(EncoderElement):
     def _update_led(self):
         if self.is_mapped_manually():
             self.send_value((self._on_value), force=True)
+        elif self._parameter_to_map_to != None:
+            self.send_value((self._on_value), force=True)
         else:
-            if self._parameter_to_map_to != None:
-                self.send_value((self._on_value), force=True)
-            else:
-                self.send_value((self._off_value), force=True)
+            self.send_value((self._off_value), force=True)

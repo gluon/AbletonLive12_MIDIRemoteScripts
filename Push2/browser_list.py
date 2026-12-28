@@ -1,15 +1,7 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/Push2/browser_list.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 3854 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import map
 from itertools import islice
 import Live
 from ableton.v2.base import EventObject, clamp, listenable_property, nop
-from model.uniqueid import UniqueIdMixin
+from .model.uniqueid import UniqueIdMixin
 
 class BrowserList(EventObject, UniqueIdMixin):
     LAZY_ACCESS_COUNT = 1000
@@ -54,30 +46,26 @@ class BrowserList(EventObject, UniqueIdMixin):
     @listenable_property
     def items(self):
         if self.limit > 0:
-            return self._items[None[:self.limit]]
-        else:
-            return self._access_all or self._items[None[:self.LAZY_ACCESS_COUNT]]
+            return self._items[:self.limit]
+        if not self._access_all:
+            return self._items[:self.LAZY_ACCESS_COUNT]
         return self._items
 
     def _update_items(self):
         if isinstance(self._item_iterator, Live.Browser.BrowserItemIterator):
             if self.limit > 0 and len(self._items) < self.limit:
                 next_slice = islice(self._item_iterator, self.limit)
+            elif not self._access_all and len(self._items) < self.LAZY_ACCESS_COUNT:
+                next_slice = islice(self._item_iterator, self.LAZY_ACCESS_COUNT - len(self._items))
             else:
-                if (self._access_all or len(self._items)) < self.LAZY_ACCESS_COUNT:
-                    next_slice = islice(self._item_iterator, self.LAZY_ACCESS_COUNT - len(self._items))
-                else:
-                    next_slice = self._item_iterator
+                next_slice = self._item_iterator
             self._items.extend(list(map(self._item_wrapper, next_slice)))
-        else:
-            if len(self._items) < len(self._item_iterator):
-                self._items = list(map(self._item_wrapper, self._item_iterator))
+        elif len(self._items) < len(self._item_iterator):
+            self._items = list(map(self._item_wrapper, self._item_iterator))
 
     @property
     def selected_item(self):
-        if self.selected_index == -1:
-            return
-        return self.items[self.selected_index]
+        return None if self.selected_index == -1 else self.items[self.selected_index]
 
     @listenable_property
     def selected_index(self):

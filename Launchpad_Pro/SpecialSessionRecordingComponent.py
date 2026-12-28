@@ -1,12 +1,5 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/Launchpad_Pro/SpecialSessionRecordingComponent.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 2641 bytes
-from __future__ import absolute_import, print_function, unicode_literals
 import Live
-import _Framework.ClipCreator as ClipCreator
+from _Framework.ClipCreator import ClipCreator as ClipCreator
 from _Framework.SessionRecordingComponent import SessionRecordingComponent, subject_slot, track_is_recording, track_playing_slot
 
 class SpecialSessionRecordingComponent(SessionRecordingComponent):
@@ -30,9 +23,8 @@ class SpecialSessionRecordingComponent(SessionRecordingComponent):
             if value:
                 if self._modes_component.selected_mode == self._note_mode_name:
                     self._handle_note_mode_record_behavior()
-                else:
-                    if not self._stop_recording():
-                        self._start_recording()
+                elif not self._stop_recording():
+                    self._start_recording()
 
     def _handle_note_mode_record_behavior(self):
         track = self._target_track_component.target_track
@@ -43,12 +35,11 @@ class SpecialSessionRecordingComponent(SessionRecordingComponent):
                 self.song().overdub = not self.song().overdub
                 if not self.song().is_playing:
                     self.song().is_playing = True
-                else:
-                    self._stop_recording() or self._prepare_new_slot(track)
-                    self._start_recording()
-        else:
-            if not self._stop_recording():
+            elif not self._stop_recording():
+                self._prepare_new_slot(track)
                 self._start_recording()
+        elif not self._stop_recording():
+            self._start_recording()
 
     def _prepare_new_slot(self, track):
         song = self.song()

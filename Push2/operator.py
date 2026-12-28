@@ -1,11 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/Push2/operator.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 9474 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range
 import re
 from collections import namedtuple
 from ableton.v2.base import EventObject, const, listenable_property, listens, liveobj_valid
@@ -88,7 +80,8 @@ class OperatorDeviceDecorator(EventObject, LiveObjectDecorator):
 
     @property
     def options(self):
-        return (self.filter_slope_option,)
+        return (
+         self.filter_slope_option,)
 
     @listens("parameters")
     def __on_parameters_changed(self):
@@ -109,7 +102,7 @@ class OperatorDeviceComponent(DeviceComponentWithTrackColorViewData):
     FILTER_BANK = 2
     LARGE_PARAMETERS_LIST = [False] * 8
     ENVELOPE_PREFIXES = [
-     'Ae', 'Be', 'Ce', 'De', 'Fe', 'Le', 'Pe']
+     "Ae","Be","Ce","De","Fe","Le","Pe"]
 
     def __init__(self, *a, **k):
         (super(OperatorDeviceComponent, self).__init__)(*a, **k)
@@ -141,9 +134,7 @@ class OperatorDeviceComponent(DeviceComponentWithTrackColorViewData):
 
     @property
     def selected_oscillator(self):
-        if liveobj_valid(self._decorated_device):
-            return self._decorated_device.oscillator_index
-        return 0
+        return self._decorated_device.oscillator_index if liveobj_valid(self._decorated_device) else 0
 
     def _initial_visualisation_view_data(self):
         view_data = super(OperatorDeviceComponent, self)._initial_visualisation_view_data()

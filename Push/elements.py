@@ -1,10 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/Push/elements.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 3650 bytes
-from __future__ import absolute_import, print_function, unicode_literals
 from functools import partial
 from ableton.v2.base import recursive_map
 from ableton.v2.control_surface.elements import ButtonMatrixElement, ComboElement, SysexElement
@@ -19,7 +12,7 @@ from .special_physical_display import SpecialPhysicalDisplay
 class Elements(ElementsBase):
 
     def __init__(self, *a, **k):
-        (super(Elements, self).__init__)(a, continuous_mapping_sensitivity=CONTINUOUS_MAPPING_SENSITIVITY, fine_grained_continuous_mapping_sensitivity=FINE_GRAINED_CONTINUOUS_MAPPING_SENSITIVITY, **k)
+        (super(Elements, self).__init__)(*a, continuous_mapping_sensitivity=CONTINUOUS_MAPPING_SENSITIVITY, fine_grained_continuous_mapping_sensitivity=FINE_GRAINED_CONTINUOUS_MAPPING_SENSITIVITY, **k)
         self.display_line1 = self._create_display_line(sysex.CLEAR_LINE1, sysex.WRITE_LINE1, 0)
         self.display_line2 = self._create_display_line(sysex.CLEAR_LINE2, sysex.WRITE_LINE2, 1)
         self.display_line3 = self._create_display_line(sysex.CLEAR_LINE3, sysex.WRITE_LINE3, 2)
@@ -30,12 +23,12 @@ class Elements(ElementsBase):
          self.display_line3,
          self.display_line4]
         with_shift = partial(ComboElement, modifier=(self.shift_button))
-        self.shifted_matrix = ButtonMatrixElement(name="Shifted_Button_Matrix",
+        self.shifted_matrix = ButtonMatrixElement(name='Shifted_Button_Matrix',
           rows=(recursive_map(with_shift, self.matrix_rows_raw)))
         touch_strip_mode_element = SysexElement(send_message_generator=(sysex.make_touch_strip_mode_message))
         touch_strip_light_element = SysexElement(send_message_generator=(sysex.make_touch_strip_light_message))
-        self.touch_strip_tap = create_note_button(12, "Touch_Strip_Tap")
-        self.touch_strip_control = TouchStripElement(name="Touch_Strip_Control",
+        self.touch_strip_tap = create_note_button(12, 'Touch_Strip_Tap')
+        self.touch_strip_control = TouchStripElement(name='Touch_Strip_Control',
           touch_button=(self.touch_strip_tap),
           mode_element=touch_strip_mode_element,
           light_element=touch_strip_light_element)
@@ -44,12 +37,12 @@ class Elements(ElementsBase):
         base_message_generator = make_send_message_generator(sysex.SET_AFTERTOUCH_MODE)
 
         def make_aftertouch_mode_message(mode_id):
-            mode_message = sysex.POLY_AFTERTOUCH if mode_id == "polyphonic" else sysex.MONO_AFTERTOUCH
+            mode_message = sysex.POLY_AFTERTOUCH if mode_id == 'polyphonic' else sysex.MONO_AFTERTOUCH
             return base_message_generator(mode_message)
 
         self.aftertouch_control = SysexElement(sysex_identifier=(sysex.SET_AFTERTOUCH_MODE),
           send_message_generator=make_aftertouch_mode_message,
-          default_value="polyphonic")
+          default_value='polyphonic')
 
     def _create_display_line(self, clear_cmd, write_cmd, index):
         line = SpecialPhysicalDisplay(consts.DISPLAY_LENGTH, 1)

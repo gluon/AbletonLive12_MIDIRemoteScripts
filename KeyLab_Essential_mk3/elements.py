@@ -1,10 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/KeyLab_Essential_mk3/elements.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 6123 bytes
-from __future__ import absolute_import, print_function, unicode_literals
 from functools import partial
 from ableton.v3.control_surface import MIDI_NOTE_TYPE, ElementsBase, MapMode, create_button, create_sysex_sending_button
 from ableton.v3.control_surface.elements import CachingSendMessageGenerator, DisplayLineElement, EncoderElement
@@ -101,7 +94,7 @@ class Elements(ElementsBase):
           send_message_generator=(partial(midi.make_full_screen_message, 23)),
           optimized=True)
         self.display_parameter_commands = []
-        for i, element in enumerate(self.continuous_controls_raw + [self.encoder_9, self.fader_9]):
+        for (i, element) in enumerate(self.continuous_controls_raw + [self.encoder_9, self.fader_9]):
             self.add_sysex_element((midi.DISPLAY_HEADER + (32, i)),
               ("Display_Parameter_Command_{}".format(i)),
               send_message_generator=partial((midi.make_full_screen_message),

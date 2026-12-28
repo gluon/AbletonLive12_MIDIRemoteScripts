@@ -1,11 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/_Framework/CompoundElement.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 10546 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import filter, map
 from .ControlElement import ControlElementClient
 from .NotifyingControlElement import NotifyingControlElement
 from .SubjectSlot import SlotManager, subject_slot_group
@@ -69,10 +61,9 @@ class CompoundElement(NotifyingControlElement, SlotManager, ControlElementClient
             priority = self.get_control_element_priority(element, self.resource.max_priority)
             nested_client = self._get_nested_client(self.resource.owner)
             element.resource.grab(nested_client, priority=priority)
-        else:
-            if not self._is_resource_based:
-                with self._disable_notify_owner_on_button_ownership_change():
-                    element.notify_ownership_change(self, True)
+        elif not self._is_resource_based:
+            with self._disable_notify_owner_on_button_ownership_change():
+                element.notify_ownership_change(self, True)
         return element
 
     def unregister_control_elements(self, *elements):

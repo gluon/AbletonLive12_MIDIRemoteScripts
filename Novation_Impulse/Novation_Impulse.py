@@ -1,22 +1,13 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/Novation_Impulse/Novation_Impulse.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 18735 bytes
-from __future__ import absolute_import, division, print_function, unicode_literals
-from builtins import chr, range, str
-from future.utils import string_types
 from past.utils import old_div
 import Live
-import _Framework.ButtonElement as ButtonElement
-import _Framework.ControlSurface as ControlSurface
-import _Framework.DeviceComponent as DeviceComponent
-import _Framework.DisplayDataSource as DisplayDataSource
+from _Framework.ButtonElement import ButtonElement as ButtonElement
+from _Framework.ControlSurface import ControlSurface as ControlSurface
+from _Framework.DeviceComponent import DeviceComponent as DeviceComponent
+from _Framework.DisplayDataSource import DisplayDataSource as DisplayDataSource
 from _Framework.InputControlElement import *
-import _Framework.PhysicalDisplayElement as PhysicalDisplayElement
-import _Framework.SessionComponent as SessionComponent
-import _Framework.SliderElement as SliderElement
+from _Framework.PhysicalDisplayElement import PhysicalDisplayElement as PhysicalDisplayElement
+from _Framework.SessionComponent import SessionComponent as SessionComponent
+from _Framework.SliderElement import SliderElement as SliderElement
 from .EncoderModeSelector import EncoderModeSelector
 from .PeekableEncoderElement import PeekableEncoderElement
 from .ShiftableTransportComponent import ShiftableTransportComponent
@@ -75,7 +66,7 @@ class Novation_Impulse(ControlSurface):
         self.schedule_message(3, self._send_midi, SYSEX_START + (6, 1, 1, 1, 247))
 
     def handle_sysex(self, midi_bytes):
-        if midi_bytes[0[:-2]] == SYSEX_START + (7, ):
+        if midi_bytes[0:-2] == SYSEX_START + (7, ):
             if midi_bytes[-2] != 0:
                 self._has_sliders = midi_bytes[-2] != 25
                 self.schedule_message(1, self._show_startup_message)
@@ -256,7 +247,7 @@ class Novation_Impulse(ControlSurface):
 
     def _slider_value(self, value, sender):
         if self._mixer.is_enabled():
-            display_string = " - "
+            display_string = ' - '
             if sender.mapped_parameter() != None:
                 master = self.song().master_track
                 tracks = self.song().tracks
@@ -270,16 +261,14 @@ class Novation_Impulse(ControlSurface):
                 else:
                     track = self._mixer.channel_strip(self._sliders.index(sender))._track
                 if track == master:
-                    display_string = "Master"
-                else:
-                    if track in tracks:
-                        display_string = str(list(tracks).index(track) + 1)
-                    else:
-                        if track in returns:
-                            display_string = str(chr(ord("A") + list(returns).index(track)))
-                        else:
-                            display_string += " Volume"
+                    display_string = 'Main'
+                elif track in tracks:
+                    display_string = str(list(tracks).index(track) + 1)
+                elif track in returns:
+                    display_string = str(chr(ord('A') + list(returns).index(track)))
+                display_string += ' Volume'
             self._set_string_to_display(display_string)
+            return None
 
     def _mixer_button_value(self, value, sender):
         if self._mixer.is_enabled():

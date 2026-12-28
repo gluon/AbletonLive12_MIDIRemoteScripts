@@ -1,11 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/Launchpad/MainSelectorComponent.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 12070 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range, str
 from _Framework.SessionZoomingComponent import DeprecatedSessionZoomingComponent
 from .SpecialSessionComponent import SpecialSessionComponent
 from .SubSelectorComponent import *
@@ -24,7 +16,7 @@ class MainSelectorComponent(ModeSelectorComponent):
         self._zooming.name = "Session_Overview"
         self._matrix = matrix
         self._side_buttons = side_buttons
-        self._nav_buttons = top_buttons[None[:4]]
+        self._nav_buttons = top_buttons[:4]
         self._config_button = config_button
         self._zooming.set_empty_value(LED_OFF)
         self._all_buttons = []
@@ -36,7 +28,7 @@ class MainSelectorComponent(ModeSelectorComponent):
         self._sub_modes.set_update_callback(self._update_control_channels)
         self._init_session()
         self._all_buttons = tuple(self._all_buttons)
-        self.set_modes_buttons(top_buttons[4[:None]])
+        self.set_modes_buttons(top_buttons[4:])
 
     def disconnect(self):
         for button in self._modes_buttons:
@@ -96,15 +88,12 @@ class MainSelectorComponent(ModeSelectorComponent):
                     self._modes_buttons[index].turn_on()
                 else:
                     self._modes_buttons[index].turn_off()
-
             for scene_index in range(8):
                 self._side_buttons[scene_index].set_enabled(True)
                 for track_index in range(8):
                     self._matrix.get_button(track_index, scene_index).set_enabled(True)
-
             for button in self._nav_buttons:
                 button.set_enabled(True)
-
             as_active = True
             as_enabled = True
             self._session.set_allow_update(False)
@@ -115,24 +104,22 @@ class MainSelectorComponent(ModeSelectorComponent):
             if self._mode_index == SESSION_MODE:
                 self._setup_mixer(not as_active)
                 self._setup_session(as_active, as_enabled)
+            elif self._mode_index == USER_1_MODE:
+                self._setup_session(not as_active, not as_enabled)
+                self._setup_mixer(not as_active)
+                self._setup_user(release_buttons)
+            elif self._mode_index == USER_2_MODE:
+                self._setup_session(not as_active, not as_enabled)
+                self._setup_mixer(not as_active)
+                self._setup_user(release_buttons)
             else:
-                if self._mode_index == USER_1_MODE:
-                    self._setup_session(not as_active, not as_enabled)
-                    self._setup_mixer(not as_active)
-                    self._setup_user(release_buttons)
-                else:
-                    if self._mode_index == USER_2_MODE:
-                        self._setup_session(not as_active, not as_enabled)
-                        self._setup_mixer(not as_active)
-                        self._setup_user(release_buttons)
-                    else:
-                        if self._mode_index == MIXER_MODE:
-                            self._setup_session(not as_active, as_enabled)
-                            self._setup_mixer(as_active)
-                        else:
-                            self._session.set_allow_update(True)
-                            self._zooming.set_allow_update(True)
-                            self._update_control_channels()
+                if self._mode_index == MIXER_MODE:
+                    self._setup_session(not as_active, as_enabled)
+                    self._setup_mixer(as_active)
+                pass
+            self._session.set_allow_update(True)
+            self._zooming.set_allow_update(True)
+            self._update_control_channels()
 
     def _update_control_channels(self):
         new_channel = self.channel_for_current_mode()

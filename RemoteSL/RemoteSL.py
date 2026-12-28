@@ -1,11 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/RemoteSL/RemoteSL.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 11253 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import object, str
 import Live, MidiRemoteScript
 from _Generic.util import DeviceAppointer
 from .consts import *
@@ -44,10 +36,10 @@ class RemoteSL(object):
         return self._RemoteSL__c_instance.song()
 
     def suggest_input_port(self):
-        return "RemoteSL"
+        return 'RemoteSL'
 
     def suggest_output_port(self):
-        return "RemoteSL"
+        return 'RemoteSL'
 
     def can_lock_to_devices(self):
         return True
@@ -117,4 +109,37 @@ class RemoteSL(object):
         for c in self._RemoteSL__components:
             c.update_display()
 
-    def receive_midiParse error at or near `COME_FROM' instruction at offset 382_0
+    def receive_midi(self, midi_bytes):
+        if midi_bytes[0] & 240 in (NOTE_ON_STATUS, NOTE_OFF_STATUS):
+            channel = midi_bytes[0] & 15
+            note = midi_bytes[1]
+            velocity = midi_bytes[2]
+            if note in fx_notes:
+                self._RemoteSL__effect_controller.receive_midi_note(note, velocity)
+            elif note in mx_notes:
+                self._RemoteSL__mixer_controller.receive_midi_note(note, velocity)
+            else:
+                print('unknown MIDI message %s' % str(midi_bytes))
+        elif midi_bytes[0] & 240 == CC_STATUS:
+            channel = midi_bytes[0] & 15
+            cc_no = midi_bytes[1]
+            cc_value = midi_bytes[2]
+            if cc_no in fx_ccs:
+                self._RemoteSL__effect_controller.receive_midi_cc(cc_no, cc_value)
+            elif cc_no in mx_ccs:
+                self._RemoteSL__mixer_controller.receive_midi_cc(cc_no, cc_value)
+            else:
+                print('unknown MIDI message %s' % str(midi_bytes))
+        elif midi_bytes[0] == 240:
+            if len(midi_bytes) == 13 and midi_bytes[1:4] == (0, 32, 41) and (midi_bytes[8] == ABLETON_PID) and (midi_bytes[10] == 1):
+                self._RemoteSL__automap_has_control = midi_bytes[11] == 0
+                support_mkII = midi_bytes[6] * 100 + midi_bytes[7] >= 1800
+                if not self._RemoteSL__automap_has_control:
+                    self.send_midi(ALL_LEDS_OFF_MESSAGE)
+                for c in self._RemoteSL__components:
+                    c.set_support_mkII(support_mkII)
+                    if not self._RemoteSL__automap_has_control:
+                        c.refresh_state()
+                self.request_rebuild_midi_map()
+        else:
+            print('unknown MIDI message %s' % str(midi_bytes))

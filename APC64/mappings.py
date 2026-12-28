@@ -1,10 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/APC64/mappings.py
-# Compiled at: 2024-03-11 15:53:16
-# Size of source mod 2**32: 8722 bytes
-from __future__ import absolute_import, print_function, unicode_literals
 from ableton.v3.control_surface import ACTIVE_PARAMETER_TIMEOUT, LOW_PRIORITY
 from ableton.v3.control_surface.mode import LatchingBehaviour, MomentaryBehaviour, make_reenter_behaviour
 
@@ -52,12 +45,12 @@ def create_mappings(control_surface):
       send_controls="touch_strips",
       behaviour=make_reenter_behaviour(LatchingBehaviour,
       on_reenter=(control_surface.component_map["Mixer"].cycle_send_index))),
-      channel_strip=dict(component="Mixer",
-      target_track_volume_control="touch_strips_raw[0]",
-      target_track_pan_control="touch_strips_raw[1]",
-      target_track_send_controls="touch_strips_2_thru_7",
+      channel_strip=dict(component="Target_Channel_Strip",
+      volume_control="touch_strips_raw[0]",
+      pan_control="touch_strips_raw[1]",
+      send_controls="touch_strips_2_thru_7",
       behaviour=make_reenter_behaviour(LatchingBehaviour,
-      on_reenter=(control_surface.component_map["Mixer"].target_strip.cycle_send_index))),
+      on_reenter=(control_surface.component_map["Target_Channel_Strip"].cycle_send_index))),
       off=None)
     mappings["Encoder_Modes"] = dict(default_behaviour=MomentaryBehaviour(entry_delay=0.1),
       tempo_button="tempo_button",
@@ -118,7 +111,7 @@ def create_mappings(control_surface):
       delete_button="clear_button"),
       step_seq=encoder_background,
       step_seq_config=(encoder_background.copy()),
-      project=None,
+      project=dict(modes=[session_navigation.copy(), encoder_background.copy()]),
       custom=dict(component="Background", bg_touch_elements="touch_elements"),
       globals=None)
     mappings["Global_Modes"] = dict(shift_button="shift_button",

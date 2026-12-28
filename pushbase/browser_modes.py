@@ -1,10 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/pushbase/browser_modes.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 5315 bytes
-from __future__ import absolute_import, print_function, unicode_literals
 import Live
 from ableton.v2.base import depends, index_if, liveobj_valid
 from ableton.v2.control_surface.mode import Mode
@@ -71,26 +64,25 @@ class BrowserAddEffectMode(Mode):
         self._browser.filter_type = Live.Browser.FilterType.disabled
 
     def get_insert_mode(self):
-        if self.insert_left:
-            return Live.Track.DeviceInsertMode.selected_left
-        return Live.Track.DeviceInsertMode.selected_right
+        return Live.Track.DeviceInsertMode.selected_left if self.insert_left else Live.Track.DeviceInsertMode.selected_right
 
     def get_selection_for_insert(self):
         return self._selection_for_insert
 
     def get_filter_type(self):
         selected = self.get_selection_for_insert()
-        chain = selected.canonical_parent if selected else self._selection.selected_track
+        chain = (selected.canonical_parent if selected else self._selection.selected_track)
         chain_len = len(chain.devices)
-        index = index_if((lambda device: device == selected), chain.devices)
+        index = index_if((lambda device: (device == selected)), chain.devices)
         is_drum_pad = isinstance(chain.canonical_parent, Live.DrumPad.DrumPad)
         midi_support = chain.has_midi_input
-        supports_instrument = is_drum_pad or chain.has_midi_input and (chain.has_audio_output or isinstance(chain, Live.Track.Track))
+        supports_instrument = (is_drum_pad or (chain.has_midi_input and (chain.has_audio_output or isinstance(chain, Live.Track.Track))))
         if self.insert_left:
-            left = chain.devices[index - 1] if index > 0 else None
+            left = (chain.devices[(index - 1)] if (index > 0) else None)
             return filter_type_between(left, selected, midi_support, is_drum_pad, supports_instrument)
-        right = chain.devices[index + 1] if index < chain_len - 1 else None
-        return filter_type_between(selected, right, midi_support, is_drum_pad, supports_instrument)
+        else:
+            right = (chain.devices[(index + 1)] if (index < (chain_len - 1)) else None)
+            return filter_type_between(selected, right, midi_support, is_drum_pad, supports_instrument)
 
 
 def filter_type_between(left, right, supports_midi=False, is_drum_pad=False, supports_instrument=False):
@@ -103,8 +95,6 @@ def filter_type_between(left, right, supports_midi=False, is_drum_pad=False, sup
             return Types.audio_effect_hotswap
     if supports_midi:
         if supports_instrument:
-            if is_drum_pad:
-                return Types.drum_pad_hotswap
-            return Types.instrument_hotswap
+            return Types.drum_pad_hotswap if is_drum_pad else Types.instrument_hotswap
         return Types.midi_effect_hotswap
     return Types.audio_effect_hotswap

@@ -1,10 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/ableton/v2/control_surface/message_scheduler.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 9549 bytes
-from __future__ import absolute_import, print_function, unicode_literals
 from collections import namedtuple
 from ableton.v2.base import const
 
@@ -32,50 +25,48 @@ class MessageScheduler(object):
         self._state = new_state
 
     def _process_request(self, request):
-        if request.action == "send" and not self._state == "idle":
-            if self._state == "grabbed":
-                if self._owner == request.owner:
-                    self._send_message_callback(request.message)
-                    return True
-            return False
-        else:
-            pass
-        if request.action == "grab":
+        if request.action == "send":
+            if self._state == "idle" or (self._state == "grabbed" and self._owner == request.owner):
+                self._send_message_callback(request.message)
+                return True
+            else:
+                return False
+        elif request.action == "grab":
             if self._state == "idle":
                 self._set_state("grabbed")
                 self._owner = request.owner
                 self._owner.send_reply("grab", "1")
                 return True
-            if self._state == "grabbed":
+            elif self._state == "grabbed":
                 request.owner.report_error("unexpected grab")
                 return True
-            return False
-        else:
-            if request.action == "release":
-                if self._state == "idle":
-                    request.owner.report_error("unexpected release")
-                    return True
-                if self._state == "grabbed":
-                    self._owner.send_reply("release", "1")
-                    self._set_state("idle")
-                    self._owner = None
-                    return True
-                return False
             else:
-                if request.action == "send_receive":
-                    if self._state == "idle":
-                        self._send_message_callback(request.message)
-                        self._set_state("wait")
-                        self._owner = request.owner
-                        self._timer.start(request.timeout, self.handle_timeout)
-                        return True
-                    if self._state == "grabbed":
-                        if self._owner == request.owner:
-                            self._send_message_callback(request.message)
-                            self._set_state("grabbed_wait")
-                            self._timer.start(request.timeout, self.handle_timeout)
-                            return True
-                    return False
+                return False
+        elif request.action == "release":
+            if self._state == "idle":
+                request.owner.report_error("unexpected release")
+                return True
+            elif self._state == "grabbed":
+                self._owner.send_reply("release", "1")
+                self._set_state("idle")
+                self._owner = None
+                return True
+            else:
+                return False
+        elif request.action == "send_receive":
+            if self._state == "idle":
+                self._send_message_callback(request.message)
+                self._set_state("wait")
+                self._owner = request.owner
+                self._timer.start(request.timeout, self.handle_timeout)
+                return True
+            elif self._state == "grabbed" and self._owner == request.owner:
+                self._send_message_callback(request.message)
+                self._set_state("grabbed_wait")
+                self._timer.start(request.timeout, self.handle_timeout)
+                return True
+            else:
+                return False
 
     def _queue(self, request):
         if request.owner is not None:

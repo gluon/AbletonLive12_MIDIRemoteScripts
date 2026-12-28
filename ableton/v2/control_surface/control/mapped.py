@@ -1,12 +1,5 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/ableton/v2/control_surface/control/mapped.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 6273 bytes
-from __future__ import absolute_import, print_function, unicode_literals
 from ...base import clamp, listens, liveobj_valid, old_hasattr
-from control_surface.internal_parameter import InternalParameterBase
+from ...control_surface.internal_parameter import InternalParameterBase
 from .control import InputControl
 from .encoder import ValueStepper
 
@@ -15,7 +8,7 @@ class MappedControl(InputControl):
     class State(InputControl.State):
 
         def __init__(self, control=None, manager=None, *a, **k):
-            (super(MappedControl.State, self).__init__)(a, control=control, manager=manager, **k)
+            (super(MappedControl.State, self).__init__)(*a, control=control, manager=manager, **k)
             self._direct_mapping = None
 
         def set_control_element(self, control_element):
@@ -43,7 +36,7 @@ class MappedControl(InputControl):
                 self._control_element.connect_to(self._direct_mapping)
 
         def _update_value_slot(self):
-            self._value_slot.subject = None if (liveobj_valid(self._direct_mapping) and self._direct_mapping.is_enabled) else (self._control_element)
+            self._value_slot.subject = None if (liveobj_valid(self._direct_mapping)) and (self._direct_mapping.is_enabled) else (self._control_element)
 
         def _notifications_enabled(self):
             return super(MappedControl.State, self)._notifications_enabled() and self._direct_mapping is None
@@ -106,7 +99,7 @@ class MappedSensitivitySettingControl(MappedControl):
         def _control_value(self, value):
             if is_zoom_parameter(self.mapped_parameter):
                 self.mapped_parameter.zoom(value * self._control_element.mapping_sensitivity)
-            elif self.mapped_parameter.is_quantized:
+            if self.mapped_parameter.is_quantized:
                 steps = self._quantized_stepper.advance(value)
                 if steps != 0:
                     self.mapped_parameter.value = self._clamp_value_to_parameter_range(self.mapped_parameter.value + steps)

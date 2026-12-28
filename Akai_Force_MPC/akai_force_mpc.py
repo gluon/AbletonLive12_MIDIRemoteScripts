@@ -1,11 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/Akai_Force_MPC/akai_force_mpc.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 22943 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import zip
 from contextlib import contextmanager
 from functools import partial
 from itertools import chain
@@ -37,22 +29,18 @@ from .transport import ForceTransportComponent, MPCTransportComponent
 class Akai_Force_MPC(ControlSurface):
 
     def __init__(self, *a, **k):
-        (super(Akai_Force_MPC, self).__init__)(*a, **k)
+        super(Akai_Force_MPC, self).__init__(*a, **k)
         self._product_id = None
-        self._element_injector = inject(element_container=(const(None))).everywhere()
+        self._element_injector = inject(element_container=const(None)).everywhere()
         self._is_initialized = False
         self._initialize_task = self._tasks.add(task.run(self._initialize))
         self._initialize_task.kill()
         self._components_enabled = False
         with self.component_guard():
-            self._ping_element = SysexElement(send_message_generator=(const(SYSEX_MSG_HEADER + (BROADCAST_ID, PING_MSG_TYPE, SYSEX_END_BYTE))),
-              name="Ping_Element")
-            self._pong_element = MultiElement(*[IdentifyingSysexElement(sysex_identifier=(SYSEX_MSG_HEADER + (identifier, PONG_MSG_TYPE)), name=("Pong_Element_{}".format(index))) for index, identifier in enumerate(SUPPORTED_PRODUCT_IDS)], **{"name": "Pong_Multi_Element"})
-            self._ping_pong = PingPongComponent(on_pong_callback=(self._identify),
-              on_ping_timeout=(partial(self._enable_components, False)),
-              name="Ping_Pong")
-            self._ping_pong.layer = Layer(ping=(self._ping_element),
-              pong=(self._pong_element))
+            self._ping_element = SysexElement(send_message_generator=const(SYSEX_MSG_HEADER + (BROADCAST_ID, PING_MSG_TYPE, SYSEX_END_BYTE)), name='Ping_Element')
+            self._pong_element = MultiElement(*[IdentifyingSysexElement(sysex_identifier=SYSEX_MSG_HEADER + (identifier, PONG_MSG_TYPE), name='Pong_Element_{}'.format(index)) for index, identifier in enumerate(SUPPORTED_PRODUCT_IDS)], name='Pong_Multi_Element')
+            self._ping_pong = PingPongComponent(on_pong_callback=self._identify, on_ping_timeout=partial(self._enable_components, False), name='Ping_Pong')
+            self._ping_pong.layer = Layer(ping=self._ping_element, pong=self._pong_element)
 
     @contextmanager
     def _component_guard(self):
@@ -70,9 +58,8 @@ class Akai_Force_MPC(ControlSurface):
                 self._product_id = id_byte
                 self._create_elements()
                 self._initialize_task.restart()
-            else:
-                if self._product_id == id_byte:
-                    self._enable_components(True)
+            elif self._product_id == id_byte:
+                self._enable_components(True)
 
     def _initialize(self):
         self._create_components()
@@ -86,12 +73,10 @@ class Akai_Force_MPC(ControlSurface):
                 elements_class = None
                 if self.is_force:
                     elements_class = ForceElements
-                else:
-                    if self._product_id == MPC_X_PRODUCT_ID:
-                        elements_class = MPCXElements
-                    else:
-                        if self._product_id == MPC_LIVE_PRODUCT_ID:
-                            elements_class = MPCLiveElements
+                elif self._product_id == MPC_X_PRODUCT_ID:
+                    elements_class = MPCXElements
+                elif self._product_id == MPC_LIVE_PRODUCT_ID:
+                    elements_class = MPCLiveElements
                 self._elements = elements_class(self._product_id)
         self._element_injector = inject(element_container=(const(self._elements))).everywhere()
 

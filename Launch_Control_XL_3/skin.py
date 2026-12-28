@@ -1,10 +1,5 @@
-# Decompiled with pycdc from Ableton Live 12 (Python 3.11).
-# Some functions may be partial: pycdc cannot fully decompile 3.11 bytecode.
 
-# Source Generated with Decompyle++
-# File: skin.pyc (Python 3.11)
-
-from colors import Rgb, make_color_for_liveobj
+from .colors import Rgb, make_color_for_liveobj
 
 class Skin:
     
@@ -50,8 +45,8 @@ class Skin:
         SoloOff = Rgb.BLUE_HALF
         Selected = Rgb.WHITE
         NotSelected = make_color_for_liveobj
-        IncrementSendIndexPressed = Rgb.WHITE
-        IncrementSendIndex = Rgb.WHITE_HALF
+        ScrollSendIndexPressed = Rgb.WHITE
+        ScrollSendIndex = Rgb.WHITE_HALF
 
     
     class DawControlButtonModes:
@@ -73,6 +68,3 @@ class Skin:
         
         class TrackSelect:
             On = Rgb.WHITE
-
-
-

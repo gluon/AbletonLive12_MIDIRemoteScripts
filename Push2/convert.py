@@ -1,11 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/Push2/convert.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 19790 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import map, object, str
 from functools import partial
 import Live
 from ableton.v2.base import EventObject, find_if, listenable_property, listens, liveobj_valid, old_hasattr, task
@@ -26,56 +18,32 @@ def possible_conversions(track, decorator_factory=None):
             if liveobj_valid(drum_rack):
                 drum_pad = drum_rack.view.selected_drum_pad
                 if liveobj_valid(drum_pad) and len(drum_pad.chains) == 1 and find_instrument_devices(drum_pad.chains[0]):
-                    category = MidiTrackWithDrumRack(actions=[
-                     DrumPadToMidiTrack()],
-                      drum_pad=drum_pad,
-                      track=track)
-        else:
-            simpler = find_simpler(track)
-            if simpler != None and simpler.playback_mode == Live.SimplerDevice.PlaybackMode.slicing:
-                category = MidiTrackWithSimpler(actions=[
-                 SlicesToDrumRack()],
-                  device=simpler,
-                  track=track)
+                    category = MidiTrackWithDrumRack(actions=[DrumPadToMidiTrack()], drum_pad=drum_pad, track=track)
             else:
-                category = MidiTrackWithoutSimpler(actions=[
-                 MoveDeviceChain()],
-                  device=simpler,
-                  track=track,
-                  decorator_factory=decorator_factory)
-    else:
-        if is_audio_track(track):
+                simpler = find_simpler(track)
+                if simpler != None and simpler.playback_mode == Live.SimplerDevice.PlaybackMode.slicing:
+                    category = MidiTrackWithSimpler(actions=[SlicesToDrumRack()], device=simpler, track=track)
+                else:
+                    category = MidiTrackWithoutSimpler(actions=[MoveDeviceChain()], device=simpler, track=track, decorator_factory=decorator_factory)
+        elif is_audio_track(track):
             detail_clip = track.canonical_parent.view.detail_clip
             song = track.canonical_parent
             if liveobj_valid(detail_clip) and detail_clip.is_arrangement_clip:
-                actions = detail_clip.is_recording or [
-                 CreateTrackWithSimpler(),
-                 CreateTrackWithClipInDrumRackPad()]
-                if Live.Conversions.is_convertible_to_midi(song, detail_clip):
-                    actions.extend([
-                     ConvertAudioClipToHarmonyMidi(),
-                     ConvertAudioClipToMelodyMidi(),
-                     ConvertAudioClipToDrumsMidi()])
-                category = AudioTrackWithArrangementClip(actions=actions,
-                  song_view=(track.canonical_parent.view),
-                  track=track)
+                if not detail_clip.is_recording:
+                    actions = [CreateTrackWithSimpler(), CreateTrackWithClipInDrumRackPad()]
+                    if Live.Conversions.is_convertible_to_midi(song, detail_clip):
+                        actions.extend([ConvertAudioClipToHarmonyMidi(), ConvertAudioClipToMelodyMidi(), ConvertAudioClipToDrumsMidi()])
+                    category = AudioTrackWithArrangementClip(actions=actions, song_view=track.canonical_parent.view, track=track)
             else:
                 highlighted_clip_slot = track.canonical_parent.view.highlighted_clip_slot
-            clip_slot = find_if((lambda slot: slot.has_clip and highlighted_clip_slot == slot), track.clip_slots)
-            if liveobj_valid(clip_slot):
-                if not clip_slot.is_recording:
-                    actions = [
-                     CreateTrackWithSimpler(),
-                     CreateTrackWithClipInDrumRackPad()]
-                    if Live.Conversions.is_convertible_to_midi(song, clip_slot.clip):
-                        actions.extend([
-                         ConvertAudioClipToHarmonyMidi(),
-                         ConvertAudioClipToMelodyMidi(),
-                         ConvertAudioClipToDrumsMidi()])
-                    category = AudioTrackWithSessionClip(actions=actions,
-                      clip_slot=highlighted_clip_slot,
-                      track=track)
-        return category
+                clip_slot = find_if(lambda slot: slot.has_clip and highlighted_clip_slot == slot, track.clip_slots)
+                if liveobj_valid(clip_slot):
+                    if not clip_slot.is_recording:
+                        actions = [CreateTrackWithSimpler(), CreateTrackWithClipInDrumRackPad()]
+                        if Live.Conversions.is_convertible_to_midi(song, clip_slot.clip):
+                            actions.extend([ConvertAudioClipToHarmonyMidi(), ConvertAudioClipToMelodyMidi(), ConvertAudioClipToDrumsMidi()])
+                        category = AudioTrackWithSessionClip(actions=actions, clip_slot=highlighted_clip_slot, track=track)
+    return category
 
 
 class ConvertAction(object):
@@ -110,7 +78,7 @@ class NullConvertCategory(ConvertCategory):
 class TrackBasedConvertCategory(ConvertCategory):
 
     def __init__(self, track=None, *a, **k):
-        (super(TrackBasedConvertCategory, self).__init__)(a, color_source=track, name_source=track, **k)
+        (super(TrackBasedConvertCategory, self).__init__)(*a, color_source=track, name_source=track, **k)
         self._track = track
 
 
@@ -154,9 +122,7 @@ class MidiTrackWithoutSimpler(TrackBasedConvertCategory):
 
         def create_copier_if_decorated(simpler):
             decorated = find_decorated_object(simpler, self._decorator_factory)
-            if decorated:
-                return SimplerDecoratedPropertiesCopier(decorated, self._decorator_factory)
-
+            return SimplerDecoratedPropertiesCopier(decorated, self._decorator_factory) if decorated else None
         return list(map(create_copier_if_decorated, find_simplers(self._track)))
 
 
@@ -202,7 +168,7 @@ class AudioTrackWithSessionClip(ConvertCategory):
     internal_name = "audio_clip_to_simpler"
 
     def __init__(self, clip_slot=None, track=None, *a, **k):
-        (super(AudioTrackWithSessionClip, self).__init__)(a, name_source=clip_slot.clip, color_source=clip_slot.clip, **k)
+        (super(AudioTrackWithSessionClip, self).__init__)(*a, name_source=clip_slot.clip, color_source=clip_slot.clip, **k)
         self._clip_slot = clip_slot
         self._track = track
         self._AudioTrackWithSessionClip__on_has_clip_changed.subject = self._clip_slot
@@ -220,7 +186,7 @@ class AudioTrackWithArrangementClip(ConvertCategory):
     internal_name = "audio_arrangement_clip_to_simpler"
 
     def __init__(self, song_view=None, track=None, *a, **k):
-        (super(AudioTrackWithArrangementClip, self).__init__)(a, name_source=song_view.detail_clip, color_source=song_view.detail_clip, **k)
+        (super(AudioTrackWithArrangementClip, self).__init__)(*a, name_source=song_view.detail_clip, color_source=song_view.detail_clip, **k)
         self._clip = song_view.detail_clip
         self._track = track
         self._AudioTrackWithArrangementClip__on_detail_clip_changed.subject = song_view
@@ -276,7 +242,7 @@ class MidiTrackWithDrumRack(ConvertCategory):
     internal_name = "drum_pad_to_midi_track"
 
     def __init__(self, drum_pad=None, track=None, *a, **k):
-        (super(MidiTrackWithDrumRack, self).__init__)(a, name_source=drum_pad, color_source=track, **k)
+        (super(MidiTrackWithDrumRack, self).__init__)(*a, name_source=drum_pad, color_source=track, **k)
         self._MidiTrackWithDrumRack__on_devices_changed.subject = drum_pad.chains[0]
         self._MidiTrackWithDrumRack__on_chains_changed.subject = drum_pad
         self._drum_pad = drum_pad

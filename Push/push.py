@@ -1,11 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/Push/push.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 41498 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import object, range, str
 import logging, weakref
 from copy import copy
 from functools import partial
@@ -148,7 +140,7 @@ class Push(PushBase):
           priority=(consts.DIALOG_PRIORITY))
 
     def _init_handshake(self):
-        dongle_message, dongle = make_dongle_message(sysex.DONGLE_ENQUIRY_PREFIX)
+        (dongle_message, dongle) = make_dongle_message(sysex.DONGLE_ENQUIRY_PREFIX)
         identity_control = create_sysex_element(sysex.IDENTITY_PREFIX, sysex.IDENTITY_ENQUIRY)
         dongle_control = create_sysex_element(sysex.DONGLE_PREFIX, dongle_message)
         presentation_control = create_sysex_element(sysex.DONGLE_PREFIX, sysex.make_presentation_message(self.application))
@@ -229,9 +221,8 @@ class Push(PushBase):
         if mode == LIVE_MODE:
             if self._start_handshake_task.is_running:
                 self._start_handshake()
-            else:
-                if self._handshake.handshake_succeeded:
-                    self.update()
+            elif self._handshake.handshake_succeeded:
+                self.update()
 
     def _create_background_layer(self):
         return super(Push, self)._create_background_layer() + Layer(display_line1="display_line1",
@@ -266,12 +257,12 @@ class Push(PushBase):
          self._track_modes, (self._mixer, self._mixer_layer)] + super(Push, self)._create_clip_mode()
 
     def _create_clip_loop_layer(self):
-        return super(Push, self)._create_clip_loop_layer() + Layer(name_display=(self.elements.display_line1.subdisplay[None[:36]]),
-          value_display=(self.elements.display_line2.subdisplay[None[:36]]))
+        return super(Push, self)._create_clip_loop_layer() + Layer(name_display=(self.elements.display_line1.subdisplay[:36]),
+          value_display=(self.elements.display_line2.subdisplay[:36]))
 
     def _create_clip_audio_layer(self):
-        return super(Push, self)._create_clip_audio_layer() + Layer(name_display=(self.elements.display_line1.subdisplay[36[:None]]),
-          value_display=(self.elements.display_line2.subdisplay[36[:None]]))
+        return super(Push, self)._create_clip_audio_layer() + Layer(name_display=(self.elements.display_line1.subdisplay[36:]),
+          value_display=(self.elements.display_line2.subdisplay[36:]))
 
     def _create_clip_name_layer(self):
         return super(Push, self)._create_clip_name_layer() + Layer(display="display_line3")
@@ -361,7 +352,7 @@ class Push(PushBase):
                 self._main_modes.selected_mode = "device"
 
     def _create_browser(self):
-        state_buttons = self.elements.track_state_buttons.submatrix[(None[:7], None[:None])]
+        state_buttons = self.elements.track_state_buttons.submatrix[:7, :]
         browser = BrowserComponent(name="Browser",
           is_enabled=False,
           layer=Layer(encoder_controls="global_param_controls",
@@ -426,16 +417,16 @@ class Push(PushBase):
           layer=(
          BackgroundLayer("display_line1",
            "display_line2", priority=(consts.DIALOG_PRIORITY)),
-         Layer(scale_line1=(self.elements.display_line1.subdisplay[None[:18]]),
-           scale_line2=(self.elements.display_line2.subdisplay[None[:18]]),
-           scale_line3=(self.elements.display_line3.subdisplay[None[:9]]),
-           scale_line4=(self.elements.display_line4.subdisplay[None[:9]]),
-           top_display_line=(self.elements.display_line3.subdisplay[9[:None]]),
-           bottom_display_line=(self.elements.display_line4.subdisplay[9[:None]]),
+         Layer(scale_line1=(self.elements.display_line1.subdisplay[:18]),
+           scale_line2=(self.elements.display_line2.subdisplay[:18]),
+           scale_line3=(self.elements.display_line3.subdisplay[:9]),
+           scale_line4=(self.elements.display_line4.subdisplay[:9]),
+           top_display_line=(self.elements.display_line3.subdisplay[9:]),
+           bottom_display_line=(self.elements.display_line4.subdisplay[9:]),
            top_buttons="select_buttons",
            bottom_buttons="track_state_buttons",
            encoder_controls="global_param_controls",
-           _notification=(self._notification.use_single_line(0, get_slice[18[:None]], align_right)),
+           _notification=(self._notification.use_single_line(0, get_slice[18:], align_right)),
            priority=(consts.DIALOG_PRIORITY)),
          Layer(presets_toggle_button="shift_button")))
         presets_layer = (
@@ -515,7 +506,7 @@ class Push(PushBase):
     def _init_fixed_length(self):
         super(Push, self)._init_fixed_length()
         self._fixed_length.settings_component.layer = (
-         BackgroundLayer((self.elements.track_state_buttons.submatrix[(None[:7], None[:None])]),
+         BackgroundLayer((self.elements.track_state_buttons.submatrix[:7, :]),
            "display_line1",
            "display_line2",
            priority=(consts.MOMENTARY_DIALOG_PRIORITY)),

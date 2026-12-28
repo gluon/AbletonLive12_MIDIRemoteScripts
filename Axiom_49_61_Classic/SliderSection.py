@@ -1,11 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/Axiom_49_61_Classic/SliderSection.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 4574 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import object, range
 import Live
 from _Axiom.consts import *
 
@@ -45,23 +37,24 @@ class SliderSection(object):
             button_index = list(AXIOM_BUTTONS).index(cc_no)
             if cc_no == AXIOM_BUT9:
                 self._SliderSection__mod_pressed = cc_value == 127
-            else:
-                if button_index in range(8):
-                    tracks = self._SliderSection__parent.song().visible_tracks
-                    track_index = button_index + 8 * channel
-                    if len(tracks) > track_index:
-                        track = tracks[track_index]
-                        if track:
-                            if track.can_be_armed:
-                                if not self._SliderSection__mod_pressed:
-                                    track.mute = not track.mute
-                                else:
-                                    track.arm = not track.arm
-                                    if self._SliderSection__parent.song().exclusive_arm:
-                                        for t in tracks:
-                                            if t.can_be_armed and t.arm:
-                                                t.arm = t == track or False
+            elif button_index in range(8):
+                tracks = self._SliderSection__parent.song().visible_tracks
+                track_index = button_index + 8 * channel
+                if len(tracks) > track_index:
+                    track = tracks[track_index]
+                    if track:
+                        if track.can_be_armed:
+                            if not self._SliderSection__mod_pressed:
+                                track.mute = not track.mute
+                            else:
+                                track.arm = not track.arm
+                                if self._SliderSection__parent.song().exclusive_arm:
+                                    for t in tracks:
+                                        if t.can_be_armed:
+                                            if t.arm:
+                                                if not t == track:
+                                                    t.arm = False
 
-                                    if track.arm:
-                                        if track.view.select_instrument():
-                                            self._SliderSection__parent.song().view.selected_track = track
+                                if track.arm:
+                                    if track.view.select_instrument():
+                                        self._SliderSection__parent.song().view.selected_track = track

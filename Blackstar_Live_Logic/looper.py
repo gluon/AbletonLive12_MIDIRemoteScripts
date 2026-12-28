@@ -1,10 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/Blackstar_Live_Logic/looper.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 13498 bytes
-from __future__ import absolute_import, print_function, unicode_literals
 from functools import partial
 from itertools import chain, islice, repeat
 from math import ceil
@@ -45,7 +38,7 @@ class LooperComponent(Component):
             return
         track = self._tracks[switch.index]
         if not is_group_track(track):
-            self._delete_target_for_track[track] = self._get_controlled_clip_slot(track) if not fired_clip_slot(track) else None
+            self._delete_target_for_track[track] = self._get_controlled_clip_slot(track) if (not fired_clip_slot(track)) else None
             self._begin_or_finish_loop(track)
 
     @foot_switches.pressed_delayed
@@ -64,13 +57,12 @@ class LooperComponent(Component):
     def __on_song_time_changed(self):
         if not self.song.is_playing:
             return
+        time = self.song.get_current_beats_song_time()
+        self.foot_switches.update_time(time)
+        if liveobj_valid(self._longest_playing_clip):
+            bars, beats = get_clip_time(self._longest_playing_clip)
         else:
-            time = self.song.get_current_beats_song_time()
-            self.foot_switches.update_time(time)
-            if liveobj_valid(self._longest_playing_clip):
-                bars, beats = get_clip_time(self._longest_playing_clip)
-            else:
-                bars, beats = 0, time.beats
+            bars, beats = 0, time.beats
         self.time_display.update_time(bars, beats)
 
     @listens("is_playing")
@@ -116,18 +108,16 @@ class LooperComponent(Component):
     def _start_or_stop_playback(self, track):
         if not has_clips(track):
             self.song.is_playing = True
-            if not is_group_track(track):
-                return self._exclusive_arm(track)
-            return self._exclusive_arm_next_track(self._tracks.index(track))
-            if is_group_track(track):
-                return self._start_or_stop_group_track(track)
-            if playing_or_recording_clip_slot(track):
-                if not self.song.is_playing:
-                    self.song.is_playing = True
-                    return
-                stop_all_clips(track)
-                if self.song.exclusive_arm:
-                    any(map(recording_clip_slot, filter((lambda t: t != track), self._tracks))) or self._exclusive_arm(track)
+            return self._exclusive_arm(track) if not is_group_track(track) else self._exclusive_arm_next_track(self._tracks.index(track))
+        if is_group_track(track):
+            return self._start_or_stop_group_track(track)
+        if playing_or_recording_clip_slot(track):
+            if not self.song.is_playing:
+                self.song.is_playing = True
+                return
+            stop_all_clips(track)
+            if self.song.exclusive_arm and (not any(map(recording_clip_slot, filter(lambda t: t != track, self._tracks)))):
+                self._exclusive_arm(track)
         else:
             fire(self._get_controlled_clip_slot(track))
 
@@ -148,7 +138,7 @@ class LooperComponent(Component):
         delete_target = self._delete_target_for_track.get(track, None)
         if track in self._delete_target_for_track:
             del self._delete_target_for_track[track]
-        elif liveobj_valid(delete_target):
+        if liveobj_valid(delete_target):
             delete_clip(delete_target)
             delete_clip(playing_or_recording_clip_slot(track))
             stop_all_clips(track, quantized=False)
@@ -169,7 +159,7 @@ class LooperComponent(Component):
         self._LooperComponent__on_fired_slot_index_changed.replace_subjects(self._tracks)
         self._LooperComponent__on_playing_slot_index_changed.replace_subjects(flatten_tracks(self._tracks))
         self._LooperComponent__on_input_routing_type_changed.replace_subjects(self._tracks)
-        for i, track in enumerate(self._tracks):
+        for (i, track) in enumerate(self._tracks):
             self._update_leds(i, track)
             self._is_clip_recording_slots[i].subject = playing_or_recording_clip(track)
 
@@ -194,19 +184,18 @@ class LooperComponent(Component):
         color = "DefaultButton.Off"
         if is_fired(track):
             color = "Subdivision_Pulse"
+        elif recording_clip_slot(track) or any(map(recording_clip_slot, grouped_tracks(track))):
+            color = "Beat_Pulse"
         else:
-            if recording_clip_slot(track) or any(map(recording_clip_slot, grouped_tracks(track))):
-                color = "Beat_Pulse"
-            else:
-                if playing_clip_slot(track) or any(map(playing_clip_slot, grouped_tracks(track))):
-                    color = "DefaultButton.On"
+            if playing_clip_slot(track) or any(map(playing_clip_slot, grouped_tracks(track))):
+                color = "DefaultButton.On"
         self.foot_switches[index].color = color
 
     def _exclusive_arm_next_track(self, index):
         if not self.song.exclusive_arm:
             return
         next_index = (index + 1) % len(self._tracks)
-        self._exclusive_arm(find_if((lambda t: liveobj_valid(t) and not is_group_track(t) and not playing_or_recording_clip_slot(t)), chain(self._tracks[next_index[:None]], self._tracks[None[:next_index]])) or self._tracks[next_index])
+        self._exclusive_arm(find_if((lambda t: liveobj_valid(t) and not is_group_track(t) and not playing_or_recording_clip_slot(t)), chain(self._tracks[next_index:], self._tracks[:next_index])) or self._tracks[next_index])
 
     def _exclusive_arm(self, track):
         if not self.song.exclusive_arm or is_group_track(track):

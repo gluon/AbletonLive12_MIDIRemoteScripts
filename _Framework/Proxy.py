@@ -1,12 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/_Framework/Proxy.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 3335 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import object
-from future.utils import raise_
 from ableton.v2.base import old_hasattr
 from .Util import BooleanContext
 
@@ -29,18 +20,18 @@ class ProxyBase(object):
                 if old_hasattr(interface, name):
                     return getattr(obj, name)
             return getattr(interface, name)
-        raise_(AttributeError, "Does not have attribute %s" % name)
+        raise AttributeError("Does not have attribute %s" % name)
 
     def __setattr__(self, name, value):
         obj = self.proxied_object
         interface = self.proxied_interface
         if obj and old_hasattr(interface, name):
             if self.proxy_old_hasattr(name):
-                raise_(AttributeError, "Ambiguous set attribute: %s proxied: %s" % (name, obj))
+                raise AttributeError("Ambiguous set attribute: %s proxied: %s" % (name, obj))
             setattr(obj, name, value)
         else:
             if old_hasattr(interface, name):
-                raise_(AttributeError, "Ambiguous set attribute: %s proxied: %s" % (name, obj))
+                raise AttributeError("Ambiguous set attribute: %s proxied: %s" % (name, obj))
             self.__dict__[name] = value
 
     @property

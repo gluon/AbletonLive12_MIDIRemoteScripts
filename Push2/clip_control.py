@@ -1,11 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/Push2/clip_control.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 42233 bytes
-from __future__ import absolute_import, division, print_function, unicode_literals
-from builtins import map, round, str
 from past.utils import old_div
 from contextlib import contextmanager
 from itertools import chain
@@ -143,28 +135,22 @@ class LoopSettingsControllerComponent(LoopSettingsControllerComponentBase):
 
     @property
     def looping(self):
-        if self.clip:
-            return self._loop_model.looping
-        return False
+        return self._loop_model.looping if self.clip else False
 
     @property
     def loop_parameters(self):
         if not liveobj_valid(self.clip):
             return []
         parameters = self._looping_settings if self.looping else self._non_looping_settings
-        if self.zoom:
-            return [self.zoom] + parameters
-        return parameters
+        return [self.zoom] + parameters if self.zoom else parameters
 
     @property
     def zoom(self):
-        if liveobj_valid(self.clip):
-            return getattr(self.clip, "zoom", None)
+        return getattr(self.clip, 'zoom', None) if liveobj_valid(self.clip) else None
 
     @listenable_property
     def timeline_navigation(self):
-        if liveobj_valid(self.clip):
-            return getattr(self.clip, "timeline_navigation", None)
+        return getattr(self.clip, 'timeline_navigation', None) if liveobj_valid(self.clip) else None
 
     @listens("is_recording")
     def __on_is_recording_changed(self):
@@ -356,21 +342,15 @@ class AudioClipSettingsControllerComponent(AudioClipSettingsControllerComponentB
 
     @property
     def audio_parameters(self):
-        if liveobj_valid(self.clip):
-            return self._audio_clip_parameters
-        return []
+        return self._audio_clip_parameters if liveobj_valid(self.clip) else []
 
     @property
     def warping(self):
-        if liveobj_valid(self.clip):
-            return self._audio_clip_model.warping
-        return False
+        return self._audio_clip_model.warping if liveobj_valid(self.clip) else False
 
     @property
     def gain(self):
-        if liveobj_valid(self.clip):
-            return self._audio_clip_model.gain
-        return 0.0
+        return self._audio_clip_model.gain if liveobj_valid(self.clip) else 0.0
 
     @property
     def waveform_real_time_channel_id(self):
@@ -408,20 +388,15 @@ class AudioClipSettingsControllerComponent(AudioClipSettingsControllerComponentB
 
 
 def register_matrix_mode(matrix_map, name, modes_component=None, parent_path=None):
-
     def find_leaf(tree, path):
-        key_name, rest = path[0], path[1[:None]]
+        key_name, rest = (path[0], path[1:])
         if key_name not in tree:
             tree[key_name] = dict(modes_component=None, children={})
-        sub_tree = tree[key_name]["children"]
-        if len(rest) == 0:
-            return sub_tree
-        return find_leaf(sub_tree, rest)
-
+        sub_tree = tree[key_name]['children']
+        return sub_tree if len(rest) == 0 else find_leaf(sub_tree, rest)
     matrix_map_to_edit = matrix_map if parent_path is None else find_leaf(matrix_map, parent_path)
-    children_to_add_to_map = matrix_map_to_edit[name].get("children", {}) if name in matrix_map_to_edit else {}
-    matrix_map_to_edit[name] = dict(modes_component=modes_component,
-      children=children_to_add_to_map)
+    children_to_add_to_map = matrix_map_to_edit[name].get('children', {}) if name in matrix_map_to_edit else {}
+    matrix_map_to_edit[name] = dict(modes_component=modes_component, children=children_to_add_to_map)
 
 
 class MatrixModeWatcherComponent(Component):
@@ -431,7 +406,7 @@ class MatrixModeWatcherComponent(Component):
         self._matrix_mode_map = matrix_mode_map
 
         def connect_listeners(dct):
-            for key, value in dct.items():
+            for (key, value) in dct.items():
                 if key == "modes_component":
                     self.register_slot(value, self._MatrixModeWatcherComponent__on_matrix_mode_changed, "selected_mode")
                 else:
@@ -476,112 +451,112 @@ class MatrixModeWatcherComponent(Component):
 
 
 _MATRIX_MODE_PATH_TO_DATA = {'matrix_modes.note.instrument.play':{
-  'Fold': True, 
-  'NumDisplayKeys': 0, 
-  'ShowGridWindow': False, 
-  'ShowScrollbarCursor': False, 
-  'NumPitches': 128, 
-  'PitchOffset': 0, 
-  'ShowStepLengthGrid': False, 
-  'ShowMultipleGridWindows': False}, 
+   'Fold': True,
+   'NumDisplayKeys': 0,
+   'ShowGridWindow': False,
+   'ShowScrollbarCursor': False,
+   'NumPitches': 128,
+   'PitchOffset': 0,
+   'ShowStepLengthGrid': False,
+   'ShowMultipleGridWindows': False}, 
  'matrix_modes.note.instrument.sequence':{
-  'Fold': False, 
-  'NumDisplayKeys': 23, 
-  'ShowGridWindow': True, 
-  'ShowScrollbarCursor': True, 
-  'NumPitches': 128, 
-  'PitchOffset': 0, 
-  'ShowStepLengthGrid': True, 
-  'ShowMultipleGridWindows': False}, 
+   'Fold': False,
+   'NumDisplayKeys': 23,
+   'ShowGridWindow': True,
+   'ShowScrollbarCursor': True,
+   'NumPitches': 128,
+   'PitchOffset': 0,
+   'ShowStepLengthGrid': True,
+   'ShowMultipleGridWindows': False}, 
  'matrix_modes.note.instrument.split_melodic_sequencer':{
-  'Fold': True, 
-  'NumDisplayKeys': 32, 
-  'ShowGridWindow': True, 
-  'ShowScrollbarCursor': True, 
-  'NumPitches': 128, 
-  'PitchOffset': 0, 
-  'ShowStepLengthGrid': True, 
-  'ShowMultipleGridWindows': True}, 
+   'Fold': True,
+   'NumDisplayKeys': 32,
+   'ShowGridWindow': True,
+   'ShowScrollbarCursor': True,
+   'NumPitches': 128,
+   'PitchOffset': 0,
+   'ShowStepLengthGrid': True,
+   'ShowMultipleGridWindows': True}, 
  'matrix_modes.note.drums.64pads':{
-  'Fold': True, 
-  'NumDisplayKeys': 0, 
-  'ShowGridWindow': False, 
-  'ShowScrollbarCursor': False, 
-  'NumPitches': 128, 
-  'PitchOffset': 0, 
-  'ShowStepLengthGrid': False, 
-  'ShowMultipleGridWindows': False}, 
+   'Fold': True,
+   'NumDisplayKeys': 0,
+   'ShowGridWindow': False,
+   'ShowScrollbarCursor': False,
+   'NumPitches': 128,
+   'PitchOffset': 0,
+   'ShowStepLengthGrid': False,
+   'ShowMultipleGridWindows': False}, 
  'matrix_modes.note.drums.sequencer_loop':{
-  'Fold': False, 
-  'NumDisplayKeys': 17, 
-  'ShowGridWindow': True, 
-  'ShowScrollbarCursor': True, 
-  'NumPitches': 128, 
-  'PitchOffset': 0, 
-  'ShowStepLengthGrid': True, 
-  'ShowMultipleGridWindows': False}, 
+   'Fold': False,
+   'NumDisplayKeys': 17,
+   'ShowGridWindow': True,
+   'ShowScrollbarCursor': True,
+   'NumPitches': 128,
+   'PitchOffset': 0,
+   'ShowStepLengthGrid': True,
+   'ShowMultipleGridWindows': False}, 
  'matrix_modes.note.drums.sequencer_velocity_levels':{
-  'Fold': False, 
-  'NumDisplayKeys': 17, 
-  'ShowGridWindow': True, 
-  'ShowScrollbarCursor': True, 
-  'NumPitches': 128, 
-  'PitchOffset': 0, 
-  'ShowStepLengthGrid': True, 
-  'ShowMultipleGridWindows': False}, 
+   'Fold': False,
+   'NumDisplayKeys': 17,
+   'ShowGridWindow': True,
+   'ShowScrollbarCursor': True,
+   'NumPitches': 128,
+   'PitchOffset': 0,
+   'ShowStepLengthGrid': True,
+   'ShowMultipleGridWindows': False}, 
  'matrix_modes.note.slicing.64pads':{
-  'Fold': True, 
-  'NumDisplayKeys': 0, 
-  'ShowGridWindow': False, 
-  'ShowScrollbarCursor': False, 
-  'NumPitches': 64, 
-  'PitchOffset': 36, 
-  'ShowStepLengthGrid': False, 
-  'ShowMultipleGridWindows': False}, 
+   'Fold': True,
+   'NumDisplayKeys': 0,
+   'ShowGridWindow': False,
+   'ShowScrollbarCursor': False,
+   'NumPitches': 64,
+   'PitchOffset': 36,
+   'ShowStepLengthGrid': False,
+   'ShowMultipleGridWindows': False}, 
  'matrix_modes.note.slicing.sequencer_loop':{
-  'Fold': False, 
-  'NumDisplayKeys': 17, 
-  'ShowGridWindow': True, 
-  'ShowScrollbarCursor': True, 
-  'NumPitches': 64, 
-  'PitchOffset': 36, 
-  'ShowStepLengthGrid': True, 
-  'ShowMultipleGridWindows': False}, 
+   'Fold': False,
+   'NumDisplayKeys': 17,
+   'ShowGridWindow': True,
+   'ShowScrollbarCursor': True,
+   'NumPitches': 64,
+   'PitchOffset': 36,
+   'ShowStepLengthGrid': True,
+   'ShowMultipleGridWindows': False}, 
  'matrix_modes.note.slicing.sequencer_velocity_levels':{
-  'Fold': False, 
-  'NumDisplayKeys': 17, 
-  'ShowGridWindow': True, 
-  'ShowScrollbarCursor': True, 
-  'NumPitches': 64, 
-  'PitchOffset': 36, 
-  'ShowStepLengthGrid': True, 
-  'ShowMultipleGridWindows': False}, 
+   'Fold': False,
+   'NumDisplayKeys': 17,
+   'ShowGridWindow': True,
+   'ShowScrollbarCursor': True,
+   'NumPitches': 64,
+   'PitchOffset': 36,
+   'ShowStepLengthGrid': True,
+   'ShowMultipleGridWindows': False}, 
  'matrix_modes.session':{
-  'Fold': True, 
-  'NumDisplayKeys': 0, 
-  'ShowGridWindow': False, 
-  'ShowScrollbarCursor': False, 
-  'NumPitches': 128, 
-  'PitchOffset': 0, 
-  'ShowStepLengthGrid': False, 
-  'ShowMultipleGridWindows': False}}
+   'Fold': True,
+   'NumDisplayKeys': 0,
+   'ShowGridWindow': False,
+   'ShowScrollbarCursor': False,
+   'NumPitches': 128,
+   'PitchOffset': 0,
+   'ShowStepLengthGrid': False,
+   'ShowMultipleGridWindows': False}}
 _DEFAULT_VIEW_DATA = {
- 'Fold': True, 
- 'NumDisplayKeys': 0, 
- 'ShowGridWindow': False, 
- 'ShowScrollbarCursor': False, 
- 'MinPitch': DEFAULT_START_NOTE, 
- 'MaxSequenceablePitch': DEFAULT_START_NOTE, 
- 'MinSequenceablePitch': DEFAULT_START_NOTE, 
- 'PageIndex': 0, 
- 'PageLength': 1.0, 
- 'MinGridWindowPitch': DEFAULT_START_NOTE, 
- 'MaxGridWindowPitch': DEFAULT_START_NOTE, 
- 'NumPitches': 128, 
- 'PitchOffset': 0, 
- 'ShowStepLengthGrid': False, 
- 'IsRecording': False, 
- 'ShowMultipleGridWindows': False}
+  'Fold': True,
+  'NumDisplayKeys': 0,
+  'ShowGridWindow': False,
+  'ShowScrollbarCursor': False,
+  'MinPitch': DEFAULT_START_NOTE,
+  'MaxSequenceablePitch': DEFAULT_START_NOTE,
+  'MinSequenceablePitch': DEFAULT_START_NOTE,
+  'PageIndex': 0,
+  'PageLength': 1.0,
+  'MinGridWindowPitch': DEFAULT_START_NOTE,
+  'MaxGridWindowPitch': DEFAULT_START_NOTE,
+  'NumPitches': 128,
+  'PitchOffset': 0,
+  'ShowStepLengthGrid': False,
+  'IsRecording': False,
+  'ShowMultipleGridWindows': False}
 
 def get_static_view_data(matrix_mode_path):
     return _MATRIX_MODE_PATH_TO_DATA.get(matrix_mode_path, _DEFAULT_VIEW_DATA)
@@ -758,12 +733,11 @@ class MidiClipControllerComponent(Component):
                     lower = self._most_recent_editable_pitches[0]
                     upper = self._most_recent_editable_pitches[-1]
                     self._loose_follow_base_note = (lower + upper) // 2 - num_visible_keys // 2
-                elif static_view_data["ShowGridWindow"]:
+                if static_view_data["ShowGridWindow"]:
                     self._focus_grid_window()
-                else:
-                    if liveobj_valid(self.clip):
-                        nav = self.clip.timeline_navigation
-                        nav.set_focus_marker_without_updating_visible_region("start_marker")
+                elif liveobj_valid(self.clip):
+                    nav = self.clip.timeline_navigation
+                    nav.set_focus_marker_without_updating_visible_region("start_marker")
                 self._configure_visualisation()
                 self._update_notification_mutes()
 
@@ -811,12 +785,11 @@ class MidiClipControllerComponent(Component):
         return get_static_view_data(self._matrix_mode_watcher.matrix_mode_path)
 
     def _add_items_to_view_data(self, view_data):
-        for key, value in self.get_static_view_data().items():
+        for (key, value) in self.get_static_view_data().items():
             view_data[key] = value
 
     def matrix_mode_path(self):
-        if self._matrix_mode_watcher is not None:
-            return self._matrix_mode_watcher.matrix_mode_path
+        return self._matrix_mode_watcher.matrix_mode_path if self._matrix_mode_watcher is not None else None
 
     def _update_notification_mutes(self):
         for component in chain(self._sequencers, self._instruments):
@@ -859,9 +832,7 @@ class MidiClipControllerComponent(Component):
         return self._most_recent_max_note
 
     def _update_minimum_sequenceable_pitch(self):
-        if self.matrix_mode_path() == "matrix_modes.note.instrument.sequence":
-            return self._most_recent_editable_pitches[0]
-        return self._most_recent_base_note
+        return self._most_recent_editable_pitches[0] if self.matrix_mode_path() == 'matrix_modes.note.instrument.sequence' else self._most_recent_base_note
 
     def _update_note_colors(self):
         matrix_mode = self.matrix_mode_path()
@@ -903,7 +874,7 @@ class MidiClipControllerComponent(Component):
                     view_data = visualisation.get_view_data()
                     if self._matrix_mode_watcher is not None:
                         self._add_items_to_view_data(view_data)
-                    for key, value in new_data.items():
+                    for (key, value) in new_data.items():
                         view_data[key] = value
 
                     visualisation.set_view_data(view_data)

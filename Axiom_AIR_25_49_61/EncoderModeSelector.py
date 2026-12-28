@@ -1,12 +1,4 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/Axiom_AIR_25_49_61/EncoderModeSelector.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 3714 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range
-import _Framework.ModeSelectorComponent as ModeSelectorComponent
+from _Framework.ModeSelectorComponent import ModeSelectorComponent as ModeSelectorComponent
 from .consts import *
 
 class EncoderModeSelector(ModeSelectorComponent):
@@ -58,31 +50,28 @@ class EncoderModeSelector(ModeSelectorComponent):
                     encoder.set_on_off_values(GRN_FULL, LED_OFF)
                 elif self._mode_index == 3:
                     encoder.set_on_off_values(RED_FULL, LED_OFF)
-
             if self._mode_index == 0:
                 self._modes_buttons[0].send_value(AMB_FULL, True)
                 self._modes_buttons[1].send_value(LED_OFF, True)
-            else:
-                if self._mode_index == 1:
-                    self._modes_buttons[0].send_value(RED_FULL, True)
-                    self._modes_buttons[1].send_value(LED_OFF, True)
-                else:
-                    if self._mode_index == 2:
-                        self._modes_buttons[0].send_value(GRN_FULL, True)
-                        self._modes_buttons[1].send_value(LED_OFF, True)
-                        self._mixer.set_send_controls(self._encoders)
-                    else:
-                        if self._mode_index == 3:
-                            self._modes_buttons[0].send_value(LED_OFF, True)
-                            self._modes_buttons[1].send_value(RED_FULL, True)
-                            self._device.set_parameter_controls(self._encoders)
-                        self._device.set_allow_update(True)
-                        self._mixer.set_allow_update(True)
+            elif self._mode_index == 1:
+                self._modes_buttons[0].send_value(RED_FULL, True)
+                self._modes_buttons[1].send_value(LED_OFF, True)
+            elif self._mode_index == 2:
+                self._modes_buttons[0].send_value(GRN_FULL, True)
+                self._modes_buttons[1].send_value(LED_OFF, True)
+                self._mixer.set_send_controls(self._encoders)
+            elif self._mode_index == 3:
+                self._modes_buttons[0].send_value(LED_OFF, True)
+                self._modes_buttons[1].send_value(RED_FULL, True)
+                self._device.set_parameter_controls(self._encoders)
+            self._device.set_allow_update(True)
+            self._mixer.set_allow_update(True)
 
     def _mode_value(self, value, sender):
-        if self.is_enabled() and value != 0 or sender.is_momentary() or self._modes_buttons.index(sender) == 0:
-            if self._mode_index != self.number_of_modes() - 1:
-                self._submode_index = (self._submode_index + 1) % (self.number_of_modes() - 1)
-            self.set_mode(self._submode_index)
-        else:
-            self.set_mode(self.number_of_modes() - 1)
+        if self.is_enabled() and value != 0 or not sender.is_momentary():
+            if self._modes_buttons.index(sender) == 0:
+                if self._mode_index != self.number_of_modes() - 1:
+                    self._submode_index = (self._submode_index + 1) % (self.number_of_modes() - 1)
+                self.set_mode(self._submode_index)
+            else:
+                self.set_mode(self.number_of_modes() - 1)

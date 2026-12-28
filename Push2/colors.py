@@ -1,11 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/Push2/colors.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 16832 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import object
 from past.utils import old_div
 from colorsys import hsv_to_rgb, rgb_to_hsv
 import MidiRemoteScript
@@ -29,11 +21,12 @@ def make_blinking_track_color(track, blink_to_color):
 
 
 def determine_shaded_color_index(color_index, shade_level):
-    if shade_level == 0:
+    if (shade_level == 0):
         return color_index
-    if color_index == WHITE_MIDI_VALUE:
-        return color_index + shade_level
-    return (color_index - 1) * 2 + 64 + shade_level
+    else:
+        if (color_index == WHITE_MIDI_VALUE):
+            return (color_index + shade_level)
+        return ((((color_index - 1) * 2) + 64) + shade_level)
 
 
 class IndexedColor(PushColor):
@@ -41,7 +34,7 @@ class IndexedColor(PushColor):
     midi_value = None
 
     def __init__(self, index=None, *a, **k):
-        (super(IndexedColor, self).__init__)(a, midi_value=index, **k)
+        (super(IndexedColor, self).__init__)(*a, midi_value=index, **k)
 
     @staticmethod
     def from_push_index(index, shade_level=0):
@@ -54,9 +47,7 @@ class IndexedColor(PushColor):
 
 def translate_color_index(index):
     try:
-        if index > -1:
-            return COLOR_INDEX_TO_PUSH_INDEX[index]
-        return TRANSLATED_WHITE_INDEX
+        return COLOR_INDEX_TO_PUSH_INDEX[index] if index > -1 else TRANSLATED_WHITE_INDEX
     except:
         return TRANSLATED_WHITE_INDEX
 
@@ -218,7 +209,7 @@ class ScreenColor(object):
         return self.map_channels(lambda component: int(old_round(255 * component)))
 
     def adjust_saturation(self, amount):
-        h, s, v = self.as_hsv()
+        (h, s, v) = self.as_hsv()
         s *= 1.0 + amount
         return ScreenColor.from_hsv(h, s, v)
 

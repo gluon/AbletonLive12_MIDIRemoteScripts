@@ -1,14 +1,7 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/ableton/v3/control_surface/components/recording.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 8921 bytes
-from __future__ import absolute_import, print_function, unicode_literals
 from abc import ABC, abstractmethod
-from Live.Song import SessionRecordStatus
+from Live.Song import Quantization, SessionRecordStatus
 from ...base import depends
-from ...live import is_track_armed, is_track_recording, liveobj_valid, playing_clip_slot, prepare_new_clip_slot
+from ...live import is_track_armed, is_track_recording, liveobj_valid, playing_clip_slot, prepare_new_clip_slot, selected_clip_slot
 from .. import Component
 from ..controls import ButtonControl, ToggleButtonControl
 from ..display import Renderable
@@ -63,11 +56,32 @@ class NextSlotWithOverdubRecordingMethod(NextSlotRecordingMethod):
     def trigger_recording(self):
         track = self.target_track.target_track
         playing_slot = playing_clip_slot(track)
-        if (is_track_recording(track) or playing_slot) is not None:
+        if not is_track_recording(track) and playing_slot is not None:
             self.song.overdub = not self.song.overdub
-            self.song.is_playing = self.song.is_playing or True
+            if not self.song.is_playing:
+                self.song.is_playing = True
         else:
             super().trigger_recording()
+
+
+class SelectedSlotRecordingMethod(RecordingMethod):
+
+    def trigger_recording(self):
+        if not self.stop_recording():
+            self.song.overdub = True
+            slot = selected_clip_slot(self.target_track.target_track)
+            if self.can_record_into_clip_slot(slot):
+                self._record_in_slot(slot)
+            if not self.song.is_playing:
+                self.song.is_playing = True
+
+    def _record_in_slot(self, slot):
+        if ((not slot.is_playing) or (not self.song.is_playing)):
+            if slot.has_clip:
+                slot.stop()
+                slot.fire(force_legato=True, launch_quantization=Quantization.q_no_q)
+            else:
+                slot.fire()
 
 
 class RecordingComponent(Component, Renderable):
@@ -83,7 +97,7 @@ class RecordingComponent(Component, Renderable):
 
     @depends(target_track=None)
     def __init__(self, target_track=None, recording_method_type=None, name='Recording', *a, **k):
-        (super().__init__)(a, name=name, **k)
+        (super().__init__)(*a, name=name, **k)
         recording_method_type = recording_method_type or BasicRecordingMethod
         self._recording_method = recording_method_type()
         song = self.song
@@ -111,11 +125,10 @@ class RecordingComponent(Component, Renderable):
         status = song.session_record_status
         if status == SessionRecordStatus.transition:
             self.session_record_button.color = "Recording.SessionRecordTransition"
+        elif status == SessionRecordStatus.on or song.session_record:
+            self.session_record_button.color = "Recording.SessionRecordOn"
         else:
-            if status == SessionRecordStatus.on or song.session_record:
-                self.session_record_button.color = "Recording.SessionRecordOn"
-            else:
-                self.session_record_button.color = "Recording.SessionRecordOff"
+            self.session_record_button.color = "Recording.SessionRecordOff"
 
     def _update_new_button(self):
         self.new_button.enabled = liveobj_valid(self._target_track.target_clip)
@@ -124,7 +137,7 @@ class RecordingComponent(Component, Renderable):
 class ViewBasedRecordingComponent(RecordingComponent):
 
     def __init__(self, name='View_Based_Recording', *a, **k):
-        (super().__init__)(a, name=name, **k)
+        (super().__init__)(*a, name=name, **k)
         self._record_button = None
         self._overdub_button = None
         self.register_slot(self.application.view, self.update, "focused_document_view")

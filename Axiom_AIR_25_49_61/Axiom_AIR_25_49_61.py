@@ -1,20 +1,12 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/Axiom_AIR_25_49_61/Axiom_AIR_25_49_61.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 35215 bytes
-from __future__ import absolute_import, division, print_function, unicode_literals
-from builtins import range, str
 from past.utils import old_div
 import Live
 from Live import MidiMap
-import _Framework.ButtonElement as ButtonElement
-import _Framework.ControlSurface as ControlSurface
-import _Framework.DisplayDataSource as DisplayDataSource
+from _Framework.ButtonElement import ButtonElement
+from _Framework.ControlSurface import ControlSurface
+from _Framework.DisplayDataSource import DisplayDataSource
 from _Framework.InputControlElement import MIDI_CC_TYPE, MIDI_NOTE_TYPE, InputControlElement
-import _Framework.PhysicalDisplayElement as PhysicalDisplayElement
-import _Framework.TransportComponent as TransportComponent
+from _Framework.PhysicalDisplayElement import PhysicalDisplayElement
+from _Framework.TransportComponent import TransportComponent
 from .BestBankDeviceComponent import BestBankDeviceComponent
 from .ConfigurableButtonElement import ConfigurableButtonElement
 from .consts import *
@@ -160,16 +152,16 @@ class Axiom_AIR_25_49_61(ControlSurface):
         self.schedule_message(5, self._send_midi, IDENTITY_REQUEST)
 
     def handle_sysex(self, midi_bytes):
-        if midi_bytes[0[:10]] == AXIOM_AIR_RESPONSE:
-            if midi_bytes[12[:15]] < AXIOM_REV4_RESPONSE:
+        if midi_bytes[0:10] == AXIOM_AIR_RESPONSE:
+            if midi_bytes[12:15] < AXIOM_REV4_RESPONSE:
                 self.schedule_message(1, self._send_midi, SYSEX_START + ENGAGE_HYPERCONTROL)
                 self.schedule_message(2, self._send_midi, SYSEX_START + CLEAR_ALL)
-                self.schedule_message(3, self._name_display.display_message, "Firmware")
-                self.schedule_message(13, self._name_display.display_message, "Update")
-                self.schedule_message(23, self._name_display.display_message, "Required")
+                self.schedule_message(3, self._name_display.display_message, 'Firmware')
+                self.schedule_message(13, self._name_display.display_message, 'Update')
+                self.schedule_message(23, self._name_display.display_message, 'Required')
                 self.schedule_message(33, self._send_midi, SYSEX_START + DISABLE_HYPERCONTROL)
             else:
-                if midi_bytes[12[:15]] >= AXIOM_REV4_RESPONSE:
+                if midi_bytes[12:15] >= AXIOM_REV4_RESPONSE:
                     if self._waiting_for_first_response == True:
                         self._waiting_for_first_response = False
                         self._has_faders = midi_bytes[10] != 50
@@ -179,7 +171,7 @@ class Axiom_AIR_25_49_61(ControlSurface):
                     else:
                         self._display_reset_delay = 0
         else:
-            if midi_bytes[0[:8]] == REQUEST_HYPERCONTROL:
+            if midi_bytes[0:8] == REQUEST_HYPERCONTROL:
                 self.schedule_message(5, self._send_midi, IDENTITY_REQUEST)
 
     def update_display(self):
@@ -464,38 +456,39 @@ class Axiom_AIR_25_49_61(ControlSurface):
                     self._hc_byte = self._hc_byte | PADS
                     self._send_midi(SYSEX_START + (32, self._hc_byte, 247))
                     self.schedule_message(1, self._set_drum_pads_to_hc)
-            elif sender is self._encoder_group_fx_button or sender is self._encoder_group_mix_button:
-                if self._hc_byte | ENCODERS != self._hc_byte:
-                    self._hc_byte = self._hc_byte | ENCODERS
-                    self._send_midi(SYSEX_START + (32, self._hc_byte, 247))
-                    self._encoder_group_midi_button.turn_off()
-                    if sender is self._encoder_group_fx_button:
-                        self._encoder_modes.set_enabled(True)
-                        self._display_reset_delay = 0
-                        return
-                    self.schedule_message(1, self._encoder_modes.set_enabled, True)
-                    self.schedule_message(1, self._encoder_modes.update)
-                    self._display_reset_delay = 2
-                    return
             else:
-                if sender is self._fader_group_fx_button or sender is self._fader_group_mix_button:
-                    if self._hc_byte | FADERS != self._hc_byte:
-                        self._hc_byte = self._hc_byte | FADERS
+                if sender is self._encoder_group_fx_button or sender is self._encoder_group_mix_button:
+                    if self._hc_byte | ENCODERS != self._hc_byte:
+                        self._hc_byte = self._hc_byte | ENCODERS
                         self._send_midi(SYSEX_START + (32, self._hc_byte, 247))
-                        self._fader_group_midi_button.turn_off()
-                        self._fader_button_modes.set_enabled(True)
-                        if sender is self._fader_group_fx_button:
-                            self._fader_modes.set_enabled(True)
-                            self._fader_button_modes.set_enabled(True)
+                        self._encoder_group_midi_button.turn_off()
+                        if sender is self._encoder_group_fx_button:
+                            self._encoder_modes.set_enabled(True)
                             self._display_reset_delay = 0
                             return
-                        self.schedule_message(1, self._fader_modes.set_enabled, True)
-                        self.schedule_message(1, self._fader_modes.update)
-                        self.schedule_message(1, self._fader_button_modes.set_enabled, True)
-                        self.schedule_message(1, self._fader_button_modes.update)
+                        self.schedule_message(1, self._encoder_modes.set_enabled, True)
+                        self.schedule_message(1, self._encoder_modes.update)
                         self._display_reset_delay = 2
                         return
-                self._display_reset_delay = 0
+                else:
+                    if sender is self._fader_group_fx_button or sender is self._fader_group_mix_button:
+                        if self._hc_byte | FADERS != self._hc_byte:
+                            self._hc_byte = self._hc_byte | FADERS
+                            self._send_midi(SYSEX_START + (32, self._hc_byte, 247))
+                            self._fader_group_midi_button.turn_off()
+                            self._fader_button_modes.set_enabled(True)
+                            if sender is self._fader_group_fx_button:
+                                self._fader_modes.set_enabled(True)
+                                self._fader_button_modes.set_enabled(True)
+                                self._display_reset_delay = 0
+                                return
+                            self.schedule_message(1, self._fader_modes.set_enabled, True)
+                            self.schedule_message(1, self._fader_modes.update)
+                            self.schedule_message(1, self._fader_button_modes.set_enabled, True)
+                            self.schedule_message(1, self._fader_button_modes.update)
+                            self._display_reset_delay = 2
+                            return
+            self._display_reset_delay = 0
 
     def _set_drum_pads_to_hc(self):
         self._drum_group_midi_button.send_value(LED_OFF, True)
@@ -510,20 +503,20 @@ class Axiom_AIR_25_49_61(ControlSurface):
         param = sender.mapped_parameter()
         if param != None:
             param_range = param.max - param.min
-            if param.name == "Track Volume":
+            if param.name == 'Track Volume':
                 if sender == self._master_fader:
                     if self._has_faders:
-                        name_string = "Master  Vol"
+                        name_string = 'Main  Vol'
                     else:
-                        name_string = self._mixer_for_faders.selected_strip().track_name_data_source().display_string() + "   Vol"
+                        name_string = self._mixer_for_faders.selected_strip().track_name_data_source().display_string() + '   Vol'
                 else:
-                    name_string = self._mixer_for_faders.channel_strip(self._faders.index(sender)).track_name_data_source().display_string() + "   Vol"
+                    name_string = self._mixer_for_faders.channel_strip(self._faders.index(sender)).track_name_data_source().display_string() + '   Vol'
             else:
                 name_string = param.name
                 value = int(old_div(param.value - param.min, param_range) * 127)
             value_string = str(value)
         else:
-            name_string = "<unmapped>"
+            name_string = '<unmapped>'
             value_string = None
             self.schedule_message(1, self._set_value_string)
         self._set_name_string(name_string)
@@ -601,15 +594,14 @@ class Axiom_AIR_25_49_61(ControlSurface):
                 if control.message_type() is MIDI_PB_TYPE:
                     feedback_rule = Live.MidiMap.PitchBendFeedbackRule()
                     feedback_rule.value_pair_map = feedback_map
-                else:
-                    feedback_rule.channel = control.message_channel()
-                    feedback_rule.delay_in_ms = feedback_delay
-                    if control.message_type() is MIDI_NOTE_TYPE:
-                        success = Live.MidiMap.map_midi_note_with_feedback_map(midi_map_handle, parameter, control.message_channel(), control.message_identifier(), feedback_rule)
-                    else:
-                        if control.message_type() is MIDI_CC_TYPE:
-                            success = Live.MidiMap.map_midi_cc_with_feedback_map(midi_map_handle, parameter, control.message_channel(), control.message_identifier(), control.message_map_mode(), feedback_rule, not control.needs_takeover())
-                        else:
-                            if control.message_type() is MIDI_PB_TYPE:
-                                success = Live.MidiMap.map_midi_pitchbend_with_feedback_map(midi_map_handle, parameter, control.message_channel(), feedback_rule, not control.needs_takeover())
-                return success
+        feedback_rule.channel = control.message_channel()
+        feedback_rule.delay_in_ms = feedback_delay
+        if control.message_type() is MIDI_NOTE_TYPE:
+            success = Live.MidiMap.map_midi_note_with_feedback_map(midi_map_handle, parameter, control.message_channel(), control.message_identifier(), feedback_rule)
+        else:
+            if control.message_type() is MIDI_CC_TYPE:
+                success = Live.MidiMap.map_midi_cc_with_feedback_map(midi_map_handle, parameter, control.message_channel(), control.message_identifier(), control.message_map_mode(), feedback_rule, not control.needs_takeover())
+            else:
+                if control.message_type() is MIDI_PB_TYPE:
+                    success = Live.MidiMap.map_midi_pitchbend_with_feedback_map(midi_map_handle, parameter, control.message_channel(), feedback_rule, not control.needs_takeover())
+        return success

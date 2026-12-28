@@ -1,14 +1,7 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/ableton/v3/control_surface/banking_util.py
-# Compiled at: 2024-03-11 15:53:16
-# Size of source mod 2**32: 6851 bytes
-from __future__ import absolute_import, print_function, unicode_literals
 from math import ceil
 from ableton.v2.control_surface import BankingInfo as BankingInfoBase
 from ableton.v2.control_surface import DescribedDeviceParameterBank as DescribedDeviceParameterBankBase
-from ableton.v2.control_surface.device_parameter_bank import DeviceParameterBank
+from ableton.v2.control_surface.device_parameter_bank import DeviceParameterBank as DeviceParameterBankBase
 from ableton.v2.control_surface.device_parameter_bank import MaxDeviceParameterBank as MaxDeviceParameterBankBase
 from ..live import liveobj_valid
 from . import BANK_FORMAT, BANK_PARAMETERS_KEY, all_parameters
@@ -28,6 +21,29 @@ def create_parameter_bank(device, banking_info):
                     bank_class = DescribedDeviceParameterBank
         bank = bank_class(device=device, size=size, banking_info=banking_info)
     return bank
+
+
+class DeviceParameterBank(DeviceParameterBankBase):
+
+    def bank_count(self):
+        return self._banking_info.device_bank_count(self._device)
+
+    def _collect_parameters(self):
+        next_index = (self.index + 1)
+        if (self._size > DEFAULT_BANK_SIZE):
+            if (next_index <= self.bank_count()):
+                parameters = all_parameters(self._device)
+                offset = (self.index * DEFAULT_BANK_SIZE)
+                params = parameters[offset:]
+                params.extend(([None] * (self._size - len(params))))
+                return [(param, None) for param in params]
+        return super()._collect_parameters()
+
+    def _calc_name(self):
+        if self._size > DEFAULT_BANK_SIZE:
+            if self.index < self.bank_count():
+                return self._banking_info.device_bank_names(self._device)[self.index]
+        return super()._calc_name()
 
 
 class DescribedDeviceParameterBank(DescribedDeviceParameterBankBase):
@@ -96,13 +112,13 @@ class BankingInfo(BankingInfoBase):
             return ceil(float(len(all_parameters(device))) / self._bank_size)
         return (super().device_bank_count)(device, **k)
 
-    def device_bank_names(self, device, **k):
+    def device_bank_names(self, device, bank_name_join_str=BANK_NAME_JOIN_STR, **k):
         if self._bank_size < DEFAULT_BANK_SIZE:
             return [BANK_FORMAT % (index + 1) for index in range(self.device_bank_count(device))]
         names = (super().device_bank_names)(device, **k)
         if self._num_simultaneous_banks == 2:
             if len(names) > 1:
-                result = [BANK_NAME_JOIN_STR.join(n) for n in [(names[i], names[i + 1]) for i in range(len(names) - 1)]]
+                result = [bank_name_join_str.join(n) for n in [(names[i], names[i + 1]) for i in range(len(names) - 1)]]
                 result.append(names[-1])
                 return result
         return names

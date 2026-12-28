@@ -1,17 +1,10 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/ableton/v2/control_surface/resource.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 9672 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import map
+
 from functools import partial, reduce
 from ..base import NamedTuple, Proxy, first, index_if, nop
 DEFAULT_PRIORITY = 0
 
-class Resource(object):
 
+class Resource(object):
     def grab(self, client, *a, **k):
         raise NotImplementedError
 
@@ -20,20 +13,20 @@ class Resource(object):
 
     def get_owner(self):
         raise NotImplementedError
-
-    owner = property((lambda self: self.get_owner()))
+    owner = property(lambda self: self.get_owner())
 
 
 class CompoundResource(Resource):
+    pass
 
     def __init__(self, first_resource=None, second_resource=None, *a, **k):
-        (super(CompoundResource, self).__init__)(*a, **k)
+        super(CompoundResource, self).__init__(*a, **k)
         self._first_resource = first_resource
         self._second_resource = second_resource
 
     def grab(self, client, *a, **k):
-        if (self._first_resource.grab)(client, *a, **k):
-            if (self._second_resource.grab)(client, *a, **k):
+        if self._first_resource.grab(client, *a, **k):
+            if self._second_resource.grab(client, *a, **k):
                 pass
             else:
                 self._first_resource.release(client)
@@ -44,7 +37,8 @@ class CompoundResource(Resource):
             self._second_resource.release(client)
             self._first_resource.release(client)
             return True
-        return False
+        else:
+            return False
 
     def get_owner(self):
         return self._first_resource.owner or self._second_resource.owner
@@ -63,9 +57,10 @@ def compose_resources(*resources):
 
 
 class ExclusiveResource(Resource):
+    pass
 
     def __init__(self, on_received_callback=None, on_lost_callback=None, *a, **k):
-        (super(ExclusiveResource, self).__init__)(*a, **k)
+        super(ExclusiveResource, self).__init__(*a, **k)
         self._owner = None
         if on_received_callback:
             self.on_received = on_received_callback
@@ -74,7 +69,7 @@ class ExclusiveResource(Resource):
 
     def grab(self, client, *a, **k):
         if self._owner is None:
-            (self.on_received)(client, *a, **k)
+            self.on_received(client, *a, **k)
             self._owner = client
         return self._owner == client
 
@@ -83,22 +78,24 @@ class ExclusiveResource(Resource):
             self._owner = None
             self.on_lost(client)
             return True
-        return False
+        else:
+            return False
 
     def get_owner(self):
         return self._owner
 
     def on_received(self, client, *a, **k):
-        raise NotImplementedError("Override or pass callback")
+        raise NotImplementedError('Override or pass callback')
 
     def on_lost(self, client):
-        raise NotImplementedError("Override or pass callback")
+        raise NotImplementedError('Override or pass callback')
 
 
 class SharedResource(Resource):
+    pass
 
     def __init__(self, on_received_callback=None, on_lost_callback=None, *a, **k):
-        (super(SharedResource, self).__init__)(*a, **k)
+        super(SharedResource, self).__init__(*a, **k)
         if on_received_callback:
             self.on_received = on_received_callback
         if on_lost_callback:
@@ -106,7 +103,7 @@ class SharedResource(Resource):
         self._clients = set()
 
     def grab(self, client, *a, **k):
-        (self.on_received)(client, *a, **k)
+        self.on_received(client, *a, **k)
         self._clients.add(client)
         return True
 
@@ -116,24 +113,25 @@ class SharedResource(Resource):
             self._clients.remove(client)
             for client in self._clients:
                 self.on_received(client)
-
             return True
-        return False
+        else:
+            return False
 
     def get_owner(self):
-        pass
+        return
 
     def on_received(self, client, *a, **k):
-        raise NotImplementedError("Override or pass callback")
+        raise NotImplementedError('Override or pass callback')
 
     def on_lost(self, client):
-        raise NotImplementedError("Override or pass callback")
+        raise NotImplementedError('Override or pass callback')
 
 
 class StackingResource(Resource):
+    pass
 
     def __init__(self, on_received_callback=None, on_lost_callback=None, *a, **k):
-        (super(StackingResource, self).__init__)(*a, **k)
+        super(StackingResource, self).__init__(*a, **k)
         self._clients = []
         self._owners = set()
         if on_received_callback:
@@ -177,25 +175,21 @@ class StackingResource(Resource):
             self.release(client)
 
     def _add_client(self, client, priority):
-        idx = index_if((lambda client_and_priority: client_and_priority[1] > priority), self._clients)
+        idx = index_if(lambda client_and_priority: client_and_priority[1] > priority, self._clients)
         self._clients.insert(idx, (client, priority))
 
     def _remove_client(self, client):
-        idx = index_if((lambda client_and_priority: client_and_priority[0] == client), self._clients)
+        idx = index_if(lambda client_and_priority: client_and_priority[0] == client, self._clients)
         if idx != len(self._clients):
             del self._clients[idx]
             return True
 
     def _actual_owners(self):
-        if self._clients:
-            return [self._clients[-1][0]]
-        return []
+        return [self._clients[(-1)][0]] if self._clients else []
 
     @property
     def max_priority(self):
-        if self._clients:
-            return self._clients[-1][1]
-        return DEFAULT_PRIORITY
+        return self._clients[(-1)][1] if self._clients else DEFAULT_PRIORITY
 
     @property
     def stack_size(self):
@@ -214,10 +208,10 @@ class StackingResource(Resource):
         return self._owners
 
     def on_received(self, client):
-        raise NotImplementedError("Override or pass callback")
+        raise NotImplementedError('Override or pass callback')
 
     def on_lost(self, client):
-        raise NotImplementedError("Override or pass callback")
+        raise NotImplementedError('Override or pass callback')
 
     def release_stacked(self):
         clients = self.clients
@@ -228,6 +222,7 @@ class StackingResource(Resource):
 
 
 class PrioritizedResource(StackingResource):
+    pass
 
     def _actual_owners(self):
         max_priority = self.max_priority
@@ -235,26 +230,27 @@ class PrioritizedResource(StackingResource):
 
 
 class ClientWrapper(NamedTuple):
-    wrap = partial(nop)
-    unwrap = partial(nop)
+    wrap = staticmethod(partial(nop))
+    unwrap = staticmethod(partial(nop))
 
 
 class ProxyResource(Proxy):
+    pass
 
     def __init__(self, proxied_resource=None, client_wrapper=ClientWrapper(), *a, **k):
-        (super(ProxyResource, self).__init__)(a, proxied_object=proxied_resource, **k)
+        super(ProxyResource, self).__init__(*a, proxied_object=proxied_resource, **k)
         self._client_wrapper = client_wrapper
 
     def grab(self, client, *a, **k):
-        (self.__getattr__("grab"))(self._client_wrapper.wrap(client), *a, **k)
+        self.__getattr__('grab')(self._client_wrapper.wrap(client), *a, **k)
 
     def release(self, client, *a, **k):
-        (self.__getattr__("release"))(self._client_wrapper.wrap(client), *a, **k)
+        self.__getattr__('release')(self._client_wrapper.wrap(client), *a, **k)
 
     @property
     def owner(self):
-        return self._client_wrapper.unwrap(self.__getattr__("owner"))
+        return self._client_wrapper.unwrap(self.__getattr__('owner'))
 
     @property
     def owners(self):
-        return list(map(self._client_wrapper.unwrap, self.__getattr__("owners")))
+        return list(map(self._client_wrapper.unwrap, self.__getattr__('owners')))

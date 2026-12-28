@@ -1,11 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/Push2/drum_pad_parameter_component.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 6093 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import map, range, str
 from ableton.v2.base import clamp, listenable_property, listens, liveobj_valid
 from ableton.v2.control_surface import Component, EnumWrappingParameter, InternalParameterBase, ParameterInfo, ParameterProvider
 from ableton.v2.control_surface.control import StepEncoderControl
@@ -16,9 +8,7 @@ MAX_CHOKE_GROUP = 16
 NUM_CHOKE_GROUPS = MAX_CHOKE_GROUP + 1
 
 def get_first_chain(drum_pad):
-    if liveobj_valid(drum_pad):
-        if len(drum_pad.chains) > 0:
-            return drum_pad.chains[0]
+    return drum_pad.chains[0] if liveobj_valid(drum_pad) and len(drum_pad.chains) > 0 else None
 
 
 class ChokeParameter(InternalParameterBase):
@@ -29,7 +19,7 @@ class ChokeParameter(InternalParameterBase):
     max = MAX_CHOKE_GROUP
 
     def __init__(self, drum_pad=None, *a, **k):
-        (super(ChokeParameter, self).__init__)(a, name="Choke", **k)
+        (super(ChokeParameter, self).__init__)(*a, name='Choke', **k)
         self.set_drum_pad(drum_pad)
 
     def set_drum_pad(self, drum_pad):
@@ -44,9 +34,7 @@ class ChokeParameter(InternalParameterBase):
     @listenable_property
     def value(self):
         first_chain = get_first_chain(self._pad)
-        if liveobj_valid(first_chain):
-            return first_chain.choke_group
-        return 0
+        return first_chain.choke_group if liveobj_valid(first_chain) else 0
 
     @value.setter
     def value(self, value):
@@ -71,7 +59,7 @@ DEFAULT_OUT_NOTE = 60
 class DrumPadTransposeParameter(EnumWrappingParameter):
 
     def __init__(self, drum_pad=None, *a, **k):
-        (super(DrumPadTransposeParameter, self).__init__)(a, name="Transpose", values_host=self, values_property="available_transpose_steps", index_property_host=get_first_chain(drum_pad), index_property="out_note", **k)
+        (super(DrumPadTransposeParameter, self).__init__)(*a, name='Transpose', values_host=self, values_property='available_transpose_steps', index_property_host=get_first_chain(drum_pad), index_property='out_note', **k)
 
     @property
     def available_transpose_steps(self, steps=list(range(128))):

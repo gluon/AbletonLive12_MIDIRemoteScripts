@@ -1,10 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/_UserScript/DeviceComponent.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 4915 bytes
-from __future__ import absolute_import, print_function, unicode_literals
 from _Framework.DeviceComponent import DeviceComponent as DeviceComponentBase
 from ableton.v2.base import liveobj_valid, nop
 
@@ -71,9 +64,9 @@ class DeviceComponent(DeviceComponentBase):
                     control.connect_to(parameter)
                 else:
                     control.release_parameter()
-                    self._empty_control_slots.register_slot(control, nop, "value")
+                    self._empty_control_slots.register_slot(control, nop, 'value')
 
-        self._release_parameters(self._parameter_controls[len(bank)[:None]])
+        self._release_parameters(self._parameter_controls[len(bank):])
 
     def _release_parameters(self, controls):
         for control in controls or []:
@@ -88,17 +81,18 @@ class DeviceComponent(DeviceComponentBase):
         banks = self._parameter_banks()
         if banks:
             multiple_banks = self._num_banks_to_control > 1
-            if not (self._bank_index is not None):
+            if (self._bank_index is not None
+                    and (self._is_banking_enabled() or multiple_banks)
+                    or not best_of):
                 index = self._bank_index if self._bank_index is not None else 0
                 bank = list(banks[index])
                 bank_name = self._parameter_bank_names()[index]
-                if multiple_banks:
-                    if index < self._number_of_parameter_banks() - 1:
-                        bank.extend(banks[index + 1])
-                        bank_name += "  /  {}".format(self._parameter_bank_names()[index + 1])
-                    else:
-                        bank = best_of
-                        bank_name = "Best of Parameters"
+                if multiple_banks and index < self._number_of_parameter_banks() - 1:
+                    bank.extend(banks[index + 1])
+                    bank_name += "  /  {}".format(self._parameter_bank_names()[index + 1])
+            else:
+                bank = best_of
+                bank_name = "Best of Parameters"
         return (
          bank_name, bank)
 

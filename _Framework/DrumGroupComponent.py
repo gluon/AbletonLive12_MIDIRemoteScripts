@@ -1,11 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/_Framework/DrumGroupComponent.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 13359 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import map, range
 from .Control import ButtonControl, PlayableControl, control_matrix
 from .Dependency import depends
 from .SlideComponent import Slideable, SlideComponent
@@ -48,7 +40,8 @@ class DrumGroupComponent(SlideComponent, Slideable):
     def contents(self, index):
         drum = self._drum_group_device
         if drum:
-            return any(map((lambda pad: pad.chains), drum.drum_pads[(index * 4)[:index * 4 + 4]]))
+            return any(map(lambda pad: pad.chains
+, drum.drum_pads[index * 4:index * 4 + 4]))
         return False
 
     def _get_position(self):
@@ -64,15 +57,11 @@ class DrumGroupComponent(SlideComponent, Slideable):
 
     @property
     def width(self):
-        if self.drum_matrix.width:
-            return self.drum_matrix.width
-        return 4
+        return self.drum_matrix.width if self.drum_matrix.width else 4
 
     @property
     def height(self):
-        if self.drum_matrix.height:
-            return self.drum_matrix.height
-        return 4
+        return self.drum_matrix.height if self.drum_matrix.height else 4
 
     @property
     def pressed_pads(self):
@@ -89,7 +78,7 @@ class DrumGroupComponent(SlideComponent, Slideable):
                     if first_note > 128 - size:
                         size = 128 - first_note
                     offset = clamp(first_note, 0, 128 - len(self._visible_drum_pads))
-                    return self._all_drum_pads[offset[:offset + size]]
+                    return self._all_drum_pads[offset:offset + size]
         return []
 
     def update(self):
@@ -152,31 +141,28 @@ class DrumGroupComponent(SlideComponent, Slideable):
     def _update_pad_led(self, pad, button, soloed_pads):
         button_color = "DrumGroup.PadEmpty"
         if pad == self._selected_drum_pad:
+            if soloed_pads and not pad.solo and not pad.mute:
+                button_color = "DrumGroup.PadSelectedNotSoloed"
+            elif pad.mute and not pad.solo:
+                button_color = "DrumGroup.PadMutedSelected"
+            elif soloed_pads and pad.solo:
+                button_color = "DrumGroup.PadSoloedSelected"
+            else:
+                button_color = "DrumGroup.PadSelected"
+        elif pad.chains:
             if soloed_pads and not pad.solo:
                 if not pad.mute:
-                    button_color = "DrumGroup.PadSelectedNotSoloed"
-                elif pad.mute:
-                    button_color = pad.solo or "DrumGroup.PadMutedSelected"
-                elif soloed_pads and pad.solo:
-                    button_color = "DrumGroup.PadSoloedSelected"
-            button_color = "DrumGroup.PadSelected"
-        else:
-            if pad.chains:
-                if soloed_pads:
-                    if not pad.solo:
-                        if not pad.mute:
-                            button_color = "DrumGroup.PadFilled"
-                    else:
-                        button_color = "DrumGroup.PadMuted"
-                elif not soloed_pads:
-                    if pad.mute:
-                        button_color = "DrumGroup.PadMuted"
-                elif soloed_pads and pad.solo:
-                    button_color = "DrumGroup.PadSoloed"
-                else:
                     button_color = "DrumGroup.PadFilled"
+                else:
+                    button_color = "DrumGroup.PadMuted"
+            elif not soloed_pads and pad.mute:
+                button_color = "DrumGroup.PadMuted"
+            elif soloed_pads and pad.solo:
+                button_color = "DrumGroup.PadSoloed"
             else:
-                button_color = "DrumGroup.PadEmpty"
+                button_color = "DrumGroup.PadFilled"
+        else:
+            button_color = "DrumGroup.PadEmpty"
         button.color = button_color
 
     def _button_coordinates_to_pad_index(self, first_note, coordinates):

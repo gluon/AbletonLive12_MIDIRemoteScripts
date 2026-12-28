@@ -1,19 +1,11 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/Launchpad_Pro/SpecialSessionComponent.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 14245 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range
 import Live
-import _Framework.ClipSlotComponent as ClipSlotComponent
+from _Framework.ClipSlotComponent import ClipSlotComponent as ClipSlotComponent
 from _Framework.Control import ButtonControl
-import _Framework.ControlSurfaceComponent as ControlSurfaceComponent
+from _Framework.ControlSurfaceComponent import ControlSurfaceComponent as ControlSurfaceComponent
 from _Framework.Dependency import depends
-import _Framework.SceneComponent as SceneComponent
-import _Framework.SessionComponent as SessionComponent
-import _Framework.SessionZoomingComponent as SessionZoomingComponent
+from _Framework.SceneComponent import SceneComponent as SceneComponent
+from _Framework.SessionComponent import SessionComponent as SessionComponent
+from _Framework.SessionZoomingComponent import SessionZoomingComponent as SessionZoomingComponent
 from _Framework.SubjectSlot import subject_slot, subject_slot_group
 from _Framework.Util import find_if, in_range
 from .ClipActionsComponent import double_clip, duplicate_clip
@@ -121,14 +113,12 @@ class SpecialSceneComponent(SceneComponent):
             if self._scene != None:
                 if self._select_button and self._select_button.is_pressed() and value:
                     self._do_select_scene(self._scene)
+                elif self._delete_button and self._delete_button.is_pressed() and value:
+                    self._do_delete_scene(self._scene)
+                elif self._duplicate_button and self._duplicate_button.is_pressed() and value:
+                    self._do_duplicate_scene()
                 else:
-                    if self._delete_button and self._delete_button.is_pressed() and value:
-                        self._do_delete_scene(self._scene)
-                    else:
-                        if self._duplicate_button and self._duplicate_button.is_pressed() and value:
-                            self._do_duplicate_scene()
-                        else:
-                            self._do_launch_scene(value)
+                    self._do_launch_scene(value)
 
     def _do_duplicate_scene(self):
         try:
@@ -187,10 +177,12 @@ class SpecialSessionComponent(SessionComponent):
     @subject_slot_group("value")
     def _on_stop_scene_value(self, value, button):
         if self.is_enabled():
-            scene_index = value != 0 or button.is_momentary() or list(self._stop_scene_clip_buttons).index(button) + self.scene_offset()
-            for track in self.tracks_to_use():
-                if not in_range(scene_index, 0, len(track.clip_slots)) or track.playing_slot_index == scene_index or track.fired_slot_index == scene_index:
-                    track.stop_all_clips()
+            if value != 0 or not button.is_momentary():
+                scene_index = list(self._stop_scene_clip_buttons).index(button) + self.scene_offset()
+                for track in self.tracks_to_use():
+                    if in_range(scene_index, 0, len(track.clip_slots)):
+                        if track.playing_slot_index == scene_index or track.fired_slot_index == scene_index:
+                            track.stop_all_clips()
 
     def update_navigation_buttons(self):
         self._vertical_banking.update()
@@ -214,8 +206,8 @@ class SpecialSessionComponent(SessionComponent):
                                     if track.playing_slot_index >= 0:
                                         value_to_send = self._stop_clip_value
                                     else:
-                                        value_to_send = "Session.StoppedClip"
-                        elif value_to_send is None:
+                                        value_to_send = 'Session.StoppedClip'
+                        if value_to_send is None:
                             button.turn_off()
                         else:
                             if in_range(value_to_send, 0, 128):
@@ -240,14 +232,16 @@ class SpecialSessionComponent(SessionComponent):
                         if scene_index < len(scenes):
                             if scenes[scene_index].clip_slots:
                                 tracks = self.tracks_to_use()
-                                if find_if((lambda x: x.playing_slot_index == scene_index and x.fired_slot_index != -2), tracks):
+                                if find_if(lambda x: x.playing_slot_index == scene_index and x.fired_slot_index != -2
+, tracks):
                                     value_to_send = self._stop_clip_value
                                 else:
-                                    if find_if((lambda x: x.fired_slot_index == -2 and x.playing_slot_index == scene_index), tracks):
+                                    if find_if(lambda x: x.fired_slot_index == -2 and x.playing_slot_index == scene_index
+, tracks):
                                         value_to_send = self._stop_clip_triggered_value
                                     else:
-                                        value_to_send = "Session.StoppedClip"
-                        elif value_to_send is None:
+                                        value_to_send = 'Session.StoppedClip'
+                        if value_to_send is None:
                             button.turn_off()
                         else:
                             if in_range(value_to_send, 0, 128):
@@ -262,13 +256,12 @@ class SpecialSessionComponent(SessionComponent):
             tracks = self.tracks_to_use()
             if find_if((lambda x: x.playing_slot_index >= 0 and x.fired_slot_index != -2), tracks):
                 value_to_send = self._stop_clip_value
+            elif find_if((lambda x: x.fired_slot_index == -2), tracks):
+                value_to_send = self._stop_clip_triggered_value
+            if value_to_send is None:
+                button.turn_off()
             else:
-                if find_if((lambda x: x.fired_slot_index == -2), tracks):
-                    value_to_send = self._stop_clip_triggered_value
-                elif value_to_send is None:
-                    button.turn_off()
-                else:
-                    button.set_light(value_to_send)
+                button.set_light(value_to_send)
 
     @subject_slot_group("fired_slot_index")
     def _on_fired_slot_index_changed(self, track_index):

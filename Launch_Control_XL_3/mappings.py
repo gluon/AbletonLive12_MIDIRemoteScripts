@@ -1,19 +1,17 @@
-# Decompiled with pycdc from Ableton Live 12 (Python 3.11).
-# Some functions may be partial: pycdc cannot fully decompile 3.11 bytecode.
-
-# Source Generated with Decompyle++
-# File: mappings.pyc (Python 3.11)
 
 from ableton.v3.control_surface.mode import ImmediateBehaviour, make_reenter_behaviour
-from midi import SET_RELATIVE_ENCODER_MODES
+from .midi import SET_RELATIVE_ENCODER_MODES
+
 
 def set_relative_encoder_mode(control_surface):
-    pass
-# WARNING: Decompyle incomplete
+    def send_messages():
+        for msg in SET_RELATIVE_ENCODER_MODES:
+            control_surface.send_midi(msg)
+    return send_messages
 
 
 def make_relative_encoder_mode_behavior(control_surface):
-    return make_reenter_behaviour(ImmediateBehaviour, on_reenter = set_relative_encoder_mode(control_surface))
+    return make_reenter_behaviour(ImmediateBehaviour, on_reenter=set_relative_encoder_mode(control_surface))
 
 
 def create_mappings(control_surface):
@@ -36,4 +34,3 @@ def create_mappings(control_surface):
         dict(component = 'Cue_Point', encoder = 'lower_encoders_raw[6]'),
         set_relative_encoder_mode(control_surface)], behaviour = make_relative_encoder_mode_behavior(control_surface), index = 2))
     return mappings
-

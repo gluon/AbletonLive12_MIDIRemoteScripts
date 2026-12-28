@@ -1,11 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/KeyLab_mkII/keylab_mkii.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 8668 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range
 from functools import partial
 from ableton.v2.base import listens
 from ableton.v2.control_surface import MIDI_NOTE_TYPE, Layer
@@ -24,10 +16,10 @@ from .view_control import ViewControlComponent
 PAD_IDS = ((36, 37, 38, 39, 44, 45, 46, 47), (40, 41, 42, 43, 48, 49, 50, 51))
 PAD_LED_IDS = ((112, 113, 114, 115, 120, 121, 122, 123), (116, 117, 118, 119, 124, 125, 126, 127))
 ENCODER_MODE_TO_COLOR = {
- 'pan_mode': (127, 127, 127), 
- 'sends_a_mode': (0, 127, 0), 
- 'sends_b_mode': (0, 100, 0), 
- 'device_mode': (0, 0, 100)}
+  'pan_mode': (127, 127, 127),
+  'sends_a_mode': (0, 127, 0),
+  'sends_b_mode': (0, 100, 0),
+  'device_mode': (0, 0, 100)}
 DISPLAY_LINE_WIDTH = 16
 
 class InputOnlyButton(ButtonElement):

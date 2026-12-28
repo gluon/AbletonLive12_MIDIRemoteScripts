@@ -1,10 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/Launchkey_MK3/channel_strip.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 3461 bytes
-from __future__ import absolute_import, print_function, unicode_literals
 from past.builtins import unicode
 from ableton.v2.base import listens, liveobj_valid
 from novation.channel_strip import ChannelStripComponent as ChannelStripComponentBase
@@ -42,8 +35,8 @@ class ChannelStripComponent(ChannelStripComponentBase):
     def update(self):
         super(ChannelStripComponent, self).update()
         mixer = self._track.mixer_device if liveobj_valid(self._track) else None
-        self._ChannelStripComponent__on_send_a_value_changed.subject = mixer.sends[0] if (mixer and mixer.sends) else None
-        self._ChannelStripComponent__on_send_b_value_changed.subject = mixer.sends[1] if (mixer and len(mixer.sends) > 1) else None
+        self._ChannelStripComponent__on_send_a_value_changed.subject = mixer.sends[0] if mixer and (mixer.sends) else None
+        self._ChannelStripComponent__on_send_b_value_changed.subject = mixer.sends[1] if mixer and (len(mixer.sends) > 1) else None
         self._update_send_display(self.send_a_display, 0)
         self._update_send_display(self.send_b_display, 1)
 

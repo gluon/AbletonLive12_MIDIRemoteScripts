@@ -1,11 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/Push2/model/repr.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 27107 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-from future.builtins import map, round
 from past.builtins import unicode
 import re
 from functools import partial
@@ -52,7 +44,7 @@ def get_parameter_display_large(parameter):
     if note_pattern.search(parameter_string) is not None:
         return parameter_string
     if hybrid_rate_pattern.search(parameter_string) is not None:
-        return parameter_string[0[:-2]]
+        return parameter_string[0:-2]
     large_string = "".join(large_pattern.findall(parameter_string))
     if large_string in ('inf', '-inf'):
         return large_string
@@ -81,17 +73,13 @@ def strip_formatted_string(str):
 
 def convert_color_index(color_index):
     from ..colors import UNCOLORED_INDEX
-    if color_index is None:
-        return UNCOLORED_INDEX
-    return color_index
+    return UNCOLORED_INDEX if color_index is None else color_index
 
 
 def determine_color_label_index(item):
-    match = re.search("^color:colors=(\\d+)$", item.uri)
+    match = re.search('^color:colors=(\\d+)$', item.uri)
     is_color_label = match is not None
-    if is_color_label:
-        return int(match.group(1)) - 1
-    return -1
+    return int(match.group(1)) - 1 if is_color_label else -1
 
 
 class ModelAdapter(EventObject):
@@ -104,15 +92,11 @@ class ModelAdapter(EventObject):
         return liveobj_valid(self._adaptee)
 
     def __getattr__(self, name):
-        if name in self.__dict__ or name in self.__class__.__dict__:
-            return object.__getattribute__(self, name)
-        return getattr(self._adaptee, name)
+        return object.__getattribute__(self, name) if name in self.__dict__ or name in self.__class__.__dict__ else getattr(self._adaptee, name)
 
     @property
     def _live_ptr(self):
-        if old_hasattr(self._adaptee, "_live_ptr"):
-            return self._adaptee._live_ptr
-        return id(self._adaptee)
+        return self._adaptee._live_ptr if old_hasattr(self._adaptee, '_live_ptr') else id(self._adaptee)
 
     def _alias_observable_property(self, prop_name, alias_name, getter=None):
         default_getter = lambda self_: getattr(self_._adaptee, prop_name)
@@ -163,24 +147,22 @@ class DeviceParameterAdapter(ModelAdapter):
 
     @listenable_property
     def valueItems(self):
-        if self._adaptee.is_quantized:
-            return self._adaptee.short_value_items
-        return []
+        return self._adaptee.short_value_items if self._adaptee.is_quantized else []
 
     def _get_image_filenames(self, small_images=False):
         device = self.canonical_parent
-        if not old_hasattr(device, "class_name"):
+        if (not old_hasattr(device, 'class_name')):
             return []
-        custom_images = None
-        if liveobj_valid(device):
-            try:
-                custom_images = device.get_value_item_icons(getattr(self._adaptee, "original_parameter", self._adaptee))
-            except (AttributeError, RuntimeError):
-                pass
-
-        if custom_images is not None:
-            return get_image_filenames_from_ids(custom_images, small_images)
-        return get_image_filenames(self.original_name, device.class_name, small_images)
+        else:
+            custom_images = None
+            if liveobj_valid(device):
+                try:
+                    custom_images = device.get_value_item_icons(getattr(self._adaptee, 'original_parameter', self._adaptee))
+                except (AttributeError, RuntimeError):
+                    pass
+            if (custom_images is not None):
+                return get_image_filenames_from_ids(custom_images, small_images)
+            return get_image_filenames(self.original_name, device.class_name, small_images)
 
     @listenable_property
     def valueItemImages(self):
@@ -288,44 +270,29 @@ class SimplerDeviceAdapter(ModelAdapter):
 
     @listenable_property
     def start_marker(self):
-        if liveobj_valid(self._adaptee):
-            if liveobj_valid(self._adaptee.sample):
-                return self._adaptee.sample.start_marker
-        return 0
+        return self._adaptee.sample.start_marker if liveobj_valid(self._adaptee) and liveobj_valid(self._adaptee.sample) else 0
 
     @listenable_property
     def end_marker(self):
-        if liveobj_valid(self._adaptee):
-            if liveobj_valid(self._adaptee.sample):
-                return self._adaptee.sample.end_marker
-        return 0
+        return self._adaptee.sample.end_marker if liveobj_valid(self._adaptee) and liveobj_valid(self._adaptee.sample) else 0
 
     @listenable_property
     def slicing_sensitivity(self):
-        if liveobj_valid(self._adaptee):
-            if liveobj_valid(self._adaptee.sample):
-                return self._adaptee.sample.slicing_sensitivity
-        return 0.0
+        return self._adaptee.sample.slicing_sensitivity if liveobj_valid(self._adaptee) and liveobj_valid(self._adaptee.sample) else 0.0
 
     @listenable_property
     def gain(self):
-        if liveobj_valid(self._adaptee):
-            if liveobj_valid(self._adaptee.sample):
-                return self._adaptee.sample.gain
-        return 0.0
+        return self._adaptee.sample.gain if liveobj_valid(self._adaptee) and liveobj_valid(self._adaptee.sample) else 0.0
 
     @listenable_property
     def warping(self):
-        if liveobj_valid(self._adaptee):
-            if liveobj_valid(self._adaptee.sample):
-                return self._adaptee.sample.warping
-        return False
+        return self._adaptee.sample.warping if liveobj_valid(self._adaptee) and liveobj_valid(self._adaptee.sample) else False
 
 
 class VisibleAdapter(ModelAdapter):
 
     def __init__(self, adaptee=None, *a, **k):
-        (super(VisibleAdapter, self).__init__)(a, adaptee=adaptee, **k)
+        (super(VisibleAdapter, self).__init__)(*a, adaptee=adaptee, **k)
         self._VisibleAdapter__on_enabled_changed.subject = adaptee
 
     @listenable_property
@@ -418,11 +385,10 @@ class DeviceAdapter(ModelAdapter):
         class_name = getattr(item, "class_name", None)
         if class_name not in DEVICE_TYPES_WITH_PRESET_NAME:
             name = getattr(item, "class_display_name", name)
-        elif is_bank_rack_2(item):
+        if is_bank_rack_2(item):
             name = "••" + name
-        else:
-            if is_rack_with_bank_2(item):
-                name = "•" + name
+        elif is_rack_with_bank_2(item):
+            name = "•" + name
         return name
 
     @property
@@ -430,8 +396,9 @@ class DeviceAdapter(ModelAdapter):
         import Live
         item = self._unwrapped_item()
         if isinstance(item, Live.DrumPad.DrumPad):
-            return "DrumPad"
-        return getattr(item, "class_name", "")
+            return 'DrumPad'
+        else:
+            return getattr(item, 'class_name', '')
 
     @property
     def nestingLevel(self):
@@ -466,9 +433,7 @@ class DeviceAdapter(ModelAdapter):
 
     @listenable_property
     def chain_color_index(self):
-        if liveobj_valid(self._chain):
-            return convert_color_index(self._chain.color_index)
-        return -1
+        return convert_color_index(self._chain.color_index) if liveobj_valid(self._chain) else -1
 
     @listens("color_index")
     def __on_chain_color_index_changed(self):
@@ -476,9 +441,7 @@ class DeviceAdapter(ModelAdapter):
 
     @listenable_property
     def rack_color_index(self):
-        if liveobj_valid(self._rack_chain):
-            return convert_color_index(self._rack_chain.color_index)
-        return -1
+        return convert_color_index(self._rack_chain.color_index) if liveobj_valid(self._rack_chain) else -1
 
     @listens("color_index")
     def __on_rack_color_index_changed(self):
@@ -566,9 +529,7 @@ class TrackAdapter(ModelAdapter):
     @listenable_property
     def arm(self):
         try:
-            if self._adaptee.can_be_armed:
-                return self._adaptee.arm
-            return False
+            return self._adaptee.arm if self._adaptee.can_be_armed else False
         except AttributeError:
             return False
 
@@ -614,10 +575,11 @@ class TrackAdapter(ModelAdapter):
             except RuntimeError:
                 pass
 
+        return None
+
     def _playing_clip(self):
         playing_clip_slot = self._playing_clip_slot()
-        if playing_clip_slot is not None:
-            return playing_clip_slot.clip
+        return playing_clip_slot.clip if playing_clip_slot is not None else None
 
     @listenable_property
     def colorIndex(self):
@@ -656,10 +618,8 @@ class TrackAdapter(ModelAdapter):
 
     @listenable_property
     def outputRouting(self):
-        routing_type = getattr(self._adaptee, "output_routing_type", None)
-        if routing_type is not None:
-            return routing_type.display_name
-        return ""
+        routing_type = getattr(self._adaptee, 'output_routing_type', None)
+        return routing_type.display_name if routing_type is not None else ''
 
     @listenable_property
     def hasPlayingClip(self):
@@ -724,9 +684,7 @@ class LiveDialogAdapter(VisibleAdapter):
     @property
     def text(self):
         text = self._adaptee.text
-        if text is not None:
-            return strip_formatted_string(text)
-        return ""
+        return strip_formatted_string(text) if text is not None else ''
 
 
 class RoutingAdapter(VisibleAdapter):

@@ -1,11 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/_Komplete_Kontrol/channel_strip_component.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 4386 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import round, str
 import re
 from ableton.v2.base import listens, liveobj_valid
 from ableton.v2.control_surface.components import ChannelStripComponent as ChannelStripComponentBase
@@ -49,11 +41,11 @@ class ChannelStripComponent(ChannelStripComponentBase):
 
     def _on_mute_changed(self):
         super(ChannelStripComponent, self)._on_mute_changed()
-        self.track_mute_display.value = int(self._track.mute) if (liveobj_valid(self._track) and self._track != self.song.master_track) else 0
+        self.track_mute_display.value = int(self._track.mute) if (liveobj_valid(self._track)) and (self._track != self.song.master_track) else 0
 
     def _on_solo_changed(self):
         super(ChannelStripComponent, self)._on_solo_changed()
-        self.track_solo_display.value = int(self._track.solo) if (liveobj_valid(self._track) and self._track != self.song.master_track) else 0
+        self.track_solo_display.value = int(self._track.solo) if (liveobj_valid(self._track)) and (self._track != self.song.master_track) else 0
 
     @listens("selected_track")
     def __on_selected_track_changed(self):
@@ -62,7 +54,7 @@ class ChannelStripComponent(ChannelStripComponentBase):
 
     @listens("muted_via_solo")
     def __on_muted_via_solo_changed(self):
-        self.track_muted_via_solo_display.value = int(self._track.muted_via_solo) if (liveobj_valid(self._track) and self._track != self.song.master_track) else 0
+        self.track_muted_via_solo_display.value = int(self._track.muted_via_solo) if (liveobj_valid(self._track)) and (self._track != self.song.master_track) else 0
 
     @listens("value")
     def __on_volume_value_changed(self):

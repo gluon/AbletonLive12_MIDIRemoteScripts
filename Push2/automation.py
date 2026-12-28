@@ -1,11 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/Push2/automation.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 5442 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import filter, map
 from Live import DeviceParameter
 from ableton.v2.base import listenable_property, listens, liveobj_valid, old_hasattr
 from ableton.v2.control_surface import InternalParameterBase, ParameterInfo, PitchParameter
@@ -14,7 +6,7 @@ from pushbase.automation_component import AutomationComponent as AutomationCompo
 class StepAutomationParameter(InternalParameterBase):
 
     def __init__(self, parameter=None, *a, **k):
-        (super(StepAutomationParameter, self).__init__)(a, name=parameter.name, **k)
+        (super(StepAutomationParameter, self).__init__)(*a, name=parameter.name, **k)
         self._parameter = parameter
         self._value = self._parameter.value
 
@@ -148,8 +140,7 @@ class AutomationComponent(AutomationComponentBase):
         self.notify_parameters()
 
     def _parameter_for_index(self, parameters, index):
-        if parameters[index]:
-            return parameters[index].original_parameter
+        return parameters[index].original_parameter if parameters[index] else None
 
     @listens("device")
     def __on_device_changed(self):

@@ -1,10 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/Oxygen_Pro/oxygen_pro.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 10990 bytes
-from __future__ import absolute_import, print_function, unicode_literals
 from ableton.v2.base import const, inject, listens
 from ableton.v2.control_surface import IdentifiableControlSurface, Layer
 from ableton.v2.control_surface.components import BackgroundComponent, MixerComponent, SessionRecordingComponent, SessionRingComponent, SimpleTrackAssigner, TransportComponent, UndoRedoComponent
@@ -26,8 +19,8 @@ class Oxygen_Pro(IdentifiableControlSurface):
     has_session_component = True
 
     def __init__(self, *a, **k):
-        (super(Oxygen_Pro, self).__init__)(a, product_id_bytes=midi.M_AUDIO_MANUFACTURER_ID + (0, ), **k)
-        self._last_selected_knob_mode = "device"
+        (super(Oxygen_Pro, self).__init__)(*a, product_id_bytes=midi.M_AUDIO_MANUFACTURER_ID + (0, ), **k)
+        self._last_selected_knob_mode = 'device'
         with self.component_guard():
             self._elements = Elements(self.session_height, self.session_width, self.pad_ids)
             with inject(element_container=(const(self._elements))).everywhere():

@@ -1,10 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/Push2/device_component.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 10751 bytes
-from __future__ import absolute_import, print_function, unicode_literals
 import re
 from collections import namedtuple
 from functools import partial
@@ -215,10 +208,11 @@ class DeviceComponentWithTrackColorViewData(GenericDeviceComponent):
     def _track_color_for_visualisation(self):
         device = self._decorated_device
         canonical_parent = device.canonical_parent if liveobj_valid(device) else None
-        if liveobj_valid(canonical_parent):
-            if canonical_parent.color_index is not None:
-                color = COLOR_INDEX_TO_SCREEN_COLOR[canonical_parent.color_index]
-                return color.as_remote_script_color()
+        if liveobj_valid(canonical_parent) and canonical_parent.color_index is not None:
+            color = COLOR_INDEX_TO_SCREEN_COLOR[canonical_parent.color_index]
+            return color.as_remote_script_color()
+        else:
+            return None
 
     @listens("is_active")
     def __on_device_active_changed(self):

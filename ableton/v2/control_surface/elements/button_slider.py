@@ -1,11 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/ableton/v2/control_surface/elements/button_slider.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 4826 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range
 from past.utils import old_div
 from ...base import EventObject, liveobj_valid
 from ..input_control_element import MIDI_INVALID_TYPE, InputControlElement
@@ -68,8 +60,8 @@ class ButtonSliderElement(SliderElement):
 
     def _button_value(self, value, sender):
         self.clear_send_cache()
-        if not value != 0:
-            index_of_sender = sender.is_momentary() or list(self._buttons).index(sender)
+        if value != 0 or not sender.is_momentary():
+            index_of_sender = list(self._buttons).index(sender)
             midi_value = int(old_div(127 * index_of_sender, len(self._buttons) - 1))
             if liveobj_valid(self._parameter_to_map_to):
                 if self._parameter_to_map_to.is_enabled:
@@ -80,7 +72,6 @@ class ButtonSliderElement(SliderElement):
                         if param_value > self._parameter_to_map_to.max:
                             param_value = self._parameter_to_map_to.max
                     self._parameter_to_map_to.value = param_value
-        else:
             self.notify_value(midi_value)
 
     def _on_parameter_changed(self):

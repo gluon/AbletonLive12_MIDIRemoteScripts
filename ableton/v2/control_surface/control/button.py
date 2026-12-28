@@ -1,10 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/ableton/v2/control_surface/control/button.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 15001 bytes
-from __future__ import absolute_import, print_function, unicode_literals
 from functools import partial
 from ...base import lazy_attribute, task
 from ..defaults import DOUBLE_CLICK_DELAY, MOMENTARY_DELAY
@@ -81,11 +74,10 @@ class ButtonControlBase(InputControl):
             if self._control_element:
                 if not self._enabled:
                     self._control_element.set_light(self.disabled_color)
+                elif self.pressed_color is not None and self.is_pressed:
+                    self._control_element.set_light(self.pressed_color)
                 else:
-                    if self.pressed_color is not None and self.is_pressed:
-                        self._control_element.set_light(self.pressed_color)
-                    else:
-                        self._send_button_color()
+                    self._send_button_color()
 
         def _send_button_color(self):
             raise NotImplementedError
@@ -95,11 +87,10 @@ class ButtonControlBase(InputControl):
                 if not self.is_momentary:
                     self._press_button()
                     self._release_button()
+                elif value:
+                    self._press_button()
                 else:
-                    if value:
-                        self._press_button()
-                    else:
-                        self._release_button()
+                    self._release_button()
                 (super(ButtonControlBase.State, self)._on_value)(value, *a, **k)
             self._send_current_color()
 
@@ -129,7 +120,7 @@ class ButtonControlBase(InputControl):
             self._call_listener("released")
             if self._repeat:
                 self._repeat_task.kill()
-            elif self._has_delayed_event():
+            if self._has_delayed_event():
                 if self._delay_task.is_running:
                     self._call_listener("released_immediately")
                     self._delay_task.kill()
@@ -239,7 +230,7 @@ class PlayableControl(ButtonControl):
         @enabled.setter
         def enabled(self, enabled):
             super(PlayableControl.State, PlayableControl.State).enabled.fset(self, enabled)
-            if (enabled or self)._control_element:
+            if ((not enabled) and self._control_element):
                 self._control_element.reset_state()
                 self._send_current_color()
             else:

@@ -1,15 +1,7 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/pushbase/message_box_component.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 7241 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import map, object
-from future.moves.itertools import zip_longest
 import re
+from itertools import zip_longest
 from ableton.v2.base import const, forward_property, listenable_property, listens, nop
-import ableton.v2.base.dependency as dependency
+from ableton.v2.base.dependency import dependency as dependency
 from ableton.v2.control_surface import Component
 from ableton.v2.control_surface.components import BackgroundComponent
 from ableton.v2.control_surface.elements import DisplayDataSource
@@ -19,10 +11,11 @@ FORMAT_SPECIFIER_WITH_MARKUP_PATTERN = re.compile("[%](len=([0-9]+),)?([^%]*?[di
 def strip_restriction_markup_and_format(text_or_text_spec):
     if isinstance(text_or_text_spec, tuple):
         format_string = text_or_text_spec[0]
-        stripped_format_string = re.sub(FORMAT_SPECIFIER_WITH_MARKUP_PATTERN, "%\\g<3>", format_string)
-        arguments = text_or_text_spec[1[:None]]
-        return stripped_format_string % arguments
-    return text_or_text_spec
+        stripped_format_string = re.sub(FORMAT_SPECIFIER_WITH_MARKUP_PATTERN, '%\\g<3>', format_string)
+        arguments = text_or_text_spec[1:]
+        return (stripped_format_string % arguments)
+    else:
+        return text_or_text_spec
 
 
 class Notification(object):
@@ -80,7 +73,7 @@ class MessageBoxComponent(BackgroundComponent):
     def _update_display(self):
         if self._current_text != None:
             lines = self._current_text.split("\n")
-            for source_line, line in zip_longest(self.data_sources, lines):
+            for (source_line, line) in zip_longest(self.data_sources, lines):
                 if source_line:
                     source_line.set_display_string(line or "")
 
@@ -158,7 +151,7 @@ class DialogComponent(Component):
         can_cancel = self._next_message != None
         self._message_box.text = message
         self._message_box.can_cancel = can_cancel
-        self._message_box.set_enabled(self.application.open_dialog_count > 0 or not open_dialog_changed and self._next_message)
+        self._message_box.set_enabled((self.application.open_dialog_count > 0) or ((not open_dialog_changed) and (self._next_message)))
 
 
 class InfoComponent(BackgroundComponent):

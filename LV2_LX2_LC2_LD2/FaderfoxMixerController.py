@@ -1,11 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/LV2_LX2_LC2_LD2/FaderfoxMixerController.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 9491 bytes
-from __future__ import absolute_import, print_function, unicode_literals
-from builtins import range
 import Live
 from ableton.v2.base import old_hasattr
 from .consts import *
@@ -47,47 +39,45 @@ class FaderfoxMixerController(FaderfoxComponent):
                 track = tracks[idx]
                 if attr == "solo":
                     self.helper.solo_track(track)
+                elif attr == "arm":
+                    self.helper.arm_track(track)
+                elif attr == "monitor":
+                    self.helper.switch_monitor_track(track)
+                elif attr == "cross_ab":
+                    self.helper.switch_crossfader_ab(track)
                 else:
-                    if attr == "arm":
-                        self.helper.arm_track(track)
-                    else:
-                        if attr == "monitor":
-                            self.helper.switch_monitor_track(track)
-                        else:
-                            if attr == "cross_ab":
-                                self.helper.switch_crossfader_ab(track)
-                            else:
-                                self.helper.toggle_track_attribute(track, attr)
+                    self.helper.toggle_track_attribute(track, attr)
 
     def receive_midi_note(self, channel, status, note_no, note_vel):
         if status == NOTEOFF_STATUS:
             return
-            if channel == CHANNEL_SETUP2:
-                self.log("received note %s" % note_no)
-            if channel == CHANNEL_SETUP2:
-                if note_no in TRACK_SELECT_NOTES:
-                    idx = note_no - TRACK_SELECT_NOTES[0]
-                    self.lv1_track_idx = note_no
-                    tracks = tuple(self.parent.song().tracks) + tuple(self.parent.song().return_tracks)
-                    if idx < len(tracks):
-                        track = tracks[idx]
+        if channel == CHANNEL_SETUP2:
+            self.log('received note %s' % note_no)
+        if channel == CHANNEL_SETUP2:
+            if note_no in TRACK_SELECT_NOTES:
+                idx = note_no - TRACK_SELECT_NOTES[0]
+                self.lv1_track_idx = note_no
+                tracks = tuple(self.parent.song().tracks) + tuple(self.parent.song().return_tracks)
+                if idx < len(tracks):
+                    track = tracks[idx]
+                else:
+                    if self.helper.is_master_track_selected():
+                        track = tracks[-1]
                     else:
-                        if self.helper.is_master_track_selected():
-                            track = tracks[-1]
-                        else:
-                            track = self.parent.song().master_track
-                    self.set_selected_track(track)
-        elif channel == CHANNEL_SETUP2:
+                        track = self.parent.song().master_track
+                self.set_selected_track(track)
+        if channel == CHANNEL_SETUP2:
             if note_no == MASTER_TRACK_SELECT_NOTE:
                 self.lv1_track_idx = note_no
-                self.log("select master track")
+                self.log('select master track')
                 self.set_selected_track(self.parent.song().master_track)
-        if channel == TRACK_CHANNEL_SETUP2 and status == NOTEON_STATUS:
-            self.handle_status_note(note_no, MUTE_NOTES, "mute")
-            self.handle_status_note(note_no, ARM_NOTES, "arm")
-            self.handle_status_note(note_no, SOLO_NOTES, "solo")
-            self.handle_status_note(note_no, MONITOR_NOTES, "monitor")
-            self.handle_status_note(note_no, CROSS_AB_NOTES, "cross_ab")
+        if channel == TRACK_CHANNEL_SETUP2:
+            if status == NOTEON_STATUS:
+                self.handle_status_note(note_no, MUTE_NOTES, 'mute')
+                self.handle_status_note(note_no, ARM_NOTES, 'arm')
+                self.handle_status_note(note_no, SOLO_NOTES, 'solo')
+                self.handle_status_note(note_no, MONITOR_NOTES, 'monitor')
+                self.handle_status_note(note_no, CROSS_AB_NOTES, 'cross_ab')
 
     def set_selected_track(self, track):
         if track:

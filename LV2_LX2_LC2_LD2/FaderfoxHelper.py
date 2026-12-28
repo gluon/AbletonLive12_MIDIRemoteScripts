@@ -1,11 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/LV2_LX2_LC2_LD2/FaderfoxHelper.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 8255 bytes
-from __future__ import absolute_import, division, print_function, unicode_literals
-from builtins import object, range
 from past.builtins import cmp
 from past.utils import old_div
 import Live
@@ -51,16 +43,16 @@ class FaderfoxHelper(object):
                 slot = track.clip_slots[clip_idx]
                 if slot.has_clip:
                     clip = slot.clip
-                    if not clip.is_playing:
-                        if not clip.is_triggered:
-                            clip.fire()
-                            return 1
-                    clip.stop()
-                    return 0
-                    self.song().view.selected_scene = self.song().scenes[clip_idx]
+                    if not clip.is_playing and (not clip.is_triggered):
+                        clip.fire()
+                        return 1
+                    else:
+                        clip.stop()
+                        return 0
                 else:
                     self.stop_track(track_idx)
                     return 0
+        return None
 
     def stop_track(self, track_idx):
         if track_idx < len(self.song().tracks):
@@ -68,14 +60,16 @@ class FaderfoxHelper(object):
             clip_idx = self.track_playing_slot_idx(track)
             if clip_idx >= 0:
                 track.clip_slots[clip_idx].clip.stop()
-                return (track_idx, clip_idx)
+                return (
+                 track_idx, clip_idx)
             return (None, None)
         return (None, None)
 
     def is_track_playing(self, track):
         for slot in track.clip_slots:
-            if slot.has_clip and slot.clip.is_playing:
-                return 1
+            if slot.has_clip:
+                if slot.clip.is_playing:
+                    return 1
 
         return 0
 
@@ -122,8 +116,9 @@ class FaderfoxHelper(object):
 
         else:
             for track2 in tracks:
-                if track2 != track and track2.can_be_armed:
-                    track2.arm = 0
+                if track2 != track:
+                    if track2.can_be_armed:
+                        track2.arm = 0
 
             track.arm = 1
 
@@ -132,13 +127,14 @@ class FaderfoxHelper(object):
 
     def get_track(self, idx):
         real_idx = idx
-        tracks = tuple(self.song().tracks) + tuple(self.song().return_tracks)
-        if idx < len(tracks):
+        tracks = (tuple(self.song().tracks) + tuple(self.song().return_tracks))
+        if (idx < len(tracks)):
             return tracks[idx]
-        if self.is_master_track_selected():
-            new_idx = min(15, len(tracks) - 1)
-            return self.get_track(new_idx)
-        return self.song().master_track
+        else:
+            if self.is_master_track_selected():
+                new_idx = min(15, (len(tracks) - 1))
+                return self.get_track(new_idx)
+            return self.song().master_track
 
     def selected_track_idx(self):
 
@@ -150,11 +146,12 @@ class FaderfoxHelper(object):
         return tuple_idx(tuple(self.song().tracks) + tuple(self.song().return_tracks), self.song().view.selected_track)
 
     def device_name(self, device):
-        if old_hasattr(device, "class_name"):
+        if old_hasattr(device, 'class_name'):
             return device.class_name
-        if device.name in FIVETOSIX_DICT:
-            return FIVETOSIX_DICT[device.name]
-        return device.name
+        else:
+            if (device.name in FIVETOSIX_DICT):
+                return FIVETOSIX_DICT[device.name]
+            return device.name
 
     def track_find_last_eq(self, track):
 
@@ -169,15 +166,12 @@ class FaderfoxHelper(object):
         return result
 
     def eq_params(self, eq):
-        if self.device_name(eq) == "Eq8":
-            return [self.get_parameter_by_name(eq, name) for name in ('3 Gain A', '4 Gain A',
-                                                                      '5 Gain A',
-                                                                      '6 Gain A')]
-        if self.device_name(eq) == "FilterEQ3":
-            return [self.get_parameter_by_name(eq, name) for name in ('GainLo', 'GainMid',
-                                                                      'GainHi', '')]
-        return [
-         None, None, None, None]
+        if (self.device_name(eq) == 'Eq8'):
+            return [self.get_parameter_by_name(eq, name) for name in ('3 Gain A', '4 Gain A', '5 Gain A', '6 Gain A')]
+        else:
+            if (self.device_name(eq) == 'FilterEQ3'):
+                return [self.get_parameter_by_name(eq, name) for name in ('GainLo', 'GainMid', 'GainHi', '')]
+            return [None, None, None, None]
 
     def device_is_plugin(self, device):
         return self.device_name(device) in ('AuPluginDevice', 'PluginDevice')
@@ -213,13 +207,13 @@ class FaderfoxHelper(object):
 
     def get_parameter_by_name(self, device, name):
         for i in device.parameters:
-            if old_hasattr(i, "original_name"):
+            if old_hasattr(i, 'original_name'):
                 if i.original_name == name:
                     return i
-                else:
-                    device_name = self.device_name(device)
-                    if device_name in FIVETOSIX_PARAMS_DICT:
-                        if name in FIVETOSIX_PARAMS_DICT[device_name]:
-                            name = FIVETOSIX_PARAMS_DICT[device_name][name]
-                    if i.name == name:
-                        return i
+            else:
+                device_name = self.device_name(device)
+                if device_name in FIVETOSIX_PARAMS_DICT:
+                    if name in FIVETOSIX_PARAMS_DICT[device_name]:
+                        name = FIVETOSIX_PARAMS_DICT[device_name][name]
+                if i.name == name:
+                    return i

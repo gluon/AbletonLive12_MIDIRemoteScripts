@@ -1,13 +1,6 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/MiniLab_3/analog_lab.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 4124 bytes
-from __future__ import absolute_import, print_function, unicode_literals
 from itertools import chain
 import Live
-import Live.Track as Track
+from Live.Track import Track as Track
 from ableton.v3.base import SlotGroup, depends, listens
 from ableton.v3.control_surface import Component, find_instrument_devices, find_instrument_meeting_requirement
 from ableton.v3.live import is_track_armed, liveobj_valid
@@ -23,7 +16,16 @@ def has_analog_lab_instance(track):
     return liveobj_valid(instance)
 
 
-def track_can_receive_midiParse error at or near `COME_FROM' instruction at offset 48_2
+def track_can_receive_midi(track):
+    return (
+        track.has_midi_input
+        and (
+            is_track_armed(track)
+            or track.current_monitoring_state == Track.monitoring_states.IN
+        )
+        and not track.is_frozen
+        and track.current_monitoring_state != Track.monitoring_states.OFF
+    )
 
 
 class AnalogLabComponent(Component):
@@ -72,10 +74,9 @@ class AnalogLabComponent(Component):
     def _update_analog_lab_connected(self, analog_lab_tracks):
         if analog_lab_tracks and any((track_can_receive_midi(t) for t in analog_lab_tracks)):
             self._analog_lab_connected = True
-        else:
-            if self._analog_lab_connected:
-                self._analog_lab_connected = False
-                self._disconnect_analog_lab()
+        elif self._analog_lab_connected:
+            self._analog_lab_connected = False
+            self._disconnect_analog_lab()
 
     def _disconnect_analog_lab(self):
         self._send_midi(ARTURIA_PROGRAM_CLEAR_SCREEN_MESSAGE)

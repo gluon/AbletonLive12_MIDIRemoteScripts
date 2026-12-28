@@ -1,11 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/Push2/note_settings.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 5061 bytes
-from __future__ import absolute_import, division, print_function, unicode_literals
-from builtins import round
 from past.utils import old_div
 from ableton.v2.base import listenable_property, listens
 from ableton.v2.control_surface.control import StepEncoderControl
@@ -160,9 +152,7 @@ class NoteSettingsComponent(NoteSettingsComponentBase):
     @listenable_property
     def color_index(self):
         color_index = self._color.midi_value
-        if color_index is not None:
-            return color_index
-        return -1
+        return color_index if color_index is not None else -1
 
     @listens("midi_value")
     def __on_midi_value_changed(self, *a):

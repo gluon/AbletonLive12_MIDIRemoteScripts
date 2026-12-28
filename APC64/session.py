@@ -1,10 +1,3 @@
-# uncompyle6 version 3.9.1
-# Python bytecode version base 3.7.0 (3394)
-# Decompiled from: Python 3.12.2 (main, Feb  6 2024, 20:19:44) [Clang 15.0.0 (clang-1500.1.0.2.5)]
-# Embedded file name: output/Live/mac_universal_64_static/Release/python-bundle/MIDI Remote Scripts/APC64/session.py
-# Compiled at: 2024-03-09 01:30:22
-# Size of source mod 2**32: 3161 bytes
-from __future__ import absolute_import, print_function, unicode_literals
 from ableton.v3.base import depends
 from ableton.v3.control_surface.components import ClipSlotComponent as ClipSlotComponentBase
 from ableton.v3.control_surface.components import SceneComponent as SceneComponentBase
@@ -22,8 +15,8 @@ class ClipSlotComponent(ClipSlotComponentBase):
         self._fixed_length = settings_component.fixed_length
 
     def do_launch_slot(self):
-        if self._fixed_length.enabled and liveobj_valid(self._clip_slot):
-            self._clip_slot.is_group_slot or self._has_clip() or self._clip_slot.fire(record_length=(self._fixed_length.record_length))
+        if self._fixed_length.enabled and liveobj_valid(self._clip_slot) and not self._clip_slot.is_group_slot and not self._has_clip():
+            self._clip_slot.fire(record_length=(self._fixed_length.record_length))
         else:
             super()._do_launch_slot()
 
@@ -34,11 +27,10 @@ class ClipSlotComponent(ClipSlotComponentBase):
         has_clip = self._has_clip()
         if has_clip and self.select_button.is_pressed and self.duplicate_button.is_pressed:
             action.duplicate_loop(self._clip_slot.clip)
+        elif has_clip and self.quantize_button.is_pressed:
+            self._quantization.quantize_clip(self._clip_slot.clip)
         else:
-            if has_clip and self.quantize_button.is_pressed:
-                self._quantization.quantize_clip(self._clip_slot.clip)
-            else:
-                super()._on_launch_button_pressed()
+            super()._on_launch_button_pressed()
 
     def _any_modifier_pressed(self):
         return super()._any_modifier_pressed() or self.quantize_button.is_pressed
@@ -63,7 +55,7 @@ class SceneComponent(SceneComponentBase):
 class SessionComponent(SessionComponentBase):
 
     def __init__(self, *a, **k):
-        (super().__init__)(a, clip_slot_component_type=ClipSlotComponent, scene_component_type=SceneComponent, **k)
+        (super().__init__)(*a, clip_slot_component_type=ClipSlotComponent, scene_component_type=SceneComponent, **k)
 
     def set_quantize_button(self, button):
         self.set_modifier_button(button, "quantize_button", clip_slots_only=True)
